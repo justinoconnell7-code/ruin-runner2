@@ -5,6 +5,11 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 60 | Jan 1 | Dark ruin walls with varied stonework; green and sandstone walls around goblin camps; big camps get huts, watchtower, spiked fences and torch pillars; camp campfires and logs removed | v119.html |
+| 59 | Jan 1 | Magic Missile is now a 5000-soul tome (tiny missile; staff only jabs without it); Lightning Bolt replaces Ice Shard; Wind is now Air with Cyclone | v118.html |
+| 58 | Jan 1 | Wind spell now uses the Cyclone design from the samples (swirl textures from the Brackeys VFX bundle, CC0) | v117.html |
+| 57 | Jan 1 | Redrew Wind Gust (pixel twister) and Water Bubble (sloshing water ball with splash) | v116.html |
+| 56 | Jan 1 | New art for Fireball, Wind Gust and Water Bubble (was Tide): charge-up, flight and hit effects | v115.html |
 | 55 | Jan 1 | Mana ring around a mage's party circle (replaces the bar under it); mana number and bar on the character sheet | v114.html |
 | 54 | Jan 1 | Mana system: homing magic missile, element spell with cast time and mana cost, no more area blast; fixed online pots and shield sync broken in #53 | v113.html |
 | 53 | Jan 1 | Mages wake with one element (fire, ice, wind, water) and one spell; Frost Nova and Blink locked | v112.html |
