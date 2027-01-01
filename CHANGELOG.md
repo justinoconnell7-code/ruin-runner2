@@ -5,6 +5,17 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 44 | Jan 1 | No page flip on opening the book; turning page is solid; bag is slots on both pages, no text, soul count or Close button | v103.html |
+| 43 | Jan 1 | Removed book tab buttons; click left or right of the book to turn the page (turns both ways) | v102.html |
+| 42 | Jan 1 | Undid #41 (worn book and chunky font); smaller title plate that fits the name | v101.html |
+| 41 | Jan 1 | Adventure book: ragged stacked pages, stains, tears, scuffed leather, wire loops, bigger chunky font | v100.html |
+| 40 | Jan 1 | Book looks more like a book: stacked page edges, wire binding, stitched margins, metal corners | v99.html |
+| 39 | Jan 1 | Inventory: no title, smaller slots, 36 of them. Hero pages fit without scrolling | v98.html |
+| 38 | Jan 1 | Menus are an open book: two pages, bookmark tabs (Bag, Hero, Settings, Menu), page-turn animation, click an item to read about it | v97.html |
+| 37 | Jan 1 | Menus and inventory use the UI pack (Crusenho, CC BY 4.0) recoloured brown; credit shown on the pause menu and in CREDITS.md | v96.html |
+| 36 | Jan 1 | See-through inventory panel, opens and closes with I (or Esc); the game keeps running; key can be remapped | v95.html |
+| 35 | Jan 1 | Shamans: 4-5 spread out, no area heal, cast every 6s (was 2.6). Archers: fewer (about 1 in 10), shoot every 3.5s (was 2.1), slower arrows | v94.html |
+| 34 | Jan 1 | Floor 1 is all tier 1: shaman, ghoul and undead human weaker, 20 souls each | v93.html |
 | 33 | Jan 1 | Rare zombie redrawn as an undead human: flesh, patchy hair, torn tunic, ribs (replaces the skeleton barbarian) | v92.html |
 | 32 | Jan 1 | The rare zombie is now a skeleton barbarian ("Undead barbarian"), art only plus the name | v91.html |
 | 31 | Jan 1 | Floor 1: 10 ghouls in the part of the maze farthest from the portal, 1 rare zombie at a random spot. Each gives 1 XP on first kill | v90.html |

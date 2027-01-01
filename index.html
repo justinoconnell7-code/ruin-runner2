@@ -130,7 +130,8 @@ html,body{margin:0;height:100%;background:#0d1512;overflow:hidden;touch-action:n
 #worlds #wback{justify-content:center;font-size:15px}
 #wnote{margin:0;font-size:12px;text-align:center;opacity:.85}
 </style>
-<div id="worlds" hidden><div id="wbox" role="dialog" aria-label="Online worlds"><h2>Choose a world</h2><div id="wlist"></div><p id="wnote"></p><button id="wback">Back</button></div></div>
+<div id="worlds" hidden><div id="wbox" role="dialog" aria-label="Online worlds"><div class="pages"><div class="page left"><h2>Choose a world</h2><p id="wnote"></p><button id="wback">Back</button></div><div class="page right"><div id="wlist"></div></div></div></div></div>
+<div id="bag" hidden role="dialog" aria-label="Inventory"></div>
 <div id="sheet" hidden><div id="box" role="dialog" aria-label="Character sheet"></div></div>
 <div id="menu">
   <h1>RUIN RUNNER</h1>
@@ -142,6 +143,117 @@ html,body{margin:0;height:100%;background:#0d1512;overflow:hidden;touch-action:n
   <div id="plays" hidden><button id="go">Play solo</button></div>
 </div>
 <canvas id="c" aria-label="Maze game. WASD or arrows to move, space to shoot, M for map."></canvas>
+<style id="brown">
+/* UI art: "Complete UI Essential Pack" (free) by Crusenho Agus Hennihuno, crusenho.itch.io, CC BY 4.0. Recoloured. */
+#box,#wbox,#bag .cover{border-style:solid!important;border-color:transparent!important;border-width:18px!important;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASAAAADACAYAAACksL62AAACuUlEQVR42u3awSp0YRzH8XN0sqKUspikNDbM7GbBSsLCFSg1t6DkQqTcglKuwALJiv3ERinJQikL+7E6j2dhmtE8jDqfz+qM3tWz+Pb/1ZvXG62stLy6Eb6vjg+7GUACa+29vPy+vb4Ifx/zNMCoCBAwMkWv2XWwu+V1gCT2j77aEs8xFxBgggHVk9cmx80u4A/n2JkLCDDBgAorBvlHp+cdLwX8yPZm0wUEmGAAg08wswsYRtyQXnPMBQSYYEBW7f+IuLI460WAX3Vz/+wCAkwwQIAABAgQIAABAgQIQIAAAQIQIECAAAQIECAAAQIECECAAAECECBAgAABAhAgQIAABAgQIAABAgQIQIAAAQIQIECAAAQIECAAAQIECBAgAAECBAhAgAABAhAgQIAABAgQIAABAgQIQIAAAQIQIECAAAQIECBAgAAECBAgAAECBAhAgAABAhAgQIAABAgQIAABAgQIQIAAAQIECECAAAECECBAgAAECBAgAAECBAhAgAABAhAgQIAABAgQIAABAgQIECAAAQIECECAAAECECBAgAAECBAgAAECBAhAgAABAhAgQIAAAfIEgAABAgQgQIAAAQgQIEAAAgQIEIAAAQIEIECAAAEIECBAAAIECBAgQAACBAgQgAABAgQgQIAAAQgQIEAAAgQIEIAAAQIEIECAAAEIECBAgAABCBAgQAACBAgQgAABAgQgQIAAAQgQIEAAAgQIEIAAAQIECBCAAAECBCBAgAABCBAgQAACBAgQgAABAgQgQIAAAQgQ8J8U8Y+n1/fwPTcz5XWAJOK2uIAAEwwwwfqeTOYYkGp2uYAAEwwwwZKcUgAuIECAAPpOsKX1nbz8cXd50i2/a9MTXgdI4uXtI3zHzXEBASYYUD15vdEKP+YXmtl3cwxgGPHsenzouIAAEwyosE/Xuj+o8Y6VIQAAAABJRU5ErkJggg==) 18 fill/18px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+#box,#box.wide,#wbox{width:min(800px,100%)!important;position:relative;display:block!important}
+#box{margin:auto}
+#sheet,#worlds{background:rgba(20,11,5,.62)!important;padding:44px 10px 12px!important}
+.pages{display:grid;grid-template-columns:1fr 1fr;height:min(460px,calc(100vh - 110px));position:relative;perspective:1600px;color:#3b2314;text-align:left}
+.page{min-width:0;overflow:auto;padding:14px 18px;box-sizing:border-box;background:linear-gradient(90deg,#f3d7a5,#fbe9c4 14%,#fbe9c4 86%,#f3d7a5);scrollbar-width:thin;scrollbar-color:#b0804f transparent}
+.page.left{box-shadow:inset -26px 0 22px -18px rgba(110,64,28,.55);border-right:2px solid #8a5a30}
+.page.right{box-shadow:inset 26px 0 22px -18px rgba(110,64,28,.55);border-left:2px solid #fff3d6}
+.leaf{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;background:linear-gradient(90deg,#d9b47c,#fbe9c4 22%,#f7dfb2);box-shadow:0 0 18px rgba(60,30,8,.45);pointer-events:none;animation:turn .55s cubic-bezier(.45,.05,.4,1) forwards;z-index:4}
+@keyframes turn{0%{transform:rotateY(0)}100%{transform:rotateY(-180deg);opacity:.15}}
+.tabs{position:absolute;bottom:100%;left:10px;display:flex;gap:2px;margin-bottom:16px}
+#sheet button,#worlds button,#bag button{border-style:solid!important;border-color:transparent!important;border-width:8px 8px 14px 8px!important;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAq0lEQVR42u3bsQ2DMBAF0DNKRY8UiR2SltkiSmaLaBmCiiGcAgqKsAD3TrLs9p6+3P3yeraReZpIPo/TuybbvUjAkYAaEbGsW6rF331XJQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABACoCm3Y8ERNK+wPez38N4743nSQKuGiN/hfwBAAAAAAAAAAAAN51yao/rDmecHwrNDMkWy3snAAAAAElFTkSuQmCC) 8 8 14 8 fill/8px 8px 14px 8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;position:relative;overflow:hidden;color:#3b2314!important;text-shadow:none!important;padding:1px 6px!important;margin:2px!important;font:inherit;cursor:pointer}
+#sheet button:hover:not(:disabled),#worlds button:hover:not(:disabled),#bag button:not(.cell):hover{filter:brightness(1.06);transform:translateY(-1px)}
+#sheet button:active:not(:disabled),#worlds button:active:not(:disabled){border-style:solid!important;border-color:transparent!important;border-width:8px 8px 14px 8px!important;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAArElEQVR42u3bsQ2DMBAF0DNKRY8UiR2SltkiSmaLaBmCiiGcAgqKsAD3vmTZ7T19ubvyeraROU0kDwAAAAAAyJzH6V2TzV404GhAjYhY1i3V4O++qxoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAVA0+5HAyLpvsD3s9/DeO+J50kDrjZG/gr5AwAAuHXKaXvc1ljG/ADLAgzJwTAY6wAAAABJRU5ErkJggg==) 8 8 14 8 fill/8px 8px 14px 8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#sheet button[aria-pressed="true"],#bag .tabs button[aria-pressed="true"]{border-style:solid!important;border-color:transparent!important;border-width:8px 8px 14px 8px!important;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAtElEQVR42u3bsQkCQRQE0FkxsgILMDFRsAZjA7GgK8MixAqsQTC6ctZAgwu0gftvYOHS/xgum7Zbr1I5ixTPcvLdi93eNODbgJ4kr9u51OH7y71rAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIASAJvT52lAau4FxuuQJNkeD7M+eHw8NeDfYuSnkH8AAAAAAAAAAADATNMm63Hb4Yp5A6GSEFmRzfWzAAAAAElFTkSuQmCC) 8 8 14 8 fill/8px 8px 14px 8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#sheet button:disabled,#worlds button:disabled{opacity:.45}
+#sheet h2,#worlds h2,#bag h2{border-style:solid!important;border-color:transparent!important;border-width:8px 12px 10px 12px!important;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAAAoCAYAAAA2cfJIAAABOElEQVR42u2cKw7CQBRF75AGR/BdCKKCINgGii2gK9BsoYptIEhFBQvBswIQZJJSAzOd0s+coxCkgfduDzMTXk26mD/VLcblzfdlJklKH5WmjMP37LQ/M0HUJPbFcb+WJGWbVZALb3enZoIN5Xbi486/nA9BL277gwEwgDpJljVKXpRUuQW2jrauoU2AATBAN3d+qFWyL33vItp+/n+ZAANEjrHnAL67gNpqH3rA1wTsAqDdGqD5mx/q/AD8+uBrAgwQOQSAAAABAAIABAAIABAAIABAAIAAAAEAAgAEAAgAEAAgAKDp/yOout6oygjx7RsGwADvmb28KJ+UY7x4TGAZDABKahMsxnHiBmMMC+MzoYQBYjfA1J/EETvf+osB2AX0uw8FcRII/U4HK+SzbGAYq38MAD/xAi2uRlMBv/bAAAAAAElFTkSuQmCC) 8 12 10 12 fill/8px 12px 10px 12px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:block;text-align:center;color:#3b2314!important;font-size:20px;margin:0 0 10px;padding:0}
+.page h3{color:#8a4f22!important;border-bottom:2px solid #c99a63!important;margin:10px 0 6px;font-size:12px;text-transform:uppercase}
+.page small{opacity:.85!important}
+#sheet .val{color:#9a4a10!important}
+#sheet .cols{display:block;margin:0}
+#sheet .slot{border-style:solid!important;border-color:transparent!important;border-width:8px!important;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA3UlEQVR42u3bMQ5BQRSF4X+EHShEKQoJEVHYgUYiUbwtiNYObEFrD69T2oFCRKUQK7CHp1J4ydvA3P92M9355mS6m/qbAwCz16ki0NyHuwTQIvik1aRXAZTlMVTwothjA4B2/eLzfmYduDsY/Z1tQJSXb8oZvgECCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACkOvO0O36AGC+mGYd+JfTBjTtDdaF/AMyn9QZbwFYpnOo7fFLtXZ7HOALeE0eqftU0+0AAAAASUVORK5CYII=) 8 fill/8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;opacity:1}
+#worlds button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:6px 10px!important}
+#worlds #wback{justify-content:center}
+#worlds button span{color:#8a4f22!important;font-size:13px}
+#wnote{margin:10px 0;font-size:12px;text-align:center}
+#wlist{display:grid;gap:8px}
+#box .credit{font-size:10px;text-align:center;margin:10px 0 0}
+#bag{position:fixed;z-index:5;left:50%;top:calc(50% + 16px);transform:translate(-50%,-50%);width:min(680px,calc(100% - 20px));font:14px/1.3 Runestone,monospace;opacity:.9}
+#bag[hidden]{display:none}
+#bag .pages{height:min(360px,calc(100vh - 120px))}
+#bag .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#bag .cell{border-style:solid!important;border-color:transparent!important;border-width:8px!important;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA3UlEQVR42u3bMQ5BQRSF4X+EHShEKQoJEVHYgUYiUbwtiNYObEFrD69T2oFCRKUQK7CHp1J4ydvA3P92M9355mS6m/qbAwCz16ki0NyHuwTQIvik1aRXAZTlMVTwothjA4B2/eLzfmYduDsY/Z1tQJSXb8oZvgECCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACkOvO0O36AGC+mGYd+JfTBjTtDdaF/AMyn9QZbwFYpnOo7fFLtXZ7HOALeE0eqftU0+0AAAAASUVORK5CYII=) 8 fill/8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;position:relative;overflow:visible;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:0!important;margin:0!important;min-width:0;transform:none}
+#bag .cell[aria-pressed="true"]{filter:brightness(1.12);outline:3px solid #e0792a;outline-offset:-2px}
+#bag .cell.empty{opacity:.45;cursor:default}
+#bag img{width:32px;height:32px;image-rendering:pixelated}
+#bag .big{width:88px;height:88px;margin:0 auto 8px;border-style:solid!important;border-color:transparent!important;border-width:12px!important;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABI0lEQVR42u3doY3CcBTA4fcnsAGCIAniEgghJ9gAc8klCFa4YNmAFbDsgEOyAeJCUAjCBLdDT7XBFEwLgu+n2tS9L+/Zpu5sFXnjyyYL1d6xv0j5c8M4XhuAF5e+hp3i7Gy3axN5QvP50gY4QYqIiGbZh7/r2XQqrN37sAFOkO6fIGenvspmawOcIAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAAYAQAAAgAAAEAIAAABACAAMRb/k3193Aqnj8nI9OpsNvZ2gAnSA//KV+2MrIBAFRdqTX4KV6maZcZSf3ts+9kA5wgRUT8A6puHumcDdN2AAAAAElFTkSuQmCC) 12 fill/12px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
+#bag .big img{width:56px;height:56px}
+#bag .info{text-align:center}
+#bag .info b{font-size:16px}
+#bag .cell b{position:absolute;right:0;bottom:-2px;font-size:12px;color:#7a2d0c}
+#bag .souls{text-align:center;color:#a8231a;margin-top:8px}
+#bag .shut{display:block;margin:12px auto 0!important}
+@media (max-width:640px){.pages{display:block;overflow:auto}.page{overflow:visible;border:0!important;box-shadow:none!important}.leaf{left:0;width:100%}}
+@media (prefers-reduced-motion:reduce){.leaf{display:none}}
+#bag .slots{grid-template-columns:repeat(6,1fr)!important;gap:3px!important}
+#bag .cell{border-width:5px!important;border-image-width:5px!important}
+#bag img{width:24px!important;height:24px!important}
+#bag .big img{width:56px!important;height:56px!important}
+#bag .cell b{font-size:10px!important}
+#sheet .pages.hero{height:min(520px,calc(100vh - 100px));font-size:13px;line-height:1.25}
+.hero .page{padding:10px 14px}
+.hero h2{font-size:17px!important;margin:0 0 4px!important}
+#sheet .hero h3{margin:4px 0 3px;font-size:11px}
+#sheet .hero .head{margin:0 0 4px;gap:10px}
+#sheet .hero .slots{margin:3px 0;gap:4px}
+#sheet .hero .slot{width:38px;height:34px;font-size:8px;border-width:5px!important;border-image-width:5px!important}
+#sheet .hero p{margin:5px 0;font-size:11px}
+#sheet .hero small{font-size:10px}
+#sheet .hero .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+#sheet .hero .st{grid-template-columns:1fr auto 20px;gap:4px;min-height:23px}
+#sheet .hero .st small{display:none}
+#sheet .hero .st b{font-weight:400;font-size:11px}
+#sheet .hero .val{font-size:13px}
+#sheet .hero .st button{padding:0!important;border-width:3px 3px 5px!important;border-image-width:3px 3px 5px!important;margin:0!important}
+
+/* the book: stacked pages, wire binding, stitched margins and metal corners */
+.pages{margin:2px 12px 16px}
+.page{outline:2px dashed rgba(160,112,62,.4);outline-offset:-8px;padding-left:20px!important;padding-right:20px!important}
+.page.left{border-right:0!important;border-radius:7px 3px 3px 12px;box-shadow:inset -30px 0 24px -18px rgba(110,64,28,.6),-2px 2px 0 #f1d6a4,-2px 3px 0 #9a6b3b,-4px 5px 0 #f1d6a4,-4px 6px 0 #9a6b3b,-6px 8px 0 #f1d6a4,-6px 9px 0 #9a6b3b,-8px 11px 0 #f1d6a4,-8px 12px 0 #9a6b3b,-10px 14px 0 #f1d6a4,-10px 15px 0 #9a6b3b!important}
+.page.right{border-left:0!important;border-radius:3px 7px 12px 3px;box-shadow:inset 30px 0 24px -18px rgba(110,64,28,.6),2px 2px 0 #f1d6a4,2px 3px 0 #9a6b3b,4px 5px 0 #f1d6a4,4px 6px 0 #9a6b3b,6px 8px 0 #f1d6a4,6px 9px 0 #9a6b3b,8px 11px 0 #f1d6a4,8px 12px 0 #9a6b3b,10px 14px 0 #f1d6a4,10px 15px 0 #9a6b3b!important}
+.pages::after{content:"";position:absolute;z-index:5;top:10px;bottom:10px;left:50%;width:34px;margin-left:-17px;pointer-events:none;
+  background:
+    linear-gradient(#0000 9px,#2a170a 9px 11px,#c9a576 11px 13px,#2a170a 13px 15px,#0000 15px) 50% 0/100% 24px repeat-y,
+    radial-gradient(circle at 4px 12px,#3a2110 3.5px,#0000 4.5px) 0 0/100% 24px repeat-y,
+    radial-gradient(circle at 30px 12px,#3a2110 3.5px,#0000 4.5px) 0 0/100% 24px repeat-y}
+#box::after,#wbox::after,#bag .cover::after{content:"";position:absolute;inset:-18px;pointer-events:none;z-index:6;
+  background:
+    linear-gradient(135deg,#ffd27a 0 9px,#c9822f 9px 15px,#2e180a 15px 17px,#0000 17px) left top/30px 30px no-repeat,
+    linear-gradient(225deg,#ffd27a 0 9px,#c9822f 9px 15px,#2e180a 15px 17px,#0000 17px) right top/30px 30px no-repeat,
+    linear-gradient(45deg,#ffd27a 0 9px,#c9822f 9px 15px,#2e180a 15px 17px,#0000 17px) left bottom/30px 30px no-repeat,
+    linear-gradient(315deg,#ffd27a 0 9px,#c9822f 9px 15px,#2e180a 15px 17px,#0000 17px) right bottom/30px 30px no-repeat}
+#bag .cover{position:relative}
+.pages .page.left{padding-right:28px!important}.pages .page.right{padding-left:28px!important}
+@media (max-width:640px){.pages::after{display:none}.page{box-shadow:none!important}}
+</style>
+<style id="title">
+/* small title plate that hugs the name; 20px keeps the pixel font crisp */
+#sheet h2,#worlds h2,.hero h2{width:fit-content;max-width:100%;box-sizing:border-box;min-width:110px;margin:0 auto 6px!important;padding:1px 14px 0!important;border-width:5px 8px 7px 8px!important;border-image-width:5px 8px 7px 8px!important;font-size:20px!important;line-height:1!important;text-align:center}
+</style>
+<style id="turning">
+.leaf.back{left:0;transform-origin:right center;transform:none;animation-name:turnback;background:linear-gradient(270deg,#d9b47c,#fbe9c4 22%,#f7dfb2)}
+@keyframes turnback{0%{transform:rotateY(0)}100%{transform:rotateY(180deg);opacity:.15}}
+html.beside,html.beside *{cursor:pointer!important}
+/* leave room beside the book to click on */
+#box,#box.wide{max-width:calc(100% - 96px)}
+#bag{width:min(680px,calc(100% - 96px))!important}
+@media (max-width:640px){#box,#box.wide{max-width:calc(100% - 56px)}#bag{width:calc(100% - 56px)!important}.leaf.back{left:0;width:100%}}
+</style>
+<style id="solidpage">
+.leaf{box-shadow:0 0 22px rgba(40,20,4,.6)!important;border:2px solid #b98a52;box-sizing:border-box;z-index:8!important}
+@keyframes turn{0%{transform:perspective(1600px) rotateY(0)}50%{filter:brightness(.86)}100%{transform:perspective(1600px) rotateY(-180deg)}}
+@keyframes turnback{0%{transform:perspective(1600px) rotateY(0)}50%{filter:brightness(.86)}100%{transform:perspective(1600px) rotateY(180deg)}}
+#bag{width:min(680px,calc(100% - 96px),calc((100vh - 130px) * 1.75))!important}
+#bag .pages{height:auto!important}
+#bag .slots{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+#bag .cell{aspect-ratio:1;min-width:0;min-height:0;padding:0!important;margin:0!important}
+@media (max-width:640px){#bag{width:calc(100% - 56px)!important}#bag .pages{max-height:calc(100vh - 100px)}}
+</style>
 <script>
 "use strict";
 // ---- Tuning: change these to change the feel ----
@@ -361,14 +473,14 @@ const GHOUL_ART=["................","................","......kkkk......","....k
 const ZOMBIE_ART=["................",".....kkkkkk.....","....knn5n55k....","...knnn555xxk...","...kn55555xxk...","...k5555556xk...","...k5kkk55kkk...","...k5krk55krk...","....k6556xxk....",".....k6kxkxk....","..kqkqkxxxxkqk..",".kqqkqkxkkxkxxk.",".kq5kqxxxxxxkxk.",".k55kqkxkkxkkxk.","..kkQnnnynnQkk..","....kQqkkxxk...."];
 function undead(rows,legs,k){const set=legs.map(l=>sprite(rows.concat(l),k));set.sit=set[0];return set}
 const FOES={
-  ghoul:{name:'Ghoul',tier:2,hp:3,spd:96,dmg:9,cd:1,special:'ghoul',tough:true,img:undead(GHOUL_ART,[["....kmk..kmk....","...kwk....kwk..."],[".....kmkkmk.....","....kwk..kwk...."]],2)},
-  zombie:{name:'Undead human',tier:3,hp:12,spd:38,dmg:22,cd:2,special:'undead human',tough:true,img:undead(ZOMBIE_ART,[["....kbk..kxk....","...knnk..kxxk..."],[".....kbkkxk.....","....knnkkxxk...."]],2.3)},
+  ghoul:{name:'Ghoul',tier:1,hp:1.4,spd:82,dmg:5,cd:1,special:'ghoul',tough:true,img:undead(GHOUL_ART,[["....kmk..kmk....","...kwk....kwk..."],[".....kmkkmk.....","....kwk..kwk...."]],2)},
+  zombie:{name:'Undead human',tier:1,hp:4,spd:38,dmg:8,cd:2,special:'undead human',tough:true,img:undead(ZOMBIE_ART,[["....kbk..kxk....","...knnk..kxxk..."],[".....kbkkxk.....","....knnkkxxk...."]],2.3)},
   dagger:{name:'Dagger goblin',tier:1,hp:1,spd:104,dmg:4,cd:.7,img:goblin(GOB_HEAD.concat([".MkknnnnnnkkkM..",".Mkvknnnnnnkvk..",".k.kknnnnnnkk...","....knnyynnk...."]))},
   club:{name:'Club goblin',tier:1,hp:1.6,spd:74,dmg:8,cd:1.25,img:goblin(GOB_HEAD.slice(0,5).concat([".kvvvyrvvryvvkNk","..kkvvvVVvvkkNNk","....kvkwwkvk.kNk",".....kvvvvk..kNk","...kknnnnnnkkkNk","..kvknnnnnnkvvk.","..kkkknnnnnnkk..","....knnnnnnk...."]))},
   shield:{name:'Shield goblin',tier:1,hp:2.4,spd:68,dmg:7,cd:1.5,img:goblin(["................","......kkkk......","....kkMMMMkk....","...kMMMMMMMMk..k",".kkkjjjjjjjjkkMk",".kvvvyrvvryvvkMk","..kkvvvVVvvvkkMk",".kkkkkkwwkvk.kMk","kNNNNNkvvvk..kMk","kNyyNNknnnnkkyyk","kNyyNNknnnnnkvk.","kNNNNNknnnnnnk..",".kkkkkknnnnk...."])},
-  archer:{name:'Goblin archer',tier:1,hp:1,spd:72,dmg:6,cd:2.1,img:goblin(hood('E','e').concat(["...kkEEEEEEkkN..","..kvkEeEEeEkvkNw","..kkkEEEEEEvvkNw","....keeeeeek.kN."]))},
+  archer:{name:'Goblin archer',tier:1,hp:1,spd:72,dmg:6,cd:3.5,img:goblin(hood('E','e').concat(["...kkEEEEEEkkN..","..kvkEeEEeEkvkNw","..kkkEEEEEEvvkNw","....keeeeeek.kN."]))},
   bat:{name:'Cave bat',tier:1,hp:1,spd:125,dmg:4,cd:1.4,special:'bat',fly:true},
-  shaman:{name:'Goblin shaman',tier:2,hp:2.6,spd:56,dmg:11,cd:2.6,img:goblin(hood('P','p').concat(["..kkPPyPPyPPkkzz",".kvkPPPPPPPPvkzz",".kkkpPPPPPPpkkNk","...kpppppppk..N."]))}
+  shaman:{name:'Goblin shaman',tier:2,hp:2.6,spd:56,dmg:11,cd:6,img:goblin(hood('P','p').concat(["..kkPPyPPyPPkkzz",".kvkPPPPPPPPvkzz",".kkkpPPPPPPpkkNk","...kpppppppk..N."]))}
 };
 const TYPES=Object.keys(FOES);
 let dens=[],route=[],routeFrom=-1;
@@ -388,6 +500,7 @@ function open(ax,ay,bx,by){
   if(ax!==bx)carve(colX[Math.max(ax,bx)]-1,rowY[ay],1,rowH[ay]);else carve(colX[ax],rowY[Math.max(ay,by)]-1,colW[ax],1)}
 function build(){
   rs=seed;
+  Object.assign(FOES.shaman,floor===1?{tier:1,hp:1.4,dmg:6}:{tier:2,hp:2.6,dmg:11});   // floor 1 is all tier 1
   if(!floor){buildTown();placeParty({x:(22+M)*T+16,y:(18+M)*T});paint();say('Town: take the portal into the dungeon');return}
   buildings=[];npcs=[];shops=[];
   const n=CFG.cellsX,m=CFG.cellsY,sx=n/2-1|0,sy=m/2-1|0;   // courtyard is 3 x 2 cells from here
@@ -442,7 +555,7 @@ function build(){
     const cx=colX[x]+(ri(2)?0:colW[x]-1),cy=rowY[y]+(ri(2)?0:rowH[y]-1);map[cy][cx]=1}
   const cells=[];for(let y=0;y<m;y++)for(let x=0;x<n;x++)if(!inCourt(x,y)&&!sealed.has(x+','+y)&&x+','+y!==''+ex)cells.push([x,y]);
   cells.sort(()=>rand()-.5);
-  fallen=[];items=[];nests=[];foes=[];shots=[];bits=[];decor=[];rings=[];sparks=[];decals=[];soulList=[];bolts=[];shamansLeft=Math.random()<.5?1:2;
+  fallen=[];items=[];nests=[];foes=[];shots=[];bits=[];decor=[];rings=[];sparks=[];decals=[];soulList=[];bolts=[];shamansLeft=0;
   const put=(c,type)=>items.push({...centre(...c),type});
   ri(12);
   {const want=Math.min(4+(floor>>1),6),mine=[];for(const c of cells){const q=centre(...c);if(mine.length<want&&mine.every(m=>Math.hypot(m[1].x-q.x,m[1].y-q.y)>620))mine.push([c,q])}
@@ -491,6 +604,7 @@ function build(){
       if(map[y][x]===0&&!pits.has(y*MW+x)&&dst(q,s)>600&&dens.every(d=>dst(d,q)>600))dens.push(q)}
     for(const d of dens)for(let i=0;i<CFG.denBats;i++)addBat(d.x+(i-1)*18,d.y+(i%2)*14,d)}
   if(floor===1)addUndead(s);
+  placeShamans(s);
   // a few mice and beetles, only for atmosphere
   critters=[];for(let i=0,t=0;i<19&&t<600;t++){const x=M+Math.floor(Math.random()*(MW-2*M)),y=M+Math.floor(Math.random()*(MH-2*M));if(map[y][x]!==0||pits.has(y*MW+x))continue;
     critters.push({x:x*T+16,y:y*T+16,mouse:i<5,vx:0,vy:0,t:Math.random()*3});i++}
@@ -812,7 +926,7 @@ const keys={};let stick=null,fireId=null,showMap=false,capture=null,eatClick=fal
 // ---- Key bindings: every control can be changed in Settings. Esc always opens the menu ----
 const ACTIONS=[['up','Move up','KeyW','ArrowUp'],['down','Move down','KeyS','ArrowDown'],['left','Move left','KeyA','ArrowLeft'],['right','Move right','KeyD','ArrowRight'],
   ['attack','Attack','Mouse0','Space','KeyJ'],['crouch','Crouch','Shift'],['block','Block with shield','Mouse2','KeyV'],['climb','Climb / Talk','KeyE'],
-  ['spell1','Fireball','KeyR'],['spell2','Frost Nova','KeyF'],['spell3','Blink','KeyG'],['sheet','Character sheet','KeyC'],['shop','Shop','KeyB'],['map','Map','KeyM'],['weather','Skip weather','KeyT'],['settings','Settings','KeyO'],['power','Race power','KeyZ'],['item1','Numbered item: Bell','Digit1'],['item2','Numbered item: Storm Core','Digit2'],['drink','Drink potion','KeyQ']];
+  ['spell1','Fireball','KeyR'],['spell2','Frost Nova','KeyF'],['spell3','Blink','KeyG'],['sheet','Character sheet','KeyC'],['bag','Inventory','KeyI'],['shop','Shop','KeyB'],['map','Map','KeyM'],['weather','Skip weather','KeyT'],['settings','Settings','KeyO'],['power','Race power','KeyZ'],['item1','Numbered item: Bell','Digit1'],['item2','Numbered item: Storm Core','Digit2'],['drink','Drink potion','KeyQ']];
 const BINDS={},defaultBinds=()=>{for(const [id,,...k] of ACTIONS)BINDS[id]=k.slice()};
 defaultBinds();
 for(const [id] of ACTIONS){const k=SETTINGS.keys&&SETTINGS.keys[id];if(Array.isArray(k)&&k.length&&k.every(v=>typeof v==='string'))BINDS[id]=k.slice()}
@@ -880,6 +994,7 @@ function press(code,repeat){
   if(pauseOpen)return;
   if(is('sheet')){toggleSheet(shopOpen||settingsOpen||!sheetOpen);return}
   if(is('settings')){toggleSettings();return}
+  if(is('bag')){if(sheetOpen)toggleSheet(false);toggleBag();return}
   if(is('shop')){toggleShop();return}
   if(sheetOpen){keys[code]=false;return}
   if(is('map'))showMap=!showMap;
@@ -896,20 +1011,21 @@ function escape_(){
 addEventListener('keydown',e=>{const code=codeOf(e);
   if((code==='Minus'||code==='NumpadSubtract'||e.key==='-')&&!capture&&!menuOpen){e.preventDefault();if(!e.repeat)toggleConsole();return}
   if(conBox.contains(e.target)){if(e.key==='Escape'){toggleConsole()}return}
-  if(e.code==='Escape'||e.key==='Escape'){e.preventDefault();if(capture){capture=null;renderSheet()}else if(!e.repeat)escape_();return}
+  if(e.code==='Escape'||e.key==='Escape'){e.preventDefault();if(capture){capture=null;renderSheet()}else if(!bagBox.hidden&&!sheetOpen){toggleBag(false)}else if(!e.repeat)escape_();return}
   if(capture){e.preventDefault();rebind(capture,code);capture=null;renderSheet();return}
   if(!menuOpen&&(code.startsWith('Arrow')||code==='Space'||code==='Tab'||code==='Alt'||ACTIONS.some(([id])=>BINDS[id].includes(code))))e.preventDefault();
   press(code,e.repeat)});
 addEventListener('keyup',e=>keys[codeOf(e)]=false);
 addEventListener('mousedown',e=>{const code='Mouse'+e.button;
-  if(conBox.contains(e.target))return;
+  if(conBox.contains(e.target)||bagBox.contains(e.target)||beside(e))return;
   if(document.activeElement===conIn)conIn.blur();
   if(capture){e.preventDefault();e.stopPropagation();eatClick=e.button===0;rebind(capture,code);capture=null;renderSheet();return}
   if(hudHit){hudHit=false;return}
   if(menuOpen||sheetOpen||mode!=='play')return;
   if(e.button)e.preventDefault();
   mouse.x=e.clientX;mouse.y=e.clientY;mouse.used=true;press(code,false)},true);
-addEventListener('click',e=>{if(eatClick){eatClick=false;e.preventDefault();e.stopPropagation()}},true);
+addEventListener('click',e=>{if(eatClick){eatClick=false;e.preventDefault();e.stopPropagation();return}
+  const d=e.detail&&beside(e);if(d)turnPage(d)},true);
 addEventListener('mouseup',e=>{keys['Mouse'+e.button]=false;if(e.button>2)e.preventDefault()});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;stick=null;fireId=null});
 let touch=false;
@@ -963,7 +1079,7 @@ function arrowDamage(f,s){if(s.type!=='arrow'||floor!==1||f.type==='shaman'||FOE
   const full=foeHp()*FOES[f.type].hp;return f.hp>=full&&Math.random()<TWO_HIT?f.hp*.6:f.hp}
 function spawn(x,y){if(foes.length>=CFG.maxEnemies)return;
   const rare=shamansLeft>0&&Math.random()<.03;if(rare)shamansLeft--;
-  const r=.05+Math.random()*.95,type=rare?'shaman':r<.3?'dagger':r<.52?'club':r<.74?'shield':'archer';
+  const r=.05+Math.random()*.95,type=rare?'shaman':r<.37?'dagger':r<.65?'club':r<.9?'shield':'archer';
   const f={id:++foeId,type,hp:foeHp()*FOES[type].hp,x,y,a:Math.random(),cd:Math.random(),aim:0,face:1,fx:0,fy:1,heal:3,flash:0,alert:0};foes.push(f);return f}
 function harm(h,dmg,from){if(from&&shieldBearer(h)&&!h.up&&fromFront(h,{vx:h.x-from.x,vy:h.y-from.y}))dmg*=shieldOf(h).melee;h.hp-=dmg*h.c.hurt/6*armor(h);h.hurt=.25}
 // idle goblins stroll tile to tile: camp guards stay near home, pack members follow their leader
@@ -998,6 +1114,14 @@ function addUndead(start){
   for(const c of lair){const f=add('ghoul',c);f.home=at(c)}
   if(open.length)add('zombie',open[Math.random()*open.length|0]);
 }
+// a handful of shamans, each one a pack goblin picked as far as possible from the others
+function placeShamans(start){
+  const pool=foes.filter(f=>f.pack&&dst(f,start)>600),picked=[];
+  for(let n=4+(Math.random()<.5?1:0);picked.length<n&&pool.length;){
+    const far=f=>picked.length?Math.min(...picked.map(o=>dst(o,f))):Math.random();
+    let best=0,bd=-1;pool.forEach((f,i)=>{const d=far(f);if(d>bd){bd=d;best=i}});
+    const f=pool.splice(best,1)[0];f.type='shaman';f.hp=foeHp()*FOES.shaman.hp;picked.push(f)}
+}
 // full-maze path between two points, as tile numbers
 function path(a,b){const at=o=>(o.y/T|0)*MW+(o.x/T|0),from=at(a),to=at(b),prev=new Int32Array(MW*MH).fill(-1),q=[from];prev[from]=from;
   for(let i=0;i<q.length&&prev[to]<0;i++){const c=q[i];for(const d of[1,-1,MW,-MW]){const n=c+d;if(prev[n]<0&&!solid(n%MW,n/MW|0)){prev[n]=c;q.push(n)}}}
@@ -1019,7 +1143,7 @@ function goblinAI(f,dt){
     const ux=(prey.x-f.x)/(pd||1),uy=(prey.y-f.y)/(pd||1);f.fx=ux;f.fy=uy;f.face=ux<0?-1:1;
     const away={x:f.x-ux*40,y:f.y-uy*40},side={x:f.x-uy*30*(f.id%2?1:-1),y:f.y+ux*30*(f.id%2?1:-1)};
     if(ranged){
-      if(f.aim>0){f.aim-=dt;if(f.aim<=0){const sh=f.type==='shaman',v=sh?190:270;bolts.push({x:f.x,y:f.y,vx:ux*v,vy:uy*v,t:1.6,dmg:k.dmg,pow:sh?0:2+floor,magic:sh?1:0,high:prey.up||pose(prey).z>H/2?1:0});f.cd=k.cd}}
+      if(f.aim>0){f.aim-=dt;if(f.aim<=0){const sh=f.type==='shaman',v=sh?190:200;bolts.push({x:f.x,y:f.y,vx:ux*v,vy:uy*v,t:1.6,dmg:k.dmg,pow:sh?0:2+floor,magic:sh?1:0,high:prey.up||pose(prey).z>H/2?1:0});f.cd=k.cd}}
       else if(f.cd<=0)f.aim=.45;                 // short wind-up you can dodge
       else if(pd<130){to=away}else if(pd>240)to=prey;else{to=side;pace=.45}
     }else if(f.type==='shield'){
@@ -1031,7 +1155,6 @@ function goblinAI(f,dt){
       if(pd<26&&f.cd<=0){harm(prey,k.dmg,f);f.cd=k.cd;burst(prey.x,prey.y,'#e0503f')}
     }
   }
-  if(f.type==='shaman'&&(f.heal-=dt)<=0){f.heal=5;const max=o=>foeHp()*FOES[o.type].hp;for(const o of foes)if(!o.dead&&dst(o,f)<110&&o.hp<max(o)){o.hp=Math.min(max(o),o.hp+foeHp());burst(o.x,o.y,'#8fe07a')}}
   if(to){const d=dst(f,to)||1,v=(k.spd+floor*2)*pace*dt;move(f,(to.x-f.x)/d*v,(to.y-f.y)/d*v,8);f.a+=dt*5*pace;if(!prey){f.face=to.x<f.x?-1:1;f.fx=(to.x-f.x)/d;f.fy=(to.y-f.y)/d}}
   for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)for(const o of crowd.get(((f.y>>5)+j)*4096+(f.x>>5)+i)||[])if(o!==f&&!o.dead){const d=dst(o,f);if(d<18&&d>0)move(f,(f.x-o.x)/d*40*dt,(f.y-o.y)/d*40*dt,8)}
 }
@@ -2065,7 +2188,7 @@ function renderWorlds(busy){
   for(const [id,name] of WORLDS){const n=inWorld(id),b=document.createElement('button'),a=document.createElement('b'),c=document.createElement('span');
     a.textContent=name;c.textContent=n>=4?'Full':n?n+' / 4 playing':'Empty';b.append(a,c);b.disabled=!!busy||n>=4;b.onclick=()=>joinWorld(id,name);worldsList.append(b)}
 }
-function openWorlds(){if(!lobby||!squad.length)return;worldsBox.hidden=false;worldsNote.textContent='Only people this game is shared with can join you.';renderWorlds()}
+function openWorlds(){if(!lobby||!squad.length)return;if(worldsBox.hidden){worldsBox.hidden=false}worldsNote.textContent='Only people this game is shared with can join you.';renderWorlds()}
 function closeWorlds(){worldsBox.hidden=true;if(menuOpen&&net.on)leaveWorld()}
 function leaveWorld(){
   joinSeq++;
@@ -2268,7 +2391,7 @@ function renderPause(){
   const box=$('box');box.className='';box.textContent='';sheetSig='pause';
   const list=el('div',undefined,'pause');
   list.append(button('Resume',()=>toggleSheet(false)),button('Settings',()=>toggleSheet(true,false,true,true)),button('Quit to title',leave));
-  box.append(el('h2',net.on?'Menu':'Paused'),list);
+  box.append(el('h2',net.on?'Menu':'Paused'),list,el('p','UI art by Crusenho Agus Hennihuno (crusenho.itch.io), recolored. License: creativecommons.org/licenses/by/4.0','credit'));
 }
 function toggleSettings(){if(sheetOpen&&settingsOpen){toggleSheet(false);return}toggleSheet(true,false,true)}
 function toggleShop(){if(sheetOpen&&shopOpen){toggleSheet(false);return}if(floor){say('The shop is in town');return}shopVendor='merchant';toggleSheet(true,true)}
@@ -2303,9 +2426,62 @@ function renderNpc(){
   const foot=el('div',undefined,'row');foot.append(el('b',souls+' souls'),button('Close (Esc)',()=>toggleSheet(false)));
   box.append(el('h2',n.name),el('p',n.say),list,foot);
 }
-function toggleSheet(on=!sheetOpen,shop=false,settings=false,pause=false){if(on&&(!party||(mode!=='play'&&!pause)))return;capture=null;npcOpen=null;gearOpen=false;pauseOpen=on&&pause;shopOpen=on&&shop;settingsOpen=on&&settings;sheetOpen=on;sheet.hidden=!on;sheetHero=lead;for(const k in keys)keys[k]=false;if(on)renderSheet()}
+function toggleSheet(on=!sheetOpen,shop=false,settings=false,pause=false){if(on&&(!party||(mode!=='play'&&!pause)))return;if(on)toggleBag(false);else bookKind='';capture=null;npcOpen=null;gearOpen=false;pauseOpen=on&&pause;shopOpen=on&&shop;settingsOpen=on&&settings;sheetOpen=on;sheet.hidden=!on;sheetHero=lead;for(const k in keys)keys[k]=false;if(on)renderSheet()}
 function spend(h,i){if(points(h)<1)return;const a=h.add.slice(),could=gearOf(h).length;a[i]++;setAdd(h,a);if(!could&&gearOf(h).length)say(h.c.name+' can now climb!');if(net.role==='client')myAdd=a}
 let sheetSig='';
+// the inventory: a see-through panel over the game; the game keeps running while it is open
+const bagBox=document.getElementById('bag');let bagSig='';
+const BAG_ICONS={bow:["..nn....","...nnm..","....nnm.","....mnn.","....mnn.","....nnm.","...nnm..","..nn...."],
+  axe:["...mmm..","..mmmmm.","..mmmnm.","...mnmm.","...n....","..n.....",".n......","n......."],
+  hammer:["..mmm...",".mmmmm..",".mmmmmm.","..mmnm..","...n....","..n.....",".n......","n......."],
+  staff:["....zzz.","....zwz.","....zzz.","....n...","...n....","..n.....",".n......","n......."],
+  weapon:["......ww","......mw",".....mm.","n...mm..",".n.mm...","..nm....",".nnnn...","nn..n..."],
+  shield:["kkkkkkkk","kmmmmmmk","kmyyyymk","kmymmymk","kmyyyymk",".kmmmmk.","..kmmk..","...kk..."],
+  armor:["nn....nn","nnn..nnn","nnnnnnnn",".nnyynn.",".nnnnnn.",".nnyynn.",".nnnnnn.",".nnnnnn."],
+  potion:["...ww...","...mm...","..kmmk..",".krrrrk.","krwrrrrk","krrrrrrk",".krrrrk.","..kkkk.."],
+  tool:["..mmmm..",".m....m.",".m..m.m.","....m...","....n...","...n....","..n.....",".nn....."],
+  charm:["..yyyy..",".y....y.",".y....y.","..y..y..","...yy...","..kwwk..",".kwmmwk.","..kkkk.."],
+  treasure:["........",".kkkkkk.","kyyyyyyk","kyYYYYyk",".kyyyyk.","..kyyk..","...yy...",".kYYYYk."],
+  special:["...yy...","..ywwy..",".ywyyyy.","yyyyyyyy",".yyyyyy.","..yyyy..","...yy...","........"]};
+const bagIcon={};for(const k in BAG_ICONS)bagIcon[k]=sprite(BAG_ICONS[k],4).toDataURL();
+function bagList(h){
+  const out=[],add=(icon,name,n)=>out.push({icon,name,n});
+  if(h.geared)add(/bow/.test(h.wp)?'bow':/axe/.test(h.wp)?'axe':/hammer|maul/.test(h.wp)?'hammer':h.wp==='staff'?'staff':'weapon',wpn(h).name);
+  if(shieldBearer(h))add('shield',shieldOf(h).name);
+  if(h.mail)add('armor','Leather Armor');
+  if(h.pots)add('potion','Health potion',h.pots);
+  const tool=toolFor(h);if(tool&&gearOf(h).length)add('tool',tool.name);
+  if(h.veil)add('charm','No. 3340 Ghost Charm');
+  if(h.whet)add('special','Whetstone');
+  if(h.contract)add('special','Spirit Contract Stone');
+  for(const a of ACTIVES)if(h.own&a.bit)add('special',a.name);
+  loot.forEach((n,i)=>{if(n)add('treasure',TREASURE[i][0],n)});
+  return out;
+}
+let bagPick=0;
+function bagAbout(h,it){
+  const t=it.icon;
+  if(t==='potion')return 'Refills your health. Press '+tag('drink')+' to drink.';
+  if(t==='shield')return 'Stops '+Math.round((1-shieldOf(h).melee)*100)+'% of blows from the front. Block power '+blockPower(h)+'.';
+  if(t==='armor')return 'You take 15% less damage.';
+  if(t==='tool')return 'Climbs walls. Press '+tag('climb')+' next to one.';
+  if(t==='charm')return 'Your hero stays visible behind walls.';
+  if(t==='treasure')return 'A rare find. Sells for '+TREASURE.find(a=>a[0]===it.name)[1]+' souls in town.';
+  if(it.name==='Whetstone')return 'You deal 20% more damage.';
+  if(t==='special')return (ACTIVES.find(a=>a.name===it.name)||{}).what||'A special item.';
+  return GEAR_WHAT[h.wp]||'Your weapon.';
+}
+function renderBag(){
+  const h=party&&party[lead];if(!h)return;const list=bagList(h),sig=h.c.name+souls+bagPick+JSON.stringify(list);if(sig===bagSig)return;
+  const opening=!bagSig;bagSig=sig;
+  // slots on both pages and nothing else; hover an item for what it is
+  const slots=Math.max(84,Math.ceil(list.length/12)*12),grids=[0,1].map(()=>el('div',undefined,'slots'));
+  for(let i=0;i<slots;i++){const it=list[i],cell=button('',()=>{},!it);cell.className=it?'cell':'cell empty';
+    if(it){const img=el('img');img.src=bagIcon[it.icon];img.alt=it.name;cell.append(img);if(it.n>1)cell.append(el('b','x'+it.n));cell.title=it.name+': '+bagAbout(h,it)}grids[i<slots/2?0:1].append(cell)}
+  const pages=spread([grids[0]],[grids[1]]),cover=el('div',undefined,'cover');cover.append(pages);
+  bagBox.textContent='';bagBox.append(cover);if(opening&&turnDir)flip(pages);
+}
+function toggleBag(on=bagBox.hidden){if(on&&(mode!=='play'||menuOpen))return;bagSig='';bagPick=0;bagBox.hidden=!on;if(on)renderBag()}
 const RACE_POWER={elf:'Calls elemental spirits.',human:'Trade discount: 20% off in the shop. Better odds of awakening mana.',
   barbarian:'Soul tattoos, bought with souls in the shop.',dwarf:'Crafter: 25% more souls, 25% off numbered items, can skip an item cooldown once.',fox:'One beast gift of three, rolled when you start.'};
 const powerText=h=>h.kind?KINDS[h.kind]:RACE_POWER[h.c.race];
@@ -2323,8 +2499,56 @@ function renderShop(){
   box.append(top,el('h2',({merchant:'General goods',armour:'Armour shop',potion:'Potion shop',gear:'Gear shop',smith:'Numbered items',shaman:'Soul tattoos',keeper:'Spirit contracts'})[shopVendor]),el('p',hint),list,foot);
 }
 const shopSig=h=>['shop',h.pots,souls,Math.ceil(h.hp)<maxHp(h),h.hook,h.whet,h.mail,h.veil,h.iron,h.wp,h.tat,h.own,h.sealed,h.contract,shopVendor].join();
+// every menu is an open book: this lays a screen out over two pages and turns the page when it changes
+let bookKind='';
+function spread(left,right){
+  const pages=el('div',undefined,'pages'),l=el('div',undefined,'page left'),r=el('div',undefined,'page right');l.append(...left);r.append(...right);pages.append(l,r);return pages;
+}
+// shrink a page's contents until nothing needs scrolling (phones stack the pages and scroll instead)
+function fitPages(pages){
+  if(innerWidth<=640)return;
+  for(const page of pages.children){const fit=el('div');fit.append(...page.childNodes);page.append(fit);
+    for(let k=1;k>.6&&page.scrollHeight>page.clientHeight;)fit.style.zoom=k-=.04}
+}
+addEventListener('resize',()=>{if(sheetOpen)renderSheet()});
+function flip(pages){const leaf=el('div',undefined,turnDir<0?'leaf back':'leaf');leaf.onanimationend=()=>leaf.remove();pages.append(leaf)}
+// no tab buttons: click left or right of the book to turn to the page on that side
+const BOOK=['bag','hero','settings','menu'];
+const curPage=()=>sheetOpen?(BOOK.includes(bookKind)?bookKind:null):bagBox.hidden?null:'bag';
+function beside(e){   // -1 left of the open book, 1 right of it, 0 anywhere else
+  const cur=curPage();if(!cur||capture||menuOpen||mode==='menu'||conBox.contains(e.target))return 0;
+  if(sheetOpen?e.target!==sheet:bagBox.contains(e.target))return 0;
+  const r=(sheetOpen?$('box'):bagBox.querySelector('.cover')).getBoundingClientRect();
+  if(e.clientY<r.top||e.clientY>r.bottom)return 0;
+  const d=e.clientX<r.left?-1:e.clientX>r.right?1:0;
+  return d&&BOOK[BOOK.indexOf(cur)+d]?d:0;
+}
+let turnDir=0;
+function turnPage(d){turnDir=d;goTab(BOOK[BOOK.indexOf(curPage())+d]);turnDir=0}
+addEventListener('mousemove',e=>document.documentElement.classList.toggle('beside',!!beside(e)));
+function goTab(id){
+  const paused=pauseOpen;
+  if(id==='bag'){toggleSheet(false);toggleBag(true)}
+  else{toggleBag(false);if(id==='hero')toggleSheet(true);else if(id==='settings')toggleSheet(true,false,true,paused);else toggleSheet(true,false,false,true)}
+}
 function renderSheet(){
   if(!sheetOpen)return;
+  const kind=pauseOpen&&!settingsOpen?'menu':settingsOpen?'settings':npcOpen!==null?'npc'+npcOpen:gearOpen?'gear':shopOpen?'shop'+shopVendor:'hero';
+  const scrolls=kind===bookKind?[...$('box').querySelectorAll('.page')].map(p=>p.scrollTop):[];
+  renderPages();
+  const box=$('box'),all=[...box.children];let right;
+  if(kind==='menu')right=all.filter(n=>n.className==='credit');
+  else if(kind==='settings')right=all.slice(all.findIndex(n=>n.tagName==='H3'),-1);
+  else if(kind==='hero'){const i=all.findIndex(n=>n.className==='cols');right=all.slice(i,i+2)}
+  else if(kind==='gear')right=all.slice(-3,-1);
+  else right=all.filter(n=>n.className==='shop');
+  const pages=spread(all.filter(n=>!right.includes(n)),right);
+  box.textContent='';box.append(pages);
+  if(kind==='hero'){pages.classList.add('hero');for(const t of pages.querySelectorAll('.st'))t.title=t.querySelector('small')?.textContent||'';fitPages(pages)}
+  scrolls.forEach((y,i)=>pages.children[i].scrollTop=y);
+  if(kind!==bookKind){if(turnDir||bookKind)flip(pages);bookKind=kind}
+}
+function renderPages(){
   if(pauseOpen&&!settingsOpen){renderPause();return}
   if(settingsOpen){renderSettings();return}
   if(npcOpen!==null){renderNpc();return}
@@ -2354,6 +2578,7 @@ function renderSheet(){
 }
 let last=0;
 function loop(ms){
+  if(!bagBox.hidden){if(mode!=='play'||menuOpen)toggleBag(false);else renderBag()}
   if(mode==='play'&&!floor&&P&&!P.geared&&!gearAsked&&!sheetOpen&&(net.role!=='client'||seenSnap)){gearAsked=true;const n=NPCS.find(n=>n.race===P.c.race);say('You wake up. Talk to '+n.name+' by the orb')}
   if(sheetOpen){const h=party&&party[net.on?lead:sheetHero];if(mode==='menu'||(mode!=='play'&&!pauseOpen))toggleSheet(false);else if(!settingsOpen&&!pauseOpen&&h&&sheetSig!==(gearOpen?gearSig(h):npcOpen!==null?npcSig(h):shopOpen?shopSig(h):[h.lv,h.xp,Math.ceil(h.hp),h.add,h.veil,h.tat,h.own].join()))renderSheet()}
   const dt=Math.min(.033,(ms-last)/1000);last=ms;
