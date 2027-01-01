@@ -5,6 +5,17 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 55 | Jan 1 | Mana ring around a mage's party circle (replaces the bar under it); mana number and bar on the character sheet | v114.html |
+| 54 | Jan 1 | Mana system: homing magic missile, element spell with cast time and mana cost, no more area blast; fixed online pots and shield sync broken in #53 | v113.html |
+| 53 | Jan 1 | Mages wake with one element (fire, ice, wind, water) and one spell; Frost Nova and Blink locked | v112.html |
+| 52 | Jan 1 | Console: !mage awakens your mana and gives you the staff (solo) | v111.html |
+| 51 | Jan 1 | Awakened mages see the staff first in the gear list | v110.html |
+| 50 | Jan 1 | Longbow (gear stall, 12000 souls): slow, long range, one shot on any floor 1 monster, goes through shields | v109.html |
+| 49 | Jan 1 | Weight system: Strength, Endurance and Leg Power set how much gear you carry before slowing (replaces the flat tower shield slow) | v108.html |
+| 48 | Jan 1 | Carrying a tower shield makes a hero 35% slower | v107.html |
+| 47 | Jan 1 | Barbarians are born able to take tattoos (no sealing to learn); no mana orb for barbarians | v106.html |
+| 46 | Jan 1 | Levels no longer give stat points (no allocating); stats will come from essences and gear. Levels still add an essence slot | v105.html |
+| 45 | Jan 1 | Console: !swap and !swap N to control an AI party member (solo), plus a Swap button | v104.html |
 | 44 | Jan 1 | No page flip on opening the book; turning page is solid; bag is slots on both pages, no text, soul count or Close button | v103.html |
 | 43 | Jan 1 | Removed book tab buttons; click left or right of the book to turn the page (turns both ways) | v102.html |
 | 42 | Jan 1 | Undid #41 (worn book and chunky font); smaller title plate that fits the name | v101.html |
