@@ -1,0 +1,46 @@
+# Ruin Runner change log
+
+Newest first. "Undo file" is the saved copy from just before that change.
+To undo, tell Claude the change number (for example "undo 7").
+
+| # | Date | Change | Undo file |
+|---|------|--------|-----------|
+| 30 | Jan 1 | Online world: pick a hero, then a world list (Frostgate, Aurora Reach, Deepwater). No AI teammates online; only real players | v89.html |
+| 29 | Jan 1 | Grappling Hook is no longer a numbered item (number removed; sold as ordinary gear) | v88.html |
+| 28 | Jan 1 | Nearest sailboat flies a small red shirt as its flag (its sail is now cream so the shirt stands out) | v87.html |
+| 27 | Jan 1 | Castle window lights flicker much more gently | v86.html |
+| 26 | Jan 1 | Teal number boxes; small boats sailing and bobbing on the water | v85.html |
+| 25 | Jan 1 | Party is built by clicking heroes on the bridge (up to 5, number badges); ally slots and Play button removed; glowing door starts the game | v84.html |
+| 24 | Jan 1 | "Online world" is now words carved into the rock; castle gate is clickable, opens and starts single player | v83.html |
+| 23 | Jan 1 | Five ally slots (any mix of races) with Random and Clear, one Play button; Online button carved into the foreground rock | v82.html |
+| 22 | Jan 1 | Male/Female buttons replaced by right-click (or press and hold) on a hero; AI party checkboxes and "Play with party" button | v81.html |
+| 21 | Jan 1 | New pixel font and carved buttons on all menus; more detailed castle; flickering windows, pulsing aurora, moving water, waterfall, flags, ravens, smoke, shooting stars | v80.html |
+| 20 | Jan 1 | Title screen: character boxes removed; small heroes stroll the bridge and are clicked to pick | v79.html |
+| 19 | Jan 1 | Title screen: animated pixel painting of a frozen castle under the northern lights; menu moved left on wide screens (no more game HUD behind it) | v77.html |
+| 18 | Jan 1 | Grappling hook icon removed from the screen (climbing still works with E) | v76.html |
+| 17 | Jan 1 | Floor and time moved to top centre; party icons to top left; XP bar moved to the character sheet | v75.html |
+| 16 | Jan 1 | Smaller diamond, no portrait glint, glowing pulsing health gems | v74.html |
+| 15 | Dec 31 | Party icons smaller, thinner outer trim, animated | v73.html |
+| 14 | Dec 31 | Level number on a diamond badge under each party icon (option 1 of 4) | v72.html |
+| 13 | Dec 31 | Party icons redrawn as stone medallions with gem health segments | v71.html |
+| 12 | Dec 31 | Party boxes replaced with round health-ring icons; numbers off by default (setting) | v70.html |
+| 11 | Dec 31 | Only the soul count on the top right; key hints removed from the game screen (keys are in Esc > Settings) | v69.html |
+| 10 | Dec 31 | Removed score from the screen and the weapon box | v68.html |
+| 9 | Dec 31 | Combo layout is now the default; 1 to 4 closed-off areas in every layout; !layout is now 1-3 | v67.html |
+| 8 | Dec 31 | Console: !layout 1-4 and !errors. Started this log | v66.html |
+| 7 | Dec 31 | Console: !help command list | none (small text change) |
+| 6 | Dec 31 | Testing console on the - key (god mode and other toggles) | v65.html |
+| 5 | Dec 31 | More open fight spots | v64.html |
+| 4 | Dec 31 | Fewer sealed caverns, more maze | v63.html |
+| 3 | Dec 31 | Narrower paths, smaller camp clearings, fight rooms | v62.html |
+| 2 | Dec 31 | Cave bats, full map with route, portal placed far from start | v61.html |
+| 1 | Dec 31 | Permanent death; goblins give 1 XP once | v60.html |
+
+## Errors and fixes
+
+| Date | Problem | Fix |
+|------|---------|-----|
+| Dec 31 | Portal could appear right beside the start | Placed by real walking distance (change 2) |
+| Dec 31 | Goblin tiers each gave XP, allowing level 3+ | All goblins count as one type (change 1) |
+
+Errors that happen while you play can be seen with !errors in the console.
