@@ -5,6 +5,9 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 33 | Jan 1 | Rare zombie redrawn as an undead human: flesh, patchy hair, torn tunic, ribs (replaces the skeleton barbarian) | v92.html |
+| 32 | Jan 1 | The rare zombie is now a skeleton barbarian ("Undead barbarian"), art only plus the name | v91.html |
+| 31 | Jan 1 | Floor 1: 10 ghouls in the part of the maze farthest from the portal, 1 rare zombie at a random spot. Each gives 1 XP on first kill | v90.html |
 | 30 | Jan 1 | Online world: pick a hero, then a world list (Frostgate, Aurora Reach, Deepwater). No AI teammates online; only real players | v89.html |
 | 29 | Jan 1 | Grappling Hook is no longer a numbered item (number removed; sold as ordinary gear) | v88.html |
 | 28 | Jan 1 | Nearest sailboat flies a small red shirt as its flag (its sail is now cream so the shirt stands out) | v87.html |

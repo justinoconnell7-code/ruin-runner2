@@ -148,7 +148,7 @@ html,body{margin:0;height:100%;background:#0d1512;overflow:hidden;touch-action:n
 const CFG={
   teamDamage:.5,         // share of a hero's damage that lands on a teammate caught in the way
   spiritOdds:.1,   // chance one contract stone works
-  soulValue:{1:20,2:100},   // souls (red crystals) dropped per monster tier
+  soulValue:{1:20,2:100,3:300},   // souls (red crystals) dropped per monster tier
   hookChance:.25,        // chance a floor hides a rare Grappling Hook in a cavern
   climbAgility:{hook:7,picks:7,boots:6},   // Agility each climbing item demands
   viewTilesShort:20,   // zoom: tiles visible across the short side of the screen
@@ -156,7 +156,7 @@ const CFG={
   cellsX:23, cellsY:18,
   maxClosed:4, batDelay:2.4, batSpeed:105,    // maze size
   loops:0.04, fightRooms:18,  // small open squares (5 to 7 tiles) to fight in            // share of extra walls knocked out (less dead ends)
-  enemySpeed:70, nestDelay:7, campGuards:3, maxEnemies:1300, fullMap:true, batDens:5, denBats:3, // map shows everything (later a compass item); floor 1 bat nests
+  enemySpeed:70, nestDelay:7, campGuards:3, maxEnemies:1300, fullMap:true, batDens:5, denBats:3, ghouls:10, // map shows everything (later a compass item); floor 1 bat nests
  
   drain:0.35             // health each hero loses per second, Gauntlet style
 };
@@ -348,14 +348,21 @@ const defaultRoster=()=>IDS.map(id=>hero(id,id));
 let roster=defaultRoster(),myRace='elf',myCls='elf',mySex='f',myTint=0;
 const ghoul=["...kkkkk....","..kgggggk...",".kgggggggk..",".kgrrgrrgk..",".kgggggggk..","..kgwkwgk...",".kGkGGGkGk..","kgkGGGGGkgk.","...kGGGGk...","...kGkkGk...","..kkk..kkk.."];
 const GHOUL=[sprite(ghoul),sprite(ghoul.slice(0,9).concat(["..kGk..kGk..","..kk....kk.."]))];
-Object.assign(PAL,{v:'#8fbf4a',V:'#5f8a2e',P:'#a15fd0',p:'#6b358f',C:'#e8283c',I:'#8f2a20'});
+Object.assign(PAL,{'5':'#a9b593','6':'#78856a',x:'#ddd8bd',X:'#a39c83',v:'#8fbf4a',V:'#5f8a2e',P:'#a15fd0',p:'#6b358f',C:'#e8283c',I:'#8f2a20'});
 const GOB_HEAD=["................","................",".....kkkkkk.....","....kvvvvvvk....",".kkkvvvvvvvvkkk.",".kvvvyrvvryvvvk.","..kkvvvVVvvvkk..","....kvkwwkvk....",".....kvvvvk....."];
 const GOB_LEGS=[[".....kVkkVk.....","....kkk..kkk...."],["....kVk..kVk....","...kkk....kkk..."]];
 const SIT_LEGS=["....kVVkkkVVk...","...kkk....kkkk.."];
 const sitting=rows=>sprite(rows.filter((r,y)=>y!==rows.length-2&&y!==rows.length-3).concat(SIT_LEGS));
 function goblin(rows){const set=GOB_LEGS.map(l=>sprite(rows.concat(l)));set.sit=sitting(rows);return set}
 const hood=(a,b)=>["................",".......kk.......","......k"+a+a+"k......","....kk"+a+a+a+a+"kk....",".kkk"+a+b+b+b+b+b+b+a+"kkk.",".kvvkvyrvvryvkvk","..kkkvvVVvvvkk..","....kvkwwkvk....",".....kvvvvk....."];
+// floor 1 undead: ghouls haunt the part of the maze farthest from the portal, one rare zombie wanders anywhere
+const GHOUL_ART=["................","................","......kkkk......","....kkmmmmkk....","...kmmmmmmmmk...","...kmkrmmrkmk...","...kmmmkkmmmk...","..kkkmwkwkmkkk..",".kmmkkmmmmkkmmk.",".kmk.kmnnmk.kmk.",".kmk.kmmmmk.kmk.","kwmk.knnnnk.kmwk","kwk..knnnnk..kwk"];
+// the rare one was a human: a few tufts of hair left, grey flesh, torn tunic and the ribs showing through
+const ZOMBIE_ART=["................",".....kkkkkk.....","....knn5n55k....","...knnn555xxk...","...kn55555xxk...","...k5555556xk...","...k5kkk55kkk...","...k5krk55krk...","....k6556xxk....",".....k6kxkxk....","..kqkqkxxxxkqk..",".kqqkqkxkkxkxxk.",".kq5kqxxxxxxkxk.",".k55kqkxkkxkkxk.","..kkQnnnynnQkk..","....kQqkkxxk...."];
+function undead(rows,legs,k){const set=legs.map(l=>sprite(rows.concat(l),k));set.sit=set[0];return set}
 const FOES={
+  ghoul:{name:'Ghoul',tier:2,hp:3,spd:96,dmg:9,cd:1,special:'ghoul',tough:true,img:undead(GHOUL_ART,[["....kmk..kmk....","...kwk....kwk..."],[".....kmkkmk.....","....kwk..kwk...."]],2)},
+  zombie:{name:'Undead human',tier:3,hp:12,spd:38,dmg:22,cd:2,special:'undead human',tough:true,img:undead(ZOMBIE_ART,[["....kbk..kxk....","...knnk..kxxk..."],[".....kbkkxk.....","....knnkkxxk...."]],2.3)},
   dagger:{name:'Dagger goblin',tier:1,hp:1,spd:104,dmg:4,cd:.7,img:goblin(GOB_HEAD.concat([".MkknnnnnnkkkM..",".Mkvknnnnnnkvk..",".k.kknnnnnnkk...","....knnyynnk...."]))},
   club:{name:'Club goblin',tier:1,hp:1.6,spd:74,dmg:8,cd:1.25,img:goblin(GOB_HEAD.slice(0,5).concat([".kvvvyrvvryvvkNk","..kkvvvVVvvkkNNk","....kvkwwkvk.kNk",".....kvvvvk..kNk","...kknnnnnnkkkNk","..kvknnnnnnkvvk.","..kkkknnnnnnkk..","....knnnnnnk...."]))},
   shield:{name:'Shield goblin',tier:1,hp:2.4,spd:68,dmg:7,cd:1.5,img:goblin(["................","......kkkk......","....kkMMMMkk....","...kMMMMMMMMk..k",".kkkjjjjjjjjkkMk",".kvvvyrvvryvvkMk","..kkvvvVVvvvkkMk",".kkkkkkwwkvk.kMk","kNNNNNkvvvk..kMk","kNyyNNknnnnkkyyk","kNyyNNknnnnnkvk.","kNNNNNknnnnnnk..",".kkkkkknnnnk...."])},
@@ -483,6 +490,7 @@ function build(){
     for(let t=0;t<900&&dens.length<CFG.batDens;t++){const x=M+ri(MW-2*M),y=M+ri(MH-2*M),q={x:x*T+16,y:y*T+16};
       if(map[y][x]===0&&!pits.has(y*MW+x)&&dst(q,s)>600&&dens.every(d=>dst(d,q)>600))dens.push(q)}
     for(const d of dens)for(let i=0;i<CFG.denBats;i++)addBat(d.x+(i-1)*18,d.y+(i%2)*14,d)}
+  if(floor===1)addUndead(s);
   // a few mice and beetles, only for atmosphere
   critters=[];for(let i=0,t=0;i<19&&t<600;t++){const x=M+Math.floor(Math.random()*(MW-2*M)),y=M+Math.floor(Math.random()*(MH-2*M));if(map[y][x]!==0||pits.has(y*MW+x))continue;
     critters.push({x:x*T+16,y:y*T+16,mouse:i<5,vx:0,vy:0,t:Math.random()*3});i++}
@@ -947,11 +955,11 @@ const anchor=()=>P.hp>0?P:alive().find(h=>human(party.indexOf(h)))||alive()[0]||
 function pickHero(i){const h=party[i];if(!h||h.hp<=0)return;lead=i;P=h;distT=0;say(h.c.name)}
 function burst(x,y,col){for(let i=0;i<9;i++)bits.push({x,y,vx:Math.random()*160-80,vy:Math.random()*160-80,t:.4,col})}
 function drop(x,y,v){soulList.push({id:++soulId,x,y,v});if(soulList.length>60){const old=soulList.shift();soulList[0].v+=old.v}}
-function kill(f,d,by){if(f.dead)return;if(by&&by.kind===2){d*=1.3;burst(f.x,f.y,'#ff8a3c')}f.hp-=d;f.flash=.12;rouse(f);if(f.hp>0){burst(f.x,f.y,'#f4f1de');return}f.dead=true;if(!FOES[f.type].fly)cnt[0]++;const k=FOES[f.type];score+=10*k.tier;award(by,f);burst(f.x,f.y,'#8fbf4a');drop(f.x,f.y,CFG.soulValue[k.tier]);
+function kill(f,d,by){if(f.dead)return;if(by&&by.kind===2){d*=1.3;burst(f.x,f.y,'#ff8a3c')}f.hp-=d;f.flash=.12;rouse(f);if(f.hp>0){burst(f.x,f.y,'#f4f1de');return}f.dead=true;if(!FOES[f.type].special)cnt[0]++;const k=FOES[f.type];score+=10*k.tier;award(by,f);burst(f.x,f.y,'#8fbf4a');drop(f.x,f.y,CFG.soulValue[k.tier]);
   if(f.type==='shaman'&&Math.random()<.2)items.push({id:-1-f.id,x:f.x,y:f.y,type:'hook'})}
 // Floor 1: one arrow drops a goblin, now and then it takes two (the rare shaman and a raised shield are the exceptions)
 const TWO_HIT=.1;
-function arrowDamage(f,s){if(s.type!=='arrow'||floor!==1||f.type==='shaman')return s.dmg;
+function arrowDamage(f,s){if(s.type!=='arrow'||floor!==1||f.type==='shaman'||FOES[f.type].tough)return s.dmg;
   const full=foeHp()*FOES[f.type].hp;return f.hp>=full&&Math.random()<TWO_HIT?f.hp*.6:f.hp}
 function spawn(x,y){if(foes.length>=CFG.maxEnemies)return;
   const rare=shamansLeft>0&&Math.random()<.03;if(rare)shamansLeft--;
@@ -980,6 +988,16 @@ function batAI(f,dt){f.cd-=dt;f.flash-=dt;f.alert-=dt;f.a+=dt*8;
   else if(f.home){tx=f.home.x+Math.cos(f.a*.18+f.id)*40;ty=f.home.y+Math.sin(f.a*.23+f.id)*30;v*=.5}
   else{if(f.alert<-6)f.dead=true;return}
   const d=dst(f,{x:tx,y:ty});if(d>2){const k=Math.min(d,v*dt)/d;f.x+=(tx-f.x)*k;f.y+=(ty-f.y)*k}}
+function addUndead(start){
+  const from=(portal.y/T|0)*MW+(portal.x/T|0),walk=new Map([[from,0]]),q=[from];
+  for(let i=0;i<q.length;i++){const c=q[i];for(const d of[1,-1,MW,-MW]){const n=c+d;if(!walk.has(n)&&!solid(n%MW,n/MW|0)){walk.set(n,walk.get(c)+1);q.push(n)}}}
+  const at=c=>({x:(c%MW)*T+16,y:(c/MW|0)*T+16}),open=q.filter(c=>map[c/MW|0][c%MW]===0&&!pits.has(c)&&dst(at(c),start)>600);
+  const add=(type,c)=>{const o=at(c),f={id:++foeId,type,hp:foeHp()*FOES[type].hp,x:o.x,y:o.y,a:Math.random(),cd:Math.random(),aim:0,face:1,fx:0,fy:1,flash:0,alert:0};foes.push(f);return f};
+  // open is ordered by walking distance from the portal, so the end of it is the farthest corner
+  const lair=[];for(let i=open.length-1;i>=0&&lair.length<CFG.ghouls;i--){const o=at(open[i]);if(lair.every(c=>dst(at(c),o)>110))lair.push(open[i])}
+  for(const c of lair){const f=add('ghoul',c);f.home=at(c)}
+  if(open.length)add('zombie',open[Math.random()*open.length|0]);
+}
 // full-maze path between two points, as tile numbers
 function path(a,b){const at=o=>(o.y/T|0)*MW+(o.x/T|0),from=at(a),to=at(b),prev=new Int32Array(MW*MH).fill(-1),q=[from];prev[from]=from;
   for(let i=0;i<q.length&&prev[to]<0;i++){const c=q[i];for(const d of[1,-1,MW,-MW]){const n=c+d;if(prev[n]<0&&!solid(n%MW,n/MW|0)){prev[n]=c;q.push(n)}}}
