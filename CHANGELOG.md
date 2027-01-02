@@ -5,6 +5,11 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 132 | Jan 2 | About 90 more people in town: most walk the long ring road, and every leader's camp has neighbours who shop, chat and try the mana stone (some light it up) | `peopleTown`, `visit` |
+| 131 | Jan 2 | Signs are wooden plates with sharp letters, cut to the width of their stall, two lines for long names | `plates`, `cutSign`, `drawSigns` |
+| 130 | Jan 2 | Snow covers roofs, trees, stalls and streets, the canal freezes, drifts and snowmen appear | `worldly`, `heaps` |
+| 129 | Jan 2 | Weather schedule: a day and night is 50 minutes, each weather lasts 5 to 10 minutes, the same on every floor, and the clock is saved with the guild | `WEATHER`, `DAY`, `skySlot` |
+| 128 | Jan 2 | Removed the health drain completely. Only monsters, falls and effects hurt. The Undead Human essence now mends 1 health every 3 seconds instead | `update`, `ESSENCES` |
 | 127 | Jan 2 | Accuracy on the stat page: 70% + 3% per Dexterity (longbow +4, crossbow +6, at most 99%). Bow and crossbow shots stray a little by what is missing | `accuracy`, `ACCURACY` |
 | 126 | Jan 2 | Fixed: the dungeon's slow health drain also ran in town, so heroes died there after a few minutes. In town wounds now heal in about 12 seconds | `update` |
 | 125 | Jan 2 | A house by the bakery for sale (60,000 souls) and a room over the tavern for rent (500 souls a trip), each with a bed (sleep to morning, full health) and a chest (42 and 18 squares). You return to your own door after a trip. Single player only | `DOORS`, `THINGS`, `renderDeed`, `stash`, `payRent` |

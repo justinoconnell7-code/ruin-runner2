@@ -53,10 +53,14 @@ function worldly(mat,{water=false}={}){
         vec2 m_=vec2(gl_FragCoord.x+floor(rip),uRes.y-gl_FragCoord.y+floor(rip*.6))/uRes;vec4 mir=texture2D(uMir,m_);   // the world upside down
         // short strokes that drift and wink, a few at a time
         vec2 c_=vec2(floor((vW.x+floor(vW.z/5.)*23.)/26.),floor(vW.z/5.));float ph=h21(c_),on_=step(.72,ph)*smoothstep(.2,1.,sin(uT*(.7+ph)+ph*40.)),lx=mod(vW.x+floor(vW.z/5.)*23.,26.),line=on_*step(abs(lx-13.),4.+6.*ph)*step(mod(vW.z,5.),1.7);
-        wet_=mix(mix(vec3(.10,.27,.34),vec3(.16,.38,.44),step(.5,w))*uDay,mir.rgb,mir.a>.01?.62:.0)+line*vec3(.5,.66,.66)*(.25+.75*uDay);diffuseColor.rgb=vec3(.16,.38,.44);}
+        wet_=mix(mix(vec3(.10,.27,.34),vec3(.16,.38,.44),step(.5,w))*uDay,mir.rgb,mir.a>.01?.62:.0)+line*vec3(.5,.66,.66)*(.25+.75*uDay);float ice_=smoothstep(.35,1.,uSnow);if(ice_>0.){vec2 z_=floor(vW.xz/3.);float crack=step(abs(vn(z_*.13)-.5),.018)+step(abs(vn(z_*.09+40.)-.5),.014);vec3 i_=mix(vec3(.58,.76,.86),vec3(.90,.95,.99),smoothstep(.45,.62,vn(z_*.07+9.)))*(.35+.65*uDay);wet_=mix(wet_,mix(i_,vec3(.40,.60,.72)*(.35+.65*uDay),clamp(crack,0.,1.)*.6),ice_*.86);}diffuseColor.rgb=vec3(.16,.38,.44);}
       else diffuseColor.rgb*=1.-uWet*.16;`:''}
-      float up_=smoothstep(.5,.8,vN.y),roof_=step(uRoof.x,vW.x)*step(vW.x,uRoof.z)*step(uRoof.y,vW.z)*step(vW.z,uRoof.w)*step(vW.y,53.),sn=(1.-roof_)*step(1.-uSnow,vn(floor(vW.xz/3.)*.11)*.7+vn(floor(vW.xz/3.)*.43)*.3);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.88),up_*max(sn*.85,(1.-roof_)*min(uSnow,1.)*.38));`)
+      float keep_=1.;`)
+      .replace('#include <alphamap_fragment>',`#include <alphamap_fragment>
+      if(uSnow>.005&&isW_<.5){float up_=smoothstep(.16,.46,vN.y),roof_=step(uRoof.x,vW.x)*step(vW.x,uRoof.z)*step(uRoof.y,vW.z)*step(vW.z,uRoof.w)*step(vW.y,53.);
+        vec2 c_=floor((vW.xz+vW.y*.31)/3.);float q_=vn(c_*.11)*.62+vn(c_*.43)*.28+h21(c_)*.1,lie_=smoothstep(1.-uSnow*1.12,1.12-uSnow*1.12,q_),k_=(1.-roof_)*keep_;
+        vec3 sno_=mix(vec3(.80,.87,.97),vec3(.97,.985,1.),vn(c_*.19+7.));
+        diffuseColor.rgb=mix(diffuseColor.rgb,sno_,k_*max(up_*max(lie_*.95,min(uSnow,1.)*.35),(1.-up_)*uSnow*.1));}`)
       .replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>
       float cl=smoothstep(.45,.62,vn(vW.xz*.0021+uT*.012)*.65+vn(vW.xz*.0063-uT*.017)*.35);reflectedLight.directDiffuse*=1.-uCloud*cl;`)
       .replace('#include <opaque_fragment>','if(isW_>.5)outgoingLight=wet_+reflectedLight.directDiffuse*.22;\n#include <opaque_fragment>')};
@@ -118,7 +122,7 @@ const skinT=new THREE.CanvasTexture(skinC);skinT.minFilter=skinT.magFilter=THREE
 const propMat=toon({vertexColors:true,side:THREE.DoubleSide});{const was=propMat.onBeforeCompile;propMat.onBeforeCompile=s=>{was(s);s.uniforms.tK={value:skinT};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 skin;attribute float aFade;varying vec3 vK;varying float vFade;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=skin;vFade=aFade;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tK;varying vec3 vK;varying float vFade;'+BAYER)
-    .replace('#include <color_fragment>','#include <color_fragment>\nif(vFade<1.&&vFade<bayer(gl_FragCoord.xy))discard;bool fig=vK.z<-.5;float ks=fig?0.:floor(vK.z+.01),kg=fig?.5:(vK.z-ks)*2.;diffuseColor.rgb*=mix(texture2D(tK,vec2(ks*.25+(mod(floor(vK.x),64.)+.5)/256.,(mod(floor(vK.y),64.)+.5)/64.)).rgb,vec3(1.),step(.4,kg));if(vFade>2.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.45,.82,1.),.55);else if(vFade>1.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.6);')
+    .replace('#include <color_fragment>','#include <color_fragment>\nif(vFade<1.&&vFade<bayer(gl_FragCoord.xy))discard;bool fig=vK.z<-.5;if(fig)keep_=.12;keep_*=1.-clamp(vK.z-floor(vK.z+.01),0.,.5)*1.6*(fig?0.:1.);float ks=fig?0.:floor(vK.z+.01),kg=fig?.5:(vK.z-ks)*2.;diffuseColor.rgb*=mix(texture2D(tK,vec2(ks*.25+(mod(floor(vK.x),64.)+.5)/256.,(mod(floor(vK.y),64.)+.5)/64.)).rgb,vec3(1.),step(.4,kg));if(vFade>2.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.45,.82,1.),.55);else if(vFade>1.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.6);')
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(fig?0.:max(0.,kg)*.75);').replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(vK.z<-.5)gl_FragColor.a=.5;')}}
 const props=new Map(),PM=new THREE.Matrix4(),PQ=new THREE.Quaternion(),PE=new THREE.Euler(),PV=new THREE.Vector3(),PS=new THREE.Vector3();
 function prop(key,x,y,z,ry=0,s=1,fade=1,sy=s,tx=0,tz=0){let b=props.get(key);if(!b){const G=Kit3.get(key).clone(),max=/^(dead|oak|bush2|soul|flower|bed|c~(leg|arm|wleg))/.test(key)?260:90;b={n:0,max,fade:new THREE.InstancedBufferAttribute(new Float32Array(max),1)};G.setAttribute('aFade',b.fade);
@@ -207,7 +211,7 @@ let townW=null;   // the town's finished 3D world, ready for the next visit
 function buildWorld(){
   if(!floor){for(const b of buildings)Kit3.get(b.kind||'hs~'+[b.folk,b.mw,b.md,b.f,b.v].join('~'));for(const d of decor)if(d.type==='gate')Kit3.get('gate~'+d.race+'~'+d.hw)}   // make every house now, not when you first walk up to it
   if(townW&&world3===townW.g)scene.remove(world3);else wipe(world3);built=ground;
-  if(townW&&townW.ground===ground){world3=townW.g;scene.add(world3);grass3=townW.grass;floorMesh=townW.fl;rooms3=townW.rooms;stillS.reset();stillAt=new Map();stillG.clearRect(0,0,2048,2048);stillT.needsUpdate=true;return}
+  if(townW&&townW.ground===ground){world3=townW.g;scene.add(world3);grass3=townW.grass;floorMesh=townW.fl;rooms3=townW.rooms;plates=townW.plates;stillS.reset();stillAt=new Map();stillG.clearRect(0,0,2048,2048);stillT.needsUpdate=true;return}
   world3=new THREE.Group();scene.add(world3);
   stillS.reset();stillAt=new Map();stillG.clearRect(0,0,2048,2048);stillT.needsUpdate=true;
   const W=MW*T,D=MH*T,inner=(x,y)=>x>=M&&y>=M&&x<MW-M&&y<MH-M,isW=(x,y)=>y>=0&&x>=0&&y<MH&&x<MW&&map[y][x]===1&&inner(x,y);
@@ -253,15 +257,16 @@ function buildWorld(){
     const lc=canvas(64,64),q=lc.getContext('2d');q.fillStyle='#bbb';q.fillRect(0,0,64,64);for(let i=0;i<220;i++){q.fillStyle=i%3?'#fff':'#8a8a8a';q.fillRect(hash(i,1)*62|0,hash(i,2)*62|0,3,2)}
     const lt=tex(lc);lt.wrapS=lt.wrapT=THREE.RepeatWrapping;lt.repeat.set(3,2);
     const I=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,floor?2:1),toon({map:lt}),leaf.length),m4=new THREE.Matrix4(),c=new THREE.Color();leaf.forEach(([x,y,z,r,k],i)=>{I.setMatrixAt(i,m4.makeScale(r,r*.85,r).setPosition(x,y,z));I.setColorAt(i,c.set(k))});I.castShadow=I.receiveShadow=true;I.frustumCulled=false;world3.add(I)}
-  for(const b of buildings)if(b.sign){const w_=Math.max(120,b.sign.length*10);b.kind||(b.rot%2?board(b.sign,b.fx+Math.sin(b.rot*PI/2)*40,76,b.fy,w_*.96,20,.8,0):board(b.sign,b.fx,82,b.fy+24,w_,20,.8,0))}
-  if(!floor){for(const d of decor){if(d.type==='gate')board(d.sign,d.x,Math.abs(Math.sin(d.ry))>.7?92:136,d.y+(Math.abs(Math.sin(d.ry))>.7?74+d.hw*T:20),Math.max(150,d.sign.length*11),22,1.15,0);if(d.type==='mstall'&&d.sign)board(d.sign,d.x,74,d.y-4,Math.max(56,d.sign.length*9.6),16,.78,0)}}
+  plates=[];const plate=(words,x,y,z,w,o={})=>plates.push({words,x,y,z,w,...o});
+  for(const b of buildings)if(b.sign&&!b.kind)b.rot%2?plate(b.sign,b.fx+Math.sin(b.rot*PI/2)*30,64,b.fy,104):plate(b.sign,b.fx,66,b.fy+26,136);
+  if(!floor)for(const d of decor){if(d.type==='gate')plate(d.sign,d.x,Math.abs(Math.sin(d.ry))>.7?92:136,d.y+(Math.abs(Math.sin(d.ry))>.7?74+d.hw*T:20),170,{big:1});if(d.type==='mstall'&&d.sign)plate(d.sign,d.x,Math.abs(Math.sin(d.ry||0))>.7?62:58,d.y+(Math.cos(d.ry||0)>.5?8:Math.cos(d.ry||0)<-.5?-8:0),74)}
   if(!floor)buildRooms(floorC,F_);else{for(const k in rooms3)rooms3[k].visible=false;rooms3={}}
-  for(const d of decor)if(d.type==='lfgfire')board('LOOKING FOR PARTY',d.x,58,d.y-66,150,18,.9,0);
-  for(const d of decor)if(d.type==='qstand')board('QUARTERMASTER TOLAN',d.x,94,d.y-24,176,22,1.05,0);else if(d.type==='cstand'){const n=NPCS.find(n=>n.camp===d.k).name.toUpperCase();board(n,d.x,d.k==='elf'?112:d.k==='barbarian'?124:96,d.y-22,n.length*10,22,1.05,0)}
-  for(const n of npcs){const o=NPCS[n.i].orb;if(o)board('MANA STONE',n.x+o[0],66,n.y+o[1]-10,92,16,.85,0)}
-  for(const d of decor)if(d.type==='guild')board('GUILD HALL',d.x,62,d.y+10,110,20,1,0);
-  for(const d of decor)if(d.type==='shop'){const q=d.ry?-1:1;board(d.shop.sign,d.x,80,d.y-(q>0?39:-8),72,18,1,0);board(d.shop.name,d.x,97,d.y-(q>0?41:-10),Math.max(70,d.shop.name.length*9.4),14,.9,0)}
-  if(!floor)townW={g:world3,ground,grass:grass3,fl:floorMesh,rooms:rooms3};
+  for(const d of decor)if(d.type==='lfgfire')plate('LOOKING FOR PARTY',d.x,58,d.y-66,126);
+  for(const d of decor)if(d.type==='qstand')plate('QUARTERMASTER TOLAN',d.x,82,d.y-2,150,{big:1});else if(d.type==='cstand')plate(NPCS.find(n=>n.camp===d.k).name.toUpperCase(),d.x,d.k==='elf'?98:d.k==='barbarian'?106:82,d.y-4,150,{big:1});
+  for(const n of npcs){const o=NPCS[n.i].orb;if(o)plate('MANA STONE',n.x+o[0],60,n.y+o[1]-10,76)}
+  for(const d of decor)if(d.type==='guild')plate('GUILD HALL',d.x,62,d.y+10,110);
+  for(const d of decor)if(d.type==='shop')plate(d.shop.name,d.x,72,d.y+(d.ry?-20:12),112,{sub:d.shop.sign,big:1});
+  if(!floor)townW={g:world3,ground,grass:grass3,fl:floorMesh,rooms:rooms3,plates};
 }
 // a wooden name board fixed above a shop or house: words on both sides, held up by two posts
 function board(words,x,y,z,w,h,s,foot){const c=canvas(w,h+12),q=c.getContext('2d'),was=g;q.fillStyle='#1c1a17';q.fillRect(0,0,w,h+12);q.fillStyle='#5c3c22';q.fillRect(2,2,w-4,h-4);q.fillStyle='#704a2b';q.fillRect(2,2,w-4,2);g=q;text(words,w/2,h/2+4,h>18?12:11,'#f6c945','center');g=was;q.fillStyle='#3d2716';q.fillRect(0,h,w,12);
@@ -399,6 +404,12 @@ function stage3(s,X,Z,t,lamp){prop('tback~'+(s.k==='band'||s.k==='shut'&&(s.end?
   for(let i=0;i<3;i++){const c=s.k==='band'?['#ffb050','#ff7ab0','#7fd0ff'][(i+(t*.5|0))%3]:'#ffe6b0';lamp(X-110+i*110,90,Z+6,230,c,s.close>.5?.2:.75)}
   nameTag(s.k==='band'?'THE RUSTY CHORDS':s.k==='shut'?'...':s.k==='bow'?'APPLAUSE':PLAYS[s.n].name.toUpperCase(),X,Z,176,'#ffe17a',15);
   if(s.k==='band')for(let i=0;i<10;i++){const k=(t*.22+i/10)%1,x=X-110+((i*67)%220);dot(x+Math.sin(k*9+i)*12,60+k*80,Z-30,2.6,['#ffd24a','#ff9ac0','#8fe8ff','#b0ff9a'][i%4],Math.sin(k*PI)*.9,2);dot(x+Math.sin(k*9+i)*12+3,67+k*80,Z-30,1.6,['#ffd24a','#ff9ac0','#8fe8ff','#b0ff9a'][i%4],Math.sin(k*PI)*.9,2)}}
+let plates=[],heaps=[],snowAt=null;
+// lines that fit the plank, then the plank cut to the lines
+function cutSign(p){const f=p.big?12:10.5,cw=f*.64,max=Math.max(5,Math.floor((p.w-12)/cw)),L=[''];for(const q of p.words.split(' ')){const n=L.length-1;if(L[n]&&(L[n]+' '+q).length>max)L.push(q);else L[n]=(L[n]?L[n]+' ':'')+q}p.L=L;p.f=f;p.W=Math.min(p.w,Math.max(...L.map(l=>l.length),p.sub?p.sub.length:0)*cw+14);p.H=L.length*(f+2)+(p.sub?f:0)+5}
+function drawSigns(V){if(inside||floor||talkK>.35)return;for(const p of plates){const d=Math.hypot(p.x-V.x,(p.z-V.y)*1.3);if(d>620)continue;if(!p.L)cutSign(p);label(p.x,p.z,p.y,()=>{const k=Math.min(1.25,Math.max(.8,zoom)),{W,H,f,L}=p,x=-W/2,y=-H/2;g.globalAlpha=d<430?1:Math.max(0,(620-d)/190);g.scale(k,k);g.fillStyle='#1c120a';g.fillRect(x-2,y-2,W+4,H+4);g.fillStyle='#8a5a30';g.fillRect(x,y,W,H);g.fillStyle='#a9743f';g.fillRect(x,y,W,1.5);g.fillStyle='#5f3a1c';g.fillRect(x,y+H-2,W,2);g.fillStyle='rgba(50,26,10,.28)';for(let i=1;i<H/7;i++)g.fillRect(x+2,y+i*7,W-4,.8);g.fillStyle='#e0ab3e';for(const q of[x+2,x+W-4])for(const u of[y+2,y+H-4])g.fillRect(q,u,2,2);
+    if(U.uSnow.value>.5){g.fillStyle='#f4f8ff';g.fillRect(x-2,y-4,W+4,3.4);for(let i=0;i<W-4;i+=9)g.fillRect(x+i,y-1,5+i%4,1.6+i%3)}
+    g.textAlign='center';g.lineJoin='round';const w_=(s,Y,z,c)=>{g.font='bold '+z+'px Runestone,monospace';g.lineWidth=2.4;g.strokeStyle='rgba(28,14,6,.9)';g.strokeText(s,0,Y);g.fillStyle=c;g.fillText(s,0,Y)};L.forEach((l,i)=>w_(l,y+f+1+i*(f+2),f,'#fff1c9'));if(p.sub)w_(p.sub,y+f+1+L.length*(f+2)-1,f-2.5,'#ffc94a')})}}
 let labels=[];const label=(x,y,z,fn)=>labels.push([x,y,z,fn]);
 function drawLabels(){const L=labels;labels=[];if(talkK>.35)return;for(const [x,y,z,fn] of L){const [a,b]=V3.screen(x,y,z);if(a<-160||b<-20||a>VW+160||b>VH+40)continue;g.save();g.translate(Math.round(a),Math.round(b));fn();g.restore()}}
 const nameTag=(s,x,y,z,col='#eafff8',size=12)=>label(x,y,z,()=>{g.font='bold '+size+'px Runestone,monospace';g.textAlign='center';g.lineWidth=3;g.lineJoin='round';g.strokeStyle='rgba(10,14,16,.85)';g.strokeText(s,0,0);g.fillStyle=col;g.fillText(s,0,0)});
@@ -536,7 +547,8 @@ function frame(t){
   const warm=sky.ta&&dark<.7?clamp(sky.ta*2,0,.5):.12,N=clamp((dark-.35)/.5,0,1);
   sun.color.setRGB(mix(mix(1,.9,grey*.3),.45,N),mix(mix(.95-warm*.35,.94,grey*.5),.58,N),mix(mix(.82-warm*.9,1,grey*.5),1,N));sun.intensity=PI*mix((floor?.95:.8)*(1-grey*.45),.24,N)*(inside?.4:1);
   hemi.color.setRGB(mix(.62,.17,N),mix(.70,.22,N),mix(.80,.42,N));hemi.groundColor.setRGB(mix(.34,.07,N),mix(.36,.09,N),mix(.40,.19,N));hemi.intensity=PI*(forest?.78:floor?.9:.8);if(inside){hemi.color.setRGB(.62,.52,.40);hemi.groundColor.setRGB(.30,.22,.16);hemi.intensity=PI*.62}if(forest)sun.intensity*=.62;
-  U.uT.value=t;U.uDay.value=mix(1,.3,N);U.uSnow.value=sky.snow;if(castle)U.uRoof.value.set((castle.x+2)*T,(castle.y+2)*T,(castle.x+74)*T,(castle.y+36)*T);else U.uRoof.value.set(0,0,0,0);   // no snow on the floors indoorsU.uWet.value=sky.wet;U.uCloud.value=forest?.25:.42*(1-N);
+  U.uT.value=t;U.uDay.value=mix(1,.3,N);U.uSnow.value=sky.snow;if(castle)U.uRoof.value.set((castle.x+2)*T,(castle.y+2)*T,(castle.x+74)*T,(castle.y+36)*T);else U.uRoof.value.set(0,0,0,0);   // no snow on the floors indoors
+  U.uWet.value=sky.wet;U.uCloud.value=forest?.25:.42*(1-N);
   // camera, snapped to whole pixels; the leftover is given back when the picture is put on screen
   const shk=shake>0?shake:0;shake=Math.max(0,shake-dt);const tx=V.x+Math.sin(t*90)*shk*14,tz=V.y+Math.cos(t*77)*shk*10,ux=rz*sp,uz=-rx*sp;
   const a=(tx*rx+tz*rz)/texel,b=(tx*ux+LIFT*cp+tz*uz)/texel,ea=a-Math.round(a),eb=b-Math.round(b),sx=tx-(rx*ea+ux*eb)*texel,sy=LIFT-cp*eb*texel,sz=tz-(rz*ea+uz*eb)*texel;
@@ -554,7 +566,7 @@ function frame(t){
     if(b.kind==='ghall'){prop('ghall',b.x,0,b.y,0,1,fd);for(const z of[30,-286])for(const x of[-50,50])lamp(b.x+x,84,b.y+z,190,'#ffc864',.15+.22*N);continue}
     if(b.kind==='vtower'){prop('vtower',b.x,0,b.y,0,1,fd);for(let i=0;i<6;i++){const a=t*.35+i*1.0472,y=470+Math.sin(t*1.1+i)*14;prop('ball',b.x+Math.cos(a)*150,y,b.y-128+Math.sin(a)*150,a,.8);dot(b.x+Math.cos(a)*150,y,b.y-128+Math.sin(a)*150,20,'#8fe8ff',.35)}dot(b.x,694,b.y-128,80+Math.sin(t*2)*8,'#8fe8ff',.55);for(const x of[-34,34]){dot(b.x+x,113,b.y+4,22,'#8fe8ff',.5);lamp(b.x+x,100,b.y+20,240,'#8fe8ff',.4+.7*N)}for(let i=0;i<12;i++){const k=(t*.1+i/12)%1;dot(b.x+Math.sin(i*3+t*.3)*130,20+k*420,b.y-128+Math.cos(i*3+t*.3)*130,2.2,'#a8f0ff',Math.sin(k*3.14)*.8)}continue}
     prop('hs~'+[b.folk,b.mw,b.md,b.f,b.v].join('~'),b.fx,0,b.fy,b.rot*PI/2,1,fd);{const a=b.rot*PI/2,X=b.dx+Math.cos(a)*26+Math.sin(a)*20,Z=b.dy-Math.sin(a)*26+Math.cos(a)*20;lamp(X,38,Z,130,'#ffc46a',.15+.75*N);if(N>.25)dot(X,38,Z,15,'#ffd28a',.4*N)}}
-  for(const I of grass3)I.visible=Math.hypot(I.mid[0]-V.x,I.mid[1]-V.y)<720+Math.hypot(vw,vb);
+  for(const I of grass3)I.visible=sky.snow<.8&&Math.hypot(I.mid[0]-V.x,I.mid[1]-V.y)<720+Math.hypot(vw,vb);
   for(const d of decor){if(!floor&&(d.room||null)!==inside)continue;if(!floor&&townProp(d,t,N,lamp,V,view,ease_))continue;if(d.type==='tower')continue;if(d.type==='guild'){if(view(d,200)){prop('guild',d.x,0,d.y);for(const x of[-34,34]){dot(d.x+x,40,d.y+10,22,'#ffc864',.35);lamp(d.x+x,44,d.y+26,190,'#ffc864',.25+.7*N)}for(let i=0;i<4;i++){const k=(t*.16+i/4)%1;dot(d.x+62+Math.sin(k*6+i)*8,190+k*50,d.y-84,6+k*12,'#9aa09c',(1-k)*.2)}}continue}if(d.type==='temple'){if(view(d,420)){const [dx,dy]=seenBy(d.x-V.x,d.y-128-V.y);const S_=1.32;d.fade3=mix(d.fade3??1,talkK<.1&&Math.abs(dx)<300&&dy>150?.3:1,ease_);prop('temple',d.x,0,d.y,0,S_,d.fade3>.97?1:d.fade3);for(const x of[-60,0,60])lamp(d.x+x*2,60,d.y+10,230,'#ffe08a',.12+.7*N);dot(d.x,394,d.y-168,120+Math.sin(t*1.5)*8,'#ffe98a',.35);dot(d.x,50,d.y-36,80,'#ffe98a',.3);for(let i=0;i<10;i++){const k=(t*.12+i/10)%1;dot(d.x+Math.sin(i*4)*190,20+k*150,d.y+20+Math.cos(i*3)*14,2,'#fff0a0',1-k)}}continue}if(d.type==='vox'){if(view(d,130))castleProp(d,t,N,lamp,V);continue}if(!(on(d)||d.type==='tree'&&view(d,170)))continue;
     const spin=hash(d.x|0,d.y|0)*6.283;
     if(d.type==='tree'){const [dx,dy]=seenBy(d.x-V.x,d.y-V.y),hides=dy>4&&dy<(d.img.height-60)/sp&&Math.abs(dx)<d.img.width*.3;d.fade3=mix(d.fade3??1,hides?.3:1,ease_);const dd=treeArt.dead.indexOf(d.img);
@@ -585,13 +597,15 @@ function frame(t){
     if(set==='arcane')dot(a.x,70,a.y,26,'#6fe6ff',.22);if(set==='sun'||set==='vest')dot(a.x,66,a.y,26,'#ffe98a',.2);if(set==='dragon'&&Math.random()<.3)dot(a.x+Math.random()*16-8,40+Math.random()*30,a.y,1.8,'#ffb03a',.9,2)}
   if(!floor&&!inside&&talkK<.1)for(const c of CAMPS){const X=(c.at[0]+M)*T,Y=(c.at[1]+M)*T;if(Math.hypot(P.x-X,P.y-Y)>190)continue;const n=Math.floor(t/4.2),a=ADV.find(a=>a.c===c&&a.i===n%c.who.length),line=c.say[(n*3+1)%c.say.length],k=t%4.2;if(!a||k>3.6)continue;
     bubble(a,line,90)}
-  if(!floor&&!inside&&talkK<.6){for(const f of folkTown)if(on(f)){blob(f,15);const j=f.job;Act3.person(put,f,Chars3.body(f.c.race,f.c.id,f.c.sex,f.c.tint),{x:f.x,y:f.y,z:0,ry:Math.atan2(f.dx,f.dy||.001),dt,t,...(j?{main:j[6],gear:{hat:j[4],chest:j[5]},pose:j[6]==='bell'&&f.callShow>0?{R:[2.6,0,Math.sin(t*16)*.4]}:f.wait>0&&j[0]==='post'?{R:[1.5,0,0]}:j[6].endsWith('basket')?{R:[.75,0,.25],L:f.callShow>0?[2.3,0,-.2]:[.2,0,.1]}:null}:{})});if(j&&f.callShow>0&&talkK<.1)bubble(f,f.call,84)}
+  if(!floor&&!inside&&talkK<.6){for(const f of folkTown)if(on(f)){blob(f,15);const j=f.job;Act3.person(put,f,Chars3.body(f.c.race,f.c.id,f.c.sex,f.c.tint),{x:f.x,y:f.y,z:0,ry:Math.atan2(f.dx,f.dy||.001),dt,t,...(j?{main:j[6],gear:{hat:j[4],chest:j[5]},pose:j[6]==='bell'&&f.callShow>0?{R:[2.6,0,Math.sin(t*16)*.4]}:f.wait>0&&j[0]==='post'?{R:[1.5,0,0]}:j[6].endsWith('basket')?{R:[.75,0,.25],L:f.callShow>0?[2.3,0,-.2]:[.2,0,.1]}:null}:f.free&&f.there&&f.goal&&f.goal.kind==='mana'?{pose:{R:[1.5,0,-.1,.1],L:[1.5,0,.1],nod:.1}}:f.free&&f.there&&f.goal&&f.goal.kind==='shop'&&f.k<.5?{pose:{R:[1.1+Math.sin(t*2+f.k*9)*.3,0,0],L:[.2,0,.1]}}:{})});if(f.lit>envT){dot(f.x,40,f.y-22,60+Math.sin(t*14)*10,'#8fe8ff',.7);for(let i=0;i<8;i++){const k=(t*.9+i/8)%1;dot(f.x+Math.sin(i*2.4+t*3)*22*k,20+k*70,f.y-10+Math.cos(i*2.4+t*3)*16*k,3,'#bff4ff',1-k,2)}}if((j&&f.callShow>0||f.callTill>envT)&&talkK<.1)bubble(f,f.call,84)}
     for(const b of beasts)if(on(b)){blob(b,b.kind==='hen'?7:10,.28);const hop=b.go?Math.abs(Math.sin(t*13+b.hx))*2.4:0,peck=b.kind==='hen'&&!b.go?Math.max(0,Math.sin(t*5+b.hx))*.5:0;prop(b.kind,b.x,hop,b.y,Math.atan2(b.dx,b.dy),b.kind==='hen'?.95:1.15,1,b.kind==='hen'?.95:1.15,peck,0)}}
   // members resting in town go about in whatever they wear
   if(G.on&&!floor)for(const h of G.bench.concat(G.proved?G.offers:[]))if(roomOf(h)===inside&&on(h)){blob(h,16);if(talkK>.1&&talkAt&&talkAt.who===h){h.dx=0;h.dy=1}Act3.person(put,h,Chars3.body(h.c.race,h.c.id,h.c.sex,h.c.tint),{x:h.x,y:h.y,z:0,ry:Math.atan2(h.dx,h.dy||.001),dt,t,gear:{hat:isPriest(h)?'halo':'',chest:h.mail?'leather':isPriest(h)?'vestment':'',veil:h.veil?1:0,note:h.pin?1:0}});
     if(talkK<.2)act(h,120,20,60,14,()=>text(nick(h),h.x,h.y,9,'#cfe9d8','center'),{z:50*Math.min(1.5,1/cp)+5,feet:4,bias:140,cast:false})}
   // the portal: glowing broken rings turning inside each other above a stone step
-  if(!floor){homeSign();if(!inside)grandPortal(t,N,lamp,V,view,dt)}else{
+  for(const I of grass3)I.scale.y=Math.max(.02,1-1.15*sky.snow);
+  if(!floor){homeSign();drawSigns(V);if(!inside&&sky.snow>.25){if(snowAt!==ground){snowAt=ground;heaps=[];buildings.forEach((b,i)=>{if(b.kind)return;const th=b.rot*PI/2,S=(a,z,k)=>{const x=b.fx+Math.cos(th)*a+Math.sin(th)*z,y=b.fy-Math.sin(th)*a+Math.cos(th)*z;heaps.push([x,y,k,i*2.3+a])},h=b.mw*T/2;S(-h+4,9,'heap');S(h-6,8,'heap');if(i%4===1&&streetNear(b.fx/T-M+Math.sin(th)*1.2+Math.cos(th)*(b.mw/2+.9),b.fy/T-M+Math.cos(th)*1.2-Math.sin(th)*(b.mw/2+.9),true)>1.5)S(h+30,34,'snowman')})}
+    const k=clamp((sky.snow-.25)/.6,0,1);for(const [x,z,q,r_] of heaps)if(view({x,y:z},40))prop(q,x,q==='heap'?-3:0,z,r_%6.28,q==='heap'?.6+.5*k:Math.min(1,k*1.2),1,k)}if(!inside)grandPortal(t,N,lamp,V,view,dt)}else{
   if(on(portal)){prop('dais',portal.x,0,portal.y);prop('spikes',portal.x,1,portal.y,t*.25);for(let i=0;i<4;i++){const R_=29-i*6,sp_=t*(.9+i*.45)*(i%2?-1:1),c=i%2?'#6fe6ff':'#c9a6ff',n=34-i*5,tl=.25+i*.22;for(let j=0;j<n;j++){const a_=t*(1.6+i*.5)+j/n*4.9,cx=Math.cos(a_)*R_,cy=Math.sin(a_)*R_,X=cx*Math.cos(sp_)+cy*Math.sin(tl)*Math.sin(sp_),Z=-cx*Math.sin(sp_)+cy*Math.sin(tl)*Math.cos(sp_);dot(portal.x+X,38+cy*Math.cos(tl),portal.y+Z,2.4*(.5+j/n),c,.55,2)}}
     dot(portal.x,38,portal.y,9+Math.sin(t*6)*2,'#d8c8ff',.6);if(!floor)act(portal,150,20,75,14,()=>text('DUNGEON PORTAL',portal.x,portal.y,11,'#c9a6ff','center'),{z:84,feet:4,dz:0,bias:60,cast:false})}
   dot(portal.x,30,portal.y,52,'#7850ff',.25);lamp(portal.x,34,portal.y+14,230,'#9a7bff',.7);mark(portal.x,portal.y+4,34,'#7850ff',.35,0,1.4,.8);}
