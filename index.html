@@ -181,6 +181,22 @@ html,body{margin:0;height:100%;background:#0d1512;overflow:hidden;touch-action:n
 #bag .cell[aria-pressed="true"]{filter:brightness(1.12);outline:3px solid #e0792a;outline-offset:-2px}
 #bag .cell.empty{opacity:.45;cursor:default}
 #sheet .member h3{margin:0 0 2px}#sheet .member .head{margin:0 0 6px;gap:12px}#sheet .member .head canvas{width:60px;height:69px;image-rendering:pixelated;flex:none}#sheet .member .deal{color:#7a2d0c;font-weight:bold;margin:4px 0}#sheet .member .stats{display:grid;grid-template-columns:1fr auto 1fr auto;gap:2px 10px;margin:8px 0}#sheet .member .row{justify-content:flex-start;margin-top:10px}#sheet .member .slots{margin:4px 0}#sheet .news{font-size:12px;margin:2px 0}
+/* talking to somebody: they fill the left of the screen, the words stand on the right */
+#sheet.talk{background:linear-gradient(90deg,rgba(6,4,3,0) 38%,rgba(6,4,3,.72) 54%,rgba(6,4,3,.86))!important;padding:0!important;display:flex;align-items:center}
+#sheet.talk[hidden]{display:none}
+#sheet.talk #box,#sheet.talk #box.wide{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:min(560px,46vw)!important;margin:0 4vw 0 auto!important;padding:0!important}
+#sheet.talk #box::after,#sheet.talk #box::before,#sheet.talk .pages::before,#sheet.talk .pages::after,#sheet.talk .page::before,#sheet.talk .page::after{display:none!important}
+#sheet.talk .pages{display:block;height:auto!important;max-height:86vh;overflow:auto;color:#f2ead6;border-left:2px solid rgba(214,178,90,.75);padding-left:22px;perspective:none}
+#sheet.talk .page{background:none!important;border:0!important;box-shadow:none!important;overflow:visible;padding:0 6px 0 0!important}
+#sheet.talk .leaf,#sheet.talk .tabs{display:none}
+#sheet.talk .page{outline:0!important;clip-path:none!important;box-shadow:none!important;background-image:none!important}#sheet.talk .pages,#sheet.talk #box{background-image:none!important}
+#sheet.talk h2{border:0!important;border-image:none!important;background:none!important;color:#fff3d6!important;text-align:center;font-size:22px;margin:0 0 10px!important;text-shadow:0 2px 6px #000}
+#sheet.talk h3,#sheet.talk .member h3{color:#e9c66b!important;border-bottom-color:rgba(233,198,107,.4)!important}
+#sheet.talk p{font-size:16px;line-height:1.5;text-shadow:0 1px 3px #000}#sheet.talk small{color:#cfc4a8}#sheet.talk .member .deal{color:#ffcf7a}
+#sheet.talk button{border-image:none!important;border:1px solid rgba(233,198,107,.35)!important;border-radius:3px!important;background:rgba(20,14,8,.55)!important;color:#f0dfa8!important;padding:5px 12px!important}
+#sheet.talk button:hover:not(:disabled){background:rgba(120,84,28,.75)!important;color:#fff!important}#sheet.talk button[aria-pressed="true"]{background:rgba(160,112,32,.85)!important;color:#fff!important;border-image:none!important}#sheet.talk button:disabled{opacity:.45}
+#sheet.talk .slot{filter:brightness(.6)}
+@media (max-width:640px){#sheet.talk{align-items:flex-end;background:linear-gradient(rgba(6,4,3,0) 34%,rgba(6,4,3,.88) 52%)!important}#sheet.talk #box{width:94vw!important;margin:0 auto 3vh!important}#sheet.talk .pages{max-height:52vh}}
 #bag .itemmenu{position:absolute;z-index:9;width:190px;display:flex;flex-direction:column;gap:3px;padding:10px;background:#f0dcae;color:#3a2412;border:3px solid #5c3c22;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.55)}
 #bag .itemmenu small{line-height:1.25;margin-bottom:3px}#bag .itemmenu button{width:100%;margin:0;text-align:left}#bag .itemmenu button:disabled{opacity:.5}
 #bag .note{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1.5deg);width:min(330px,86%);padding:26px 24px 16px;background:linear-gradient(#f6ecd0,#e6d3a4);color:#33220f;border:1px solid #b89b62;box-shadow:0 8px 24px rgba(0,0,0,.6);text-align:center}
@@ -885,7 +901,7 @@ function build(){
   order=null;wide=false;pings=[];wheel=null;for(const h of party||[])if(h.ai)h.ai.spot=null;
   rs=seed;
   Object.assign(FOES.shaman,floor===1?{tier:1,hp:1.4,dmg:6}:{tier:2,hp:2.6,dmg:11});   // floor 1 is all tier 1
-  if(!floor){castle=null;forest=bonus=false;buildTown();placeParty({x:(22+M)*T+16,y:(18+M)*T});paint();say('Town: take the portal into the dungeon');return}
+  if(!floor){castle=null;forest=bonus=false;buildTown();placeParty({x:portal.x,y:portal.y+5*T});paint();say('Town: take the portal into the dungeon');return}
   castle=null;if(floor!==2)bonus=false;forest=floor===2&&!bonus;if(forest)return buildForest();
   buildings=[];npcs=[];shops=[];
   const n=CFG.cellsX,m=CFG.cellsY,sx=n/2-1|0,sy=m/2-1|0;   // courtyard is 3 x 2 cells from here
@@ -1000,9 +1016,9 @@ function build(){
 function say(s){msg=s;msgT=2.5}
 
 // ---- Town, portals, quests and finds (floor 0 is the town) ----
-const SHOPS=[{v:'armour',sign:'ARMOUR',at:[17,13],col:'#3f6fa8',race:'dwarf',cls:'dwarf',sex:'m'},
-  {v:'potion',sign:'POTIONS',at:[27,13],col:'#7a4f96',race:'elf',cls:'fox',sex:'f'},
-  {v:'gear',sign:'GEAR',at:[22,8],col:'#4f7d3a',race:'human',cls:'elf',sex:'m'}];
+const SHOPS=[{v:'armour',sign:'ARMOUR',at:[41,55],col:'#3f6fa8',race:'dwarf',cls:'dwarf',sex:'m'},
+  {v:'potion',sign:'POTIONS',at:[55,55],col:'#7a4f96',race:'elf',cls:'fox',sex:'f'},
+  {v:'gear',sign:'GEAR',at:[48,53],col:'#4f7d3a',race:'human',cls:'elf',sex:'m'}];
 let shops=[];
 const shopNear=h=>shops.find(o=>dst(o,h)<52);
 let portal=null,floorLeft=0,buildings=[],npcs=[],npcOpen=null,shopVendor='merchant',loot=[0,0,0],quests=[],cnt=[0,0,0,0,0,0,0,0];
@@ -1019,54 +1035,135 @@ const questOf=i=>i<5?NPCS[i].quest:CALL_QUESTS[i-5],jobsOf=i=>NPCS[i].jobs||[i],
 const npcMark=i=>{if(NPCS[i].guild)return G.on&&G.proved?G.taken.some(q=>gotOf(q)>=q.n)||everyone().some(h=>h.who.kind==='carry'&&h.who.done>=h.who.runs)?'?':G.taken.length?'':'!':'';if(!P||!called(NPCS[i],P))return'';const open=jobsOf(i).filter(j=>quests[j][0]!==2);return!open.length?'':open.some(questDone)?'?':open.some(j=>!quests[j][0])?'!':'…'};
 // one special person and one quest per race; district positions are in tiles inside the town wall
 const NPCS=[
-  {race:'elf',sex:'f',cls:'elf',name:'Spirit Keeper Ilyra',district:'ELF QUARTER',at:[8,8],vendor:'keeper',col:'#3f7436',roof:'#7fae4a',
+  {race:'elf',sex:'f',cls:'elf',name:'Spirit Keeper Ilyra',district:'ELF QUARTER',at:[70,52],vendor:'keeper',col:'#3f7436',roof:'#7fae4a',
     say:'A spirit answers only those under contract. Bring souls for the stone.',quest:['Thin the goblins','Defeat 15 goblins','goblins',15,1500]},
-  {race:'human',sex:'m',cls:'elf',name:'Merchant Tolan',district:'HUMAN QUARTER',at:[36,8],vendor:'merchant',col:'#7a5230',roof:'#b8433a',
+  {race:'human',sex:'m',cls:'elf',name:'Merchant Tolan',district:'HUMAN QUARTER',at:[56,19],vendor:'merchant',col:'#7a5230',roof:'#b8433a',
     say:'Gear for sale, and I buy anything rare you drag out of there.',quest:['Lost goods','Open 2 chests','chests',2,2000]},
-  {race:'barbarian',sex:'f',cls:'barbarian',name:'Tower Shaman Ursha',district:'BARBARIAN QUARTER',at:[7,25],vendor:'shaman',col:'#5b5f66',roof:'#8f2a20',tower:true,
+  {race:'barbarian',sex:'f',cls:'barbarian',name:'Tower Shaman Ursha',district:'BARBARIAN QUARTER',at:[19,26],vendor:'shaman',col:'#5b5f66',roof:'#8f2a20',tower:true,
     say:'You were born to carry ink. Choose your mark.',quest:['Prove your arm','Break 1 goblin camp','camps',1,2000]},
-  {race:'dwarf',sex:'m',cls:'dwarf',name:'Forgemaster Brunn',district:'DWARF QUARTER',at:[37,25],vendor:'smith',col:'#6c747e',roof:'#4a4f56',
+  {race:'dwarf',sex:'m',cls:'dwarf',name:'Forgemaster Brunn',district:'DWARF QUARTER',at:[18,48],vendor:'smith',col:'#6c747e',roof:'#4a4f56',
     say:'Numbered pieces, every one stamped. Do not ask how.',quest:['Deeper seams','Take a portal down to the next floor','portals',1,1500]},
-  {race:'fox',sex:'f',cls:'elf',name:'Elder Kaya',district:'BEASTMAN QUARTER',at:[22,28],vendor:null,col:'#8a5a34',roof:'#d9a441',
+  {race:'fox',sex:'f',cls:'elf',name:'Elder Kaya',district:'BEASTMAN QUARTER',at:[71,31],vendor:null,col:'#8a5a34',roof:'#d9a441',
     say:'The beast in you chose its gift. Hunt, and it will grow restless in a good way.',quest:['The hunt','Defeat 30 goblins','goblins',30,3000]},
   // the holy quarter: the temple tests for divinity; the archmage looks after mages
-  {race:'human',sex:'f',cls:'fox',name:'High Priestess Seraphel',calling:'priest',jobs:[5,6],at:[55,13],col:'#e8e0cc',roof:'#f2c21a',
+  {race:'human',sex:'f',cls:'fox',name:'High Priestess Seraphel',calling:'priest',jobs:[5,6],room:'church',at:[12,118],col:'#e8e0cc',roof:'#f2c21a',
     say:'The light answers one in twenty-five. Stand before it, and we shall see.',hail:'Blessed one. Whole towns would kneel to have you heal their sick.'},
-  {race:'elf',sex:'m',cls:'fox',name:'Archmage Orren',calling:'mage',jobs:[7,8],at:[63,17],col:'#4b5a8c',roof:'#2450c4',
+  {race:'elf',sex:'m',cls:'fox',name:'Archmage Orren',calling:'mage',jobs:[7,8],room:'tower',at:[114,120],col:'#4b5a8c',roof:'#2450c4',
     say:'Mana is a duty before it is a power. Few are ever chosen.',hail:'Colleague. Kings wait on people like us, so let us be worth the wait.'},
   // the adventurers' guild and its tavern (single player): see the guild section
-  {race:'human',sex:'m',cls:'dwarf',name:'Guildmaster Bram',calling:'guild',guild:true,jobs:[],at:[51,29],col:'#7a5230',roof:'#7a2f24',say:''}];
+  {race:'human',sex:'m',cls:'dwarf',name:'Guildmaster Bram',calling:'guild',guild:true,jobs:[],room:'pub',at:[63,117],col:'#7a5230',roof:'#7a2f24',say:''}];
 const GUILD=NPCS.length-1;
+// ---- The round town. The portal stands in the middle; walls split the ring into quarters, as the owner drew it ----
+// TOWN is in tiles. Rooms you can walk into lie in a strip below the town (rows 76 and up) and are only ever seen from inside.
+const TOWN={w:132,h:114,cx:66,cy:57,rx:63,ry:54,all:134,walls:[237,323,7,53,140.5,188],gap:.3};
+// houses: [folk, tile of the front door side: centre x, front y, width, depth, floors, variant]. Kinds: see FOLK in 3d/village.js
+// Everything below is written on a small plan (88 x 76, middle at 44,38). plan() moves each quarter outwards as one piece onto the real, bigger town.
+const HUBS=[[56,19],[37,18],[71,31],[70,52],[48,57],[25,62],[18,48],[19,26]];
+const plan=(x,y)=>{if(Math.hypot(x-44,(y-38)*1.15)<12)return[x+22,y+19];let b=HUBS[0],bd=1e9;for(const h of HUBS){const d=Math.hypot(h[0]-x,h[1]-y);if(d<bd){bd=d;b=h}}return[x+22+(b[0]-44)*.5,y+19+(b[1]-38)*.5]};
+for(const o of NPCS.filter(n=>!n.room).concat(SHOPS))o.at=plan(...o.at).map(Math.round);
+const HOUSES=[['human',56,16,6,4,2,0,'HUMAN QUARTER'],['human',48.5,13,4,4,1,1],['human',64,15,5,4,2,1],['human',51,8,5,4,2,0],['human',59,9,4,4,1,0],['human',66,22,4,4,1,1],['human',49,21,4,4,1,0],
+  ['fox',71,28,6,4,1,0,'BEASTMAN QUARTER'],['fox',79,31,4,4,1,1],['fox',63.5,29,4,4,1,1],['fox',76,23,4,4,1,0],['fox',80,38,4,4,1,0],['fox',66,36,4,4,1,0],
+  ['elf',70,49,6,4,2,0,'ELF QUARTER'],['elf',78,49,4,4,1,1],['elf',62.5,48,4,4,1,0],['elf',76,57,4,4,1,1],['elf',68,59,4,4,1,1],['elf',80.5,44.5,4,4,1,0],
+  ['dwarf',18,45,6,4,1,0,'DWARF QUARTER'],['dwarf',9.5,46,5,4,1,1],['dwarf',26,45,4,4,1,1],['dwarf',13,54,5,4,1,0],['dwarf',22.5,53,4,4,1,1],
+  ['barbarian',19,23,7,4,1,0,'BARBARIAN QUARTER'],['barbarian',10,27,5,4,1,1],['barbarian',27,26,4,4,1,1],['barbarian',19,15.5,5,4,1,1],['barbarian',9,34,5,4,1,0],['barbarian',24,33,5,4,1,0],
+  ['pub',56,65,8,5,2,0,'GUILD HALL AND TAVERN'],['shop',38,65,5,4,2,1],['shop',45,67,5,4,2,0],['shop',34.5,56,4,4,1,1],['shop',61,56.5,4,4,1,0]];
+const ROOMS={church:{x:4,y:116,w:16,h:15,name:'The temple'},pub:{x:54,y:116,w:18,h:14,name:'The guild hall'},tower:{x:108,y:116,w:13,h:13,name:"The archmage's study"}};
+// doors: where you step in from the street (tile), and which room it is
+const DOORS=[{room:'church',at:[37,18],hint:'enter the temple'},{room:'pub',at:[56.5,65.7],hint:'enter the guild hall'},{room:'tower',at:[25,62.7],hint:"enter the archmage's tower"}];
+const roomOf=o=>{if(floor||!o)return null;const x=o.x/T-M,y=o.y/T-M;if(y<TOWN.h)return null;for(const k in ROOMS){const q=ROOMS[k];if(x>=q.x-1&&x<=q.x+q.w+1&&y>=q.y-1&&y<=q.y+q.h+2)return k}return null};
+const tpx=([x,y])=>({x:(x+M)*T,y:(y+M)*T}),exitOf=k=>({x:(ROOMS[k].x+ROOMS[k].w/2+M)*T,y:(ROOMS[k].y+ROOMS[k].h-.35+M)*T});
+// the door next to somebody: {to:'church'} going in, {out:'church'} coming out
+const doorNear=h=>{if(floor||!h)return null;const k=roomOf(h);if(k)return dst(exitOf(k),h)<40?{out:k,hint:'go outside'}:null;const d=DOORS.find(d=>dst(tpx(plan(...d.at)),h)<36);return d?{to:d.room,hint:d.hint}:null};
+function useDoor(h,k){const inn=k[0]==='>',room=k.slice(1),q=ROOMS[room];if(!q)return;const d=DOORS.find(d=>d.room===room),at=inn?{x:exitOf(room).x,y:exitOf(room).y-34}:{x:tpx(plan(...d.at)).x,y:tpx(plan(...d.at)).y+22};
+  const who=net.on?[h]:party;who.forEach((o,i)=>{if(o.hp<=0)return;const a=o===h?0:(i+1)*1.3,rr=o===h?0:24;o.x=at.x+Math.cos(a)*rr;o.y=at.y-Math.abs(Math.sin(a))*rr*(inn?1:-1);if(hits(o.x,o.y,9)){o.x=at.x;o.y=at.y}o.ai=null;if(net.on)o.kn=(o.kn+1)%1000});
+  doorFade=performance.now();if(!net.on||h===P)say(inn?q.name:'Back outside')}
+let doorFade=-1e9;
+// ---- townsfolk and animals. Looks only: every player's town has its own, nothing here can be talked to or bumped into ----
+let folkTown=[],beasts=[];
+function peopleTown(quarter){streetNear(0,0);folkTown=[];beasts=[];const sexes=['m','f'];
+  for(let i=0;i<58;i++){const w=STREETS[i<12?0:Math.random()*STREETS.length|0],j=1+(Math.random()*(w.length-1)|0),q=quarter(w[j][0],w[j][1]),race=Math.random()<.7&&q!=='shop'?q:pick1(RACES),sex=pick1(sexes),c=hero(race==='barbarian'?'barbarian':pick1(['elf','elf','dwarf','fox']),race,sex,Math.random()*3|0);
+    folkTown.push({c,w,i:j,dir:Math.random()<.5?1:-1,side:(Math.random()-.5)*1.7,v:30+Math.random()*26,wait:0,x:0,y:0,dx:0,dy:1,k:Math.random(),anim:0,first:true})}
+  for(let i=0;i<40&&buildings.length;i++){const b=buildings[Math.random()*buildings.length|0];beasts.push({kind:b.folk==='fox'||b.folk==='barbarian'||Math.random()<.4?'hen':Math.random()<.5?'cat':'dog',x:b.x+(Math.random()-.5)*110,y:b.y+26+Math.random()*40,hx:b.x,hy:b.y+44,t:Math.random()*4,dx:1,dy:0,go:0})}}
+function strollTown(dt){for(const f of folkTown){if((f.wait-=dt)>0)continue;const n=f.i+f.dir;if(!f.w[f.i]||!f.w[n]){   // the end of this street: take another one that starts here, or turn round
+      const p=f.w[f.i]||f.w[0],o=STREETS.filter(w=>w!==f.w).map(w=>{let b=0,d=1e9;w.forEach((q,i)=>{const e=Math.hypot(q[0]-p[0],q[1]-p[1]);if(e<d){d=e;b=i}});return[w,b,d]}).filter(a=>a[2]<4.5);
+      if(o.length&&Math.random()<.85){const [w,b]=pick1(o);f.w=w;f.i=b;f.dir=b===0?1:b===w.length-1?-1:Math.random()<.5?1:-1}else f.dir*=-1;f.k=0;if(Math.random()<.4)f.wait=1+Math.random()*5;if(!f.w[f.i+f.dir])f.dir*=-1;continue}
+    const a=f.w[f.i],b=f.w[n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;f.k+=f.v*dt/T/l;if(f.k>=1){f.k-=1;f.i=n;if(Math.random()<.08)f.wait=2+Math.random()*6;if(!f.w[f.i+f.dir]){f.k=0}continue}
+    let x=(a[0]+(b[0]-a[0])*f.k-(b[1]-a[1])/l*f.side*f.dir+M)*T,y=(a[1]+(b[1]-a[1])*f.k+(b[0]-a[0])/l*f.side*f.dir+M)*T;const pd=Math.hypot(x-portal.x,y-portal.y);if(pd<70){x=portal.x+(x-portal.x)/(pd||1)*70;y=portal.y+(y-portal.y)/(pd||1)*70}
+    if(f.first){f.x=x;f.y=y;f.first=false}const ux=x-f.x,uy=y-f.y,d=Math.hypot(ux,uy),s=Math.min(d,f.v*1.3*dt);if(d>.2){f.x+=ux/d*s;f.y+=uy/d*s;f.dx=ux/d;f.dy=uy/d;f.anim+=dt*5}}
+  for(const b of beasts){b.t-=dt;if(b.t<=0){b.go=b.go?0:1;b.t=b.go?.5+Math.random()*1.6:1+Math.random()*4;const a=Math.hypot(b.x-b.hx,b.y-b.hy)>70?Math.atan2(b.hy-b.y,b.hx-b.x):Math.random()*6.283;b.dx=Math.cos(a);b.dy=Math.sin(a)}
+    if(b.go){const v=b.kind==='hen'?34:46,x=b.x+b.dx*v*dt,y=b.y+b.dy*v*dt;if(!hits(x,y,6)){b.x=x;b.y=y}else b.t=0}}}
 function buildTown(){
-  const W=68,H_=32;MW=W+2*M;MH=H_+2*M;map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>x>=M&&y>=M&&x<MW-M&&y<MH-M?0:1));
-  const at=(tx,ty)=>({x:(tx+M)*T+16,y:(ty+M)*T+16}),wall=(tx,ty,w,h)=>{for(let y=ty;y<ty+h;y++)for(let x=tx;x<tx+w;x++)map[y+M][x+M]=1};
-  wall(22,0,1,7);wall(0,16,11,1);wall(33,16,11,1);wall(14,22,1,10);wall(30,22,1,10);wall(44,0,1,12);wall(44,18,1,14);   // borders between the quarters; the holy quarter lies to the east
+  const {w:W,h:H_,cx,cy,rx,ry}=TOWN;MW=W+2*M;MH=TOWN.all+2*M;
+  const ring=(x,y)=>Math.hypot((x+.5-cx)/rx,(y+.5-cy)/ry);
+  map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>{const q=ring(x-M,y-M);return q<1?0:q<1.045&&y-M<H_?1:4}));
+  const at=(tx,ty)=>({x:(tx+M)*T+16,y:(ty+M)*T+16}),fill=(tx,ty,w,h,v=4)=>{for(let y=ty;y<ty+h;y++)for(let x=tx;x<tx+w;x++)if(map[y+M]&&map[y+M][x+M]!==undefined)map[y+M][x+M]=v},put=(type,tx,ty,o={})=>decor.push({...tpx(plan(tx,ty)),type,...o}),pfill=(x,y,w,h,v)=>{const a=plan(x+w/2,y+h/2);fill(Math.round(a[0]-w/2),Math.round(a[1]-h/2),w,h,v)};
   dens=[];route=[];routeFrom=-1;
   pits=new Set();pitSeen=new Set();bats=[];batT=1e9;gate=[];chests=[];
   fallen=[];items=[];nests=[];allNests=[];foes=[];shots=[];bits=[];decor=[];rings=[];sparks=[];decals=[];soulList=[];bolts=[];critters=[];
   buildings=[];npcs=[];shops=[];
-  const house=(tx,ty,n,big)=>{for(let y=0;y<2;y++)for(let x=0;x<3;x++)map[ty+y+M][tx+x+M]=4;
-    buildings.push({x:(tx+M)*T+48,y:(ty+M+2)*T,col:n.col,roof:n.roof,tower:big&&n.tower,sign:big?n.district:''})};
-  NPCS.forEach((n,i)=>{const [tx,ty]=n.at;if(n.calling){npcs.push({...at(tx,ty),i});return}house(tx-1,ty-3,n,true);house(tx-6,ty-1,n);if(n.race!=='fox')house(tx+4,ty-1,n);else house(tx+4,ty-1,n);
-    npcs.push({...at(tx,ty),i});decor.push({x:(tx+M)*T+58,y:(ty+M)*T+26,type:'fire'},{x:(tx+M-2)*T,y:(ty+M)*T+22,type:'barrel'})});
-  for(const [tx,ty] of[[17,10],[27,10],[17,20],[27,20],[2,2],[41,2],[2,30],[41,30]])decor.push({...at(tx,ty),type:'bush'});
-  for(const [tx,ty] of[[19,12],[25,12],[19,18],[25,18],[13,11],[31,11],[13,19],[31,19],[20,24],[24,24]])decor.push({...at(tx,ty),type:'lamp'});
-  for(const n of NPCS)if(!n.calling)decor.push({...at(n.at[0]+2,n.at[1]),type:'banner',col:n.roof});
-  // the temple, the largest building in town, and the archmage's tower beside it
-  for(let y=2;y<11;y++)for(let x=48;x<62;x++)map[y+M][x+M]=4;
-  decor.push({x:(55+M)*T,y:(11+M)*T,type:'temple'});house(62,13,{col:'#4b5a8c',roof:'#2450c4',tower:true,district:'ARCHMAGE'},true);
-  for(const x of[50,60])decor.push({...at(x,13),type:'banner',col:'#f2c21a'});for(const [x,y] of[[47,15],[51,18],[59,18],[55,24],[47,21]])decor.push({...at(x,y),type:'lamp'});
-  decor.push({x:(55+M)*T,y:(21+M)*T,type:'fountain'});for(let y=19;y<21;y++)for(let x=54;x<56;x++)map[y+M][x+M]=4;
-  for(let y=24;y<28;y++)for(let x=48;x<54;x++)map[y+M][x+M]=4;decor.push({x:(51+M)*T,y:(28+M)*T,type:'guild'});
-  for(const [x,y] of[[46,3],[65,3],[65,10],[46,30],[60,26],[46,28],[65,28],[65,22]])decor.push({...at(x,y),type:'bush'});
-  for(const o of SHOPS){const [tx,ty]=o.at,q=at(tx,ty);decor.push({...q,type:'shop',shop:o});for(let i=-1;i<2;i++)map[ty+M][tx+i+M]=4;shops.push({x:q.x,y:q.y+26,v:o.v,sign:o.sign})}
-  portal=at(22,13);
-  court={x:M+18,y:M+11,w:9,h:8};
+  // the walls between the quarters stop well short of the middle
+  for(const a of TOWN.walls){const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);for(let k=TOWN.gap;k<1.03;k+=.006){const x=Math.floor(cx+rx*c*k),y=Math.floor(cy+ry*q*k);if(map[y+M]&&map[y+M][x+M]===0)map[y+M][x+M]=1}}
+  let sd=77;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;   // the same town every time
+  const house=(folk,x,y,w,d,f,v,sign)=>{const n=NPCS.find(n=>n.district===sign)||NPCS.find(n=>n.race===folk)||{col:'#7a5230',roof:'#47699c'};fill(Math.round(x-w/2),Math.round(y)-d,w,d);x=Math.round(x-w/2)+w/2;y=Math.round(y);
+    buildings.push({...tpx([x,y]),folk,w,d,f,v,col:n.col,roof:folk==='pub'?'#9a3b2c':n.roof,tower:false,sign:sign||''})};
+  for(const [folk,x,y,...o] of HOUSES)house(folk,...plan(x,y),...o);
+  NPCS.forEach((n,i)=>{const [tx,ty]=n.at;npcs.push({...at(tx,ty),i,room:n.room||null});if(!n.room){decor.push({...tpx([tx+2.4,ty+1.9]),type:'fire'},{...tpx([tx-1.9,ty+.9]),type:'banner',col:n.roof})}});
+  // the temple fills the head of the human quarter; the archmage's tower stands at the edge of the market
+  pfill(30,8,14,9);put('temple',37,17);pfill(23,58,4,4);put('vtower',25,62);
+  for(const o of SHOPS){const [tx,ty]=o.at,q=at(tx,ty);decor.push({...q,type:'shop',shop:o});fill(tx-1,ty,3,1);shops.push({x:q.x,y:q.y+26,v:o.v,sign:o.sign})}
+  // what makes each quarter itself
+  const solid1=(type,tx,ty,o)=>{const [a,b]=plan(tx,ty);fill(Math.floor(a),Math.floor(b-.5),1,1);put(type,tx,ty,o)};
+  for(const [t_,x,y] of[['vwell',51.5,18],['vbarrel',60.4,16.6],['vcrate',45.5,13.8],['vcart',62,20],['vbarrel2',54.4,9.2],
+    ['vhaycart',66.5,26.5],['vhay',75.5,33.5],['vhay',76.6,34.2],['vcrate',68.5,36.8],['vbarrel',61.2,30],['vwell',73.5,36.5],
+    ['vwell',65.5,53.5],['vbarrel',73.8,49.6],['vcrate',60,49],
+    ['vcart',29.5,48.5],['vbarrel',21.6,46],['vbarrel2',22.4,46.3],['vcrate',13.5,47.3],['vcrate',14.4,47.6],['vbarrel',16.5,55],
+    ['vbarrel',23.2,24],['vcrate',14.2,28.5],['vhay',28,30.5],['vbarrel2',13,35.5],['vwell',16.5,31.5],
+    ['vbarrel',51,66.4],['vbarrel',51.8,66.8],['vbarrel2',61,66.2],['vcart',66,60.5],['vcrate',42,66.2],['vcrate',33,57.6],['vwell',48.5,60.5]])solid1(t_,x,y);
+  // the beastmen's mill, the dwarves' wheel over their pond, the elves' pond with a boat
+  pfill(81,24,3,3);put('vmill',82.5,27);pfill(6,50,5,4);put('vwheel',10.6,51.5);put('pond',8.5,52.3,{a:2.6,b:1.9});pfill(72,60,5,3);put('pond',74.5,61.6,{a:2.9,b:1.7});put('vboat',74.6,61.9);
+  put('fountain',44,31.5);pfill(43,30,2,2);
+  const trees={human:['green',[[46,5],[55,4],[62,5],[69,10],[72,16],[46,17],[60,23],[43,22],[29,12],[28,18],[33,21],[40,20]]],fox:['gold',[[74,18],[80,22],[84,33],[72,24],[68,40],[76,41],[61,33],[84,40]]],
+    elf:['pink',[[66,45],[74,45],[82,50],[72,55],[64,56],[79,61],[70,65],[62,59],[58,50],[84,46]]],dwarf:['pine',[[6,42],[14,41],[23,40],[5,48],[10,58],[18,58],[27,51],[30,42]]],
+    barbarian:['pine',[[13,18],[25,19],[6,30],[15,22],[25,13],[4,36],[30,24],[18,36],[13,31]]],shop:['green',[[30,60],[40,70],[50,70],[64,66],[29,68],[35,69],[68,62],[18,62]]]};
+  for(const k in trees)for(const [x,y] of trees[k][1]){const [a,b]=plan(x,y).map(Math.round);if(map[b+M][a+M]===0){fill(a,b,1,1);decor.push({...tpx([a+.5,b+.8]),type:'ttree',k:trees[k][0]})}}
+  for(const a of[22,68,113,158,202,247,292,337]){const c=a*Math.PI/180;decor.push({...tpx([cx+Math.cos(c)*9.2,cy+Math.sin(c)*8]),type:'lamp'})}
+  for(const [x,y] of[[41,24],[47,24],[53,25],[61,33],[62,44],[55,50],[52,58],[43,59],[33,52],[27,42],[27,35],[33,24],[20,39],[69,38],[36,61]]){const [a,b]=plan(x,y).map(Math.round);if(map[b+M][a+M]===0)put('lamp',x,y)}
+  // fill the quarters up: more houses of each people wherever there is room off the streets, then trees, fields and bushes
+  const quarter=(x,y)=>{let a=Math.atan2((y-cy)/ry,(x-cx)/rx)*180/Math.PI;if(a<0)a+=360;return a<7||a>=323?'fox':a<53?'elf':a<140.5?'shop':a<188?'dwarf':a<237?'barbarian':'human'},off=(x,y)=>streetNear(x,y);
+  for(let t=0,n=0;t<9000&&n<118;t++){const x=6+rr()*(W-12)|0,y=8+rr()*(H_-14)|0,q=ring(x,y);if(q<.34||q>.93)continue;const folk=quarter(x,y),w=4+(rr()*2|0),d=4,f=folk==='human'||folk==='shop'||folk==='elf'?1+(rr()<.5?1:0):1;
+    let ok=true;for(let j=y-d-1;j<y+3&&ok;j++)for(let i=x-(w>>1)-1;i<x+(w>>1)+2;i++)if(!map[j+M]||map[j+M][i+M]!==0||off(i+.5,j+.5)<1.5&&j<y+1||ring(i,j)>.97){ok=false;break}
+    if(ok&&t<6000&&off(x,y+2)>6)ok=false;   // fill the street fronts first, then the back lots
+    if(ok&&npcs.every(n=>n.room||Math.hypot(n.x/T-M-x,n.y/T-M-y)>6)&&shops.every(n=>Math.hypot(n.x/T-M-x,n.y/T-M-y)>5)&&DOORS.every(d_=>{const e=plan(...d_.at);return Math.hypot(e[0]-x,e[1]-y)>6})){house(folk,x,y,w,d,f,rr()*8|0);n++}}
+  for(let t=0,n=0;t<1500&&n<14;t++){const x=6+rr()*(W-12)|0,y=8+rr()*(H_-14)|0;if(ring(x,y)>.9||!['fox','barbarian','human'].includes(quarter(x,y)))continue;let ok=true;for(let j=y-4;j<y+1&&ok;j++)for(let i=x-3;i<x+4;i++)if(!map[j+M]||map[j+M][i+M]!==0||off(i+.5,j+.5)<1.8){ok=false;break}if(!ok||ring(x,y)<.4)continue;
+    decor.push({...tpx([x+.5,y]),type:'field',w:6,d:4,k:rr()*3|0});n++;for(let j=y-4;j<y;j++)for(let i=x-2;i<x+4;i++)if(map[j+M][i+M]===0)map[j+M][i+M]=5;if(rr()<.7)decor.push({...tpx([x+4.2,y-.6]),type:'vhay'})}
+  for(let t=0,n=0;t<4000&&n<130;t++){const x=3+rr()*(W-6)|0,y=3+rr()*(H_-6)|0,q=ring(x,y);if(q>.95||q<.32||map[y+M][x+M]!==0||off(x+.5,y+.5)<1.9)continue;let ok=true;for(let j=-1;j<2&&ok;j++)for(let i=-1;i<2;i++)if(map[y+j+M][x+i+M]!==0)ok=false;if(!ok)continue;n++;
+    fill(x,y,1,1);decor.push({...tpx([x+.5,y+.8]),type:'ttree',k:{human:'green',fox:'gold',elf:'pink',dwarf:'pine',barbarian:'pine',shop:'green'}[quarter(x,y)]})}
+  // gardens: beds either side of every door, a fence or a woodpile here and there
+  const free=(x,y)=>map[Math.floor(y)+M]&&map[Math.floor(y)+M][Math.floor(x)+M]===0;
+  for(const b of buildings){const x=b.x/T-M,y=b.y/T-M,dx=(b.w>>1)-b.w/2+.5;for(const s of[-1,1]){const gx=x+dx+s*1.25;if(Math.abs(gx-x)<b.w/2-.2)decor.push({...tpx([gx,y+.32]),type:'bed',k:rr()*5|0})}
+    if(rr()<.45)decor.push({...tpx([x+(rr()<.5?-1:1)*(b.w/2+.45),y-.4-rr()*2]),type:['vbarrel','vcrate','bed','vhay'][rr()*4|0],k:rr()*5|0})}
+  // lamps and benches along the streets
+  for(const w_ of STREETS)for(let i=1;i<w_.length;i++){const [ax,ay]=w_[i-1],[bx,by]=w_[i],l=Math.hypot(bx-ax,by-ay);for(let k=3;k<l;k+=7.5){const s=(k/7.5|0)%2?1:-1,x=ax+(bx-ax)*k/l-(by-ay)/l*1.75*s,y=ay+(by-ay)*k/l+(bx-ax)/l*1.75*s;if(free(x,y)&&Math.hypot(x-cx,y-cy)>10&&off(x,y)>1.3)decor.push({...tpx([x,y]),type:rr()<.72?'lamp':'bench'})}}
+  // the market: striped stalls round the square
+  for(const [x,y,k] of[[43.4,58.6,0],[46.2,59.2,1],[50.6,59.2,2],[53.4,58.6,3],[43,61.6,4],[53.6,61.6,0],[45.2,54.9,2],[51.2,54.9,4]]){const [a,b]=plan(x,y);fill(Math.round(a-1),Math.round(b)-1,2,1);decor.push({x:(Math.round(a-1)+1+M)*T,y:(Math.round(b)+M)*T,type:'mstall',k})}
+  // flowers in the grass
+  for(let t=0,n=0;t<6000&&n<620;t++){const x=3+rr()*(W-6),y=3+rr()*(H_-6);if(!free(x,y)||ring(x,y)>.96||off(x,y)<1.5)continue;const k=rr()*5|0;for(let j=0;j<3;j++){const a=x+rr()*1.6-.8,b=y+rr()*1.2-.6;if(free(a,b)&&off(a,b)>1.3){decor.push({...tpx([a,b]),type:'flower',k});n++}}}
+  peopleTown(quarter);
+  for(let y=M;y<MH-M;y++)for(let x=M;x<MW-M;x++)if(map[y][x]===5)map[y][x]=0;   // fields can be walked through
+  for(let i=0,t=0;i<90&&t<1500;t++){const x=2+rr()*(W-4)|0,y=2+rr()*(H_-4)|0;if(ring(x,y)<.94&&ring(x,y)>.33&&map[y+M][x+M]===0){decor.push({...tpx([x+.5,y+.6]),type:'bush'});i++}}
+  for(const k in ROOMS)buildRoom(k);
+  portal={x:(cx+M)*T,y:(cy+M)*T};court={x:M+cx-5,y:M+cy-4,w:10,h:8};
 }
+// a room: bare floor, walls all round but the front left open so you can see in, furniture, and the way out
+function buildRoom(k){const {x,y,w,h}=ROOMS[k],put=(type,tx,ty,o={})=>decor.push({...tpx([x+tx,y+ty]),type,room:k,...o}),block=(tx,ty,a,b)=>{for(let j=ty;j<ty+b;j++)for(let i=tx;i<tx+a;i++)map[y+j+M][x+i+M]=4};
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)map[y+j+M][x+i+M]=0;
+  if(k==='church'){put('ialtar',8,2.6);block(5,0,6,3);put('isun',8,.6,{z:96});for(const i of[2.2,4.6,11.4,13.8])put('iglass',i,.25,{z:34});put('icarpet',8,9.3);for(let j=0;j<4;j++)for(const i of[3.6,12.4]){put('ipew',i,6.4+j*2);block(i-1.6|0,5+j*2,4,1)}for(const j of[4.6,12.6])for(const i of[1.1,14.9])put('icandle',i,j)}
+  if(k==='pub'){put('ibar',9,2.9);block(6,2,6,1);put('ishelf',6.5,.5);put('ishelf',11.5,.5);put('ihearth',2.6,.9);block(1,0,4,1);for(const [a,b] of[[3.4,6.4],[14.4,5.6],[4.2,10.6],[13.6,10.4]]){put('itable',a,b);block(a|0,b-.6|0,1,1)}put('ichandelier',9,9.2,{z:150});put('vbarrel',15.6,1.4);put('vbarrel2',16.6,1.3);put('vbarrel',16.9,2.2);block(15,0,3,2);put('iboard',13.9,.25);for(const [a,b] of[[1,13],[16.9,13]])put('icandle',a,b)}
+  if(k==='tower'){put('irune',6.5,7.4);for(const a of[2.2,10.8])put('ibooks',a,.5);put('ibooks',5.2,.5);put('ibooks',7.9,.5);put('iorb',2,5);put('iorb',11,5);block(1,4,2,1);block(10,4,2,1);put('itable',10.4,10.4);block(10,9,1,1);put('ichandelier',6.5,9,{z:150});for(const a of[1,12])put('icandle',a,12)}}
 function placeParty(s){
   const keep=!!party;if(keep&&net.on&&!floor)party.forEach((o,i)=>{if(o.hp<=0&&!o.gone)party[i]=null});
   const mine=i=>i===lead||(net.on&&others().some(p=>p.presence.g.pick===i));
-  const spot=i=>{const n=NPCS.find(n=>n.race===roster[mine(i)?i:lead].race);return{x:(n.at[0]+M)*T+16+(mine(i)?0:(i-1.5)*24),y:(n.at[1]+M+2)*T}};
+  const spot=i=>{const n=NPCS.find(n=>n.race===roster[mine(i)?i:lead].race);return{x:(n.at[0]+M)*T+16+(mine(i)?0:(i-1.5)*24),y:(n.at[1]+M+2)*T+6}};
   party=roster.map((c,i)=>{const o=keep&&party[i],q=floor?{x:s.x+(i-(roster.length-1)/2)*26,y:s.y+(i%2)*14}:spot(i);return{c,gone:!!(o&&o.gone),joined:!!(o&&o.joined),x:q.x,y:q.y,sh:o?o.sh:0,bag:o?o.bag.slice():[newPaper()],pin:o?o.pin:'',div:o?o.div||0:mine(i)?0:1,pots:o?o.pots:0,stocked:!!(o&&o.stocked),soak:0,who:o&&o.who||{name:newName(c.race),kind:'founder'},fell:!!(o&&o.hp<=0),rest:o&&o.rest,job:o&&o.job,geared:o?o.geared:!mine(i),mana:c.race==='barbarian'?1:o?o.mana:mine(i)?0:c.id==='fox'?2:1,
     hp:o&&o.hp<=0?0:o&&floor?Math.min(maxHp(o),Math.max(0,o.hp)+maxHp(o)*.35):c.hp+(o?10*o.add[2]:0),dx:0,dy:1,cool:0,anim:0,hurt:0,revive:0,up:false,act:null,grip:0,kn:0,
     add:o?o.add.slice():[0,0,0,0,0],veil:o&&o.veil,hook:o&&o.hook,longbow:o&&o.longbow,tome:o&&o.tome,elem:o?o.elem:undefined,whet:o&&o.whet,mail:o&&o.mail,iron:o&&o.iron,lv:o?o.lv:1,xp:o?o.xp:0,feats:o?o.feats.slice():[],
@@ -1099,7 +1196,7 @@ const dropSave=()=>{try{localStorage.removeItem(SAVE)}catch(e){}};
 function continueGuild(){const s=savedGuild();if(!s)return;net.on=false;net.role=null;envT=0;resetRun();seed=newSeed();remote={};kinds=[];
   const all=s.party.map(openHero);roster=all.map(h=>h.c);lead=Math.min(s.lead|0,all.length-1);G={...newGuild(),...s.G,on:true};party=all.map(h=>({...live(h,0,0)}));
   souls=num(s.souls);if(Array.isArray(s.loot))loot=s.loot;if(Array.isArray(s.quests)&&s.quests.length===quests.length)quests=s.quests;if(Array.isArray(s.cnt)&&s.cnt.length===cnt.length)cnt=s.cnt;
-  gearAsked=true;build();G.bench=(s.bench||[]).map(o=>settle(live(openHero(o),0,0)));G.offers=(s.offers||[]).map(o=>live(openHero(o),0,0));mode='play';closeMenu();say('Welcome back to town')}
+  gearAsked=true;build();G.bench=(s.bench||[]).map(o=>settle(live(openHero(o),0,0)));G.offers=(s.offers||[]).map(o=>live(openHero(o),0,0));seatOffers();mode='play';closeMenu();say('Welcome back to town')}
 
 // ---- who is for hire ----
 function recruit(){
@@ -1136,12 +1233,12 @@ const gotOf=q=>Math.min(q.n,q.k==='hunt'?killsOf(q)-q.base:q.k==='camp'?cnt[1]-q
 function takeQuest(q){if(G.taken.length>=TAKE_MAX){say('You can carry '+TAKE_MAX+' quests');return}G.board=G.board.filter(o=>o!==q);q.got=0;q.base=q.k==='hunt'?killsOf(q):q.k==='camp'?cnt[1]:0;G.taken.push(q);saveGuild()}
 function handIn(q){if(gotOf(q)<q.n)return;if(q.k==='fetch')loot[q.i]--;souls+=q.pay;G.taken=G.taken.filter(o=>o!==q);say('Quest done: +'+q.pay+' souls');saveGuild()}
 function handInCarry(h){const w=h.who;if(w.kind!=='carry'||w.done<w.runs)return;if(party.includes(h)&&party.length<2){say('Somebody else has to stay in your party first');return}souls+=w.pay;removeMember(h);say(w.name+' thanks you: +'+w.pay+' souls');saveGuild()}
-function restock(){G.offers=[];while(G.offers.length<6)G.offers.push(recruit());while(G.board.length<5)G.board.push(newQuest());if(G.board.length>=5)G.board=G.board.slice(-4).concat(newQuest())}
+function restock(){G.offers=[];while(G.offers.length<6)G.offers.push(recruit());seatOffers();while(G.board.length<5)G.board.push(newQuest());if(G.board.length>=5)G.board=G.board.slice(-4).concat(newQuest())}
 
 // ---- who comes along and who stays ----
-const SPOTS=()=>({home:null,tavern:[51,30],plaza:[22,18],temple:[55,17],roam:null});
+const SPOTS=()=>({home:null,tavern:[63,122],plaza:[66,61],temple:plan(37,20),roam:null});
 const SPOT_NAME={home:'Home quarter',tavern:'The tavern',plaza:'Portal square',temple:'Temple square',roam:'Roam the town'};
-const spotOf=h=>{const s=h.rest||'home';if(s==='roam'){const all=NPCS.filter(n=>!n.guild).map(n=>n.at).concat([[51,30],[22,18]]);return pick1(all)}return SPOTS()[s]||NPCS.find(n=>n.race===h.c.race&&!n.calling).at};
+const spotOf=h=>{const s=h.rest||'home';if(s==='roam'){const all=NPCS.filter(n=>!n.room).map(n=>n.at).concat([plan(56,67),[66,61],plan(48,58),plan(37,20)]);return pick1(all)}return SPOTS()[s]||NPCS.find(n=>n.race===h.c.race&&!n.calling).at};
 function settle(h){const [x,y]=spotOf(h);for(let i=0;i<60;i++){const X=(x+M)*T+16+(Math.random()-.5)*150,Y=(y+M+1.6)*T+(Math.random()-.5)*90;if(!hits(X,Y,10)){h.x=X;h.y=Y;break}h.x=(x+M)*T+16;h.y=(y+M+1)*T+20}h.way=null;h.wait=Math.random()*5;return h}
 function outOfParty(h){const i=party.indexOf(h);if(i<0||party.length<2)return false;party.splice(i,1);roster.splice(i,1);if(i<lead)lead--;else if(lead>=party.length)lead=0;P=party[lead];sheetHero=lead;distT=0;swings=[];return true}
 function restMember(h){if(party.length<2){say('Somebody has to carry on');return false}if(!outOfParty(h))return false;h.ai=null;h.pet=null;h.act=null;h.up=false;h.atk=null;if(!floor){h.hp=maxHp(h);h.way=null;h.wait=0}G.bench.push(h);saveGuild();return true}
@@ -1181,8 +1278,9 @@ function stroll(h,dt){h.wait=(h.wait||0)-dt;
   if(!h.way||!h.way.length){if(h.wait>0){return}const s=h.rest==='roam'&&Math.random()<.35||!h.post?h.post=spotOf(h):h.post;
     for(let i=0;i<8;i++){const q={x:(s[0]+M)*T+16+(Math.random()-.5)*190,y:(s[1]+M+1.6)*T+(Math.random()-.5)*120};if(hits(q.x,q.y,10)||solid(h.x/T|0,h.y/T|0))continue;h.way=path(h,q).map(c=>({x:(c%MW)*T+16,y:(c/MW|0)*T+16}));break}h.wait=2+Math.random()*7;if(!h.way||!h.way.length){h.way=null;if(solid(h.x/T|0,h.y/T|0))settle(h)}return}
   const w=h.way[0],d=dst(h,w)||1;if(d<4){h.way.shift();if(!h.way.length)h.wait=2+Math.random()*7;return}h.dx=(w.x-h.x)/d;h.dy=(w.y-h.y)/d;move(h,h.dx*46*dt,h.dy*46*dt,7);h.anim+=dt*4}
-const idlerNear=h=>G.on&&!floor?G.bench.find(o=>dst(o,h)<34):null;
-function openMember(h){openNpc(GUILD);guildTab='roster';guildSel=h;renderSheet()}
+const idlerNear=h=>G.on&&!floor?G.bench.concat(G.proved?G.offers:[]).find(o=>dst(o,h)<36):null;
+const seatOffers=()=>G.offers.forEach((h,i)=>{const [x,y]=[[56.3,124],[59.3,124.4],[66.4,123.2],[70,123.6],[57.2,128.2],[69.3,128]][i%6];h.x=(x+M)*T;h.y=(y+M)*T;h.dx=0;h.dy=1;h.way=null});   // whoever is for hire sits about in the tavern
+function openMember(h){openNpc(GUILD);guildTab=G.offers.includes(h)?'recruits':'roster';guildSel=h;renderSheet()}
 
 // ---- the guild's book ----
 const facePic=h=>{const c=canvas(40,46),a=h.c.img[0][0];c.getContext('2d').drawImage(a,(40-a.width)/2|0,46-a.height);return c};
@@ -1230,12 +1328,16 @@ function drawGuild(d,t){const x=Math.round(d.x),y=Math.round(d.y),B=(c,a,b,w,h)=
   B('#1c1a17',-15,46,30,46);B('#6b452a',-12,43,24,43);for(const a of[-74,-46,34,62]){B('#1c1a17',a,64,18,22);B('#f6c945',a+2,62,14,18);B('#1c1a17',a+8,62,2,18)}B('#3a2412',-44,84,88,16);text('GUILD HALL',x,y-72,11,'#f6c945','center')}
 function resetRun(){G=newGuild();guildSel=null;gearAsked=false;souls=0;score=0;floor=0;loot=[0,0,0];quests=newQuests();cnt=newCnt();party=null}
 function toTown(){if(G.on&&!net.on){goHome();return}floor=0;seed=newSeed();build();say('Time is up. The portal pulls you back to town')}
-const npcNear=h=>npcs.find(n=>dst(n,h)<56);
+const npcNear=h=>npcs.find(n=>dst(n,h)<(n.room?80:56));
+// who the camera should look at while a conversation is open (3D view only)
+function talkFocus(){if(!sheetOpen||floor||!V3_()||pauseOpen||settingsOpen||gearOpen)return null;if(shopOpen){const q=shops.find(o=>o.v===shopVendor);if(q)return{x:q.x,y:q.y-42,z:8,stall:true};const n=npcs.find(n=>NPCS[n.i].vendor===shopVendor);return n&&dst(n,P)<300?n:null}
+  if(npcOpen===null||npcOpen==='portal')return null;if(npcOpen===GUILD&&guildSel&&!party.includes(guildSel)&&roomOf(guildSel)===roomOf(P)&&dst(guildSel,P)<700)return guildSel;const n=npcs.find(n=>n.i===npcOpen);return n&&dst(n,P)<300?n:null}
 const questDone=i=>quests[i][0]===1&&cnt[COUNTER[questOf(i)[2]]]-quests[i][1]>=questOf(i)[3];
 // town actions, run by the host: accept or claim a quest, sell finds
 function ordain(h){if(h.geared&&h.wp!=='holy')h.bag.push('w:'+h.wp);h.div=2;h.mana=1;gearUp(h,'holy');h.mp=maxMp(h)}   // the temple hands over the blessed staff
 function townAction(h,id){
   if(floor!==0||h.hp<=0)return false;
+  if(id.startsWith('in:')){const d=doorNear(h);if(d&&id.slice(3)===(d.to?'>'+d.to:'<'+d.out))useDoor(h,id.slice(3));return true}
   if(id.startsWith('g:')){const w=id.slice(2),k=party.indexOf(h);
     if(WEAPONS[w]&&canWield(h,w)){h.c=roster[k]=hero(ROLE[w],h.c.race,h.c.sex,h.c.tint);h.wp=w;h.geared=true;h.atk=null;h.sk=[0,0,0];say(h.c.name+' took the '+WEAPONS[w].name)}return true}
   if(id.startsWith('sh:')){const i=+id.slice(3),o=SHIELDS[i];if(o&&!shieldNo(h,i)){h.sh=i;say(h.c.name+' took the '+o.name)}return true}
@@ -1317,7 +1419,7 @@ function blob(x,y,r,cols,seed){ // clump of leaves
     const lit=(lx-x)-(ly-y)>r*.25?2:(ly-y)>r*.2?0:1;F(cols[lit],lx-3,ly-2,6,4);F(cols[lit],lx-2,ly-3,4,6)}}
 const LEAF=['#1f3d24','#33602c','#5d8f3a'],JUNGLE=['#0c1f19','#17362a','#2c5538'];
 function paint(){
-  ground=canvas(MW*T,MH*T);p=ground.getContext('2d');
+  const K_=floor?1:.5;ground=canvas(MW*T*K_,MH*T*K_);p=ground.getContext('2d');p.scale(K_,K_);   // the town is kept at half size, like the forest
   const inner=(x,y)=>x>=M&&y>=M&&x<MW-M&&y<MH-M;
   // jungle and water around the ruin
   F('#0a1a18',0,0,MW*T,MH*T);
@@ -1345,10 +1447,10 @@ function paint(){
     for(let j=12;j<Hh-18;j+=12)for(let i=12;i<W-18;i+=12){const q=hash(tx+i,ty+j)*4|0;F('#8b9678',X+i,Y+j,8,2);F('#8b9678',X+i+(q&1?6:0),Y+j,2,8);if(q>1)F('#8b9678',X+i,Y+j+6,8,2)}};
   if(floor){carved(court.x+court.w-6,court.y+court.h-2,4,2);carved(court.x+1,court.y+1,2,3)}else paintTown();
   // cast shadows, painted solid then blended once so they never double up
-  const sh=canvas(MW*T,MH*T),q=sh.getContext('2d');q.fillStyle='#061410';q.beginPath();
+  const sh=canvas(MW*T*K_,MH*T*K_),q=sh.getContext('2d');q.scale(K_,K_);q.fillStyle='#061410';q.beginPath();
   for(let y=M;y<MH-M;y++)for(let x=M;x<MW-M;x++)if(map[y][x]===1){const X=x*T,Y=y*T,dx=-40,dy=34;
     [[X,Y],[X+T,Y],[X+T,Y+T],[X+T+dx,Y+T+dy],[X+dx,Y+T+dy],[X+dx,Y+dy]].forEach(([a,b],i)=>i?q.lineTo(a,b):q.moveTo(a,b));q.closePath()}
-  q.fill();p.globalAlpha=.62;p.drawImage(sh,0,0);p.globalAlpha=1;
+  q.fill();p.globalAlpha=.62;p.drawImage(sh,0,0,MW*T,MH*T);p.globalAlpha=1;
   // walls, one strip per row so sprites can walk behind them
   strips=[];
   const wall=(x,y)=>y>=0&&x>=0&&y<MH&&x<MW&&map[y][x]===1&&inner(x,y);
@@ -1404,13 +1506,26 @@ function weatherFloor(){
     else if(r>.992&&R_>120){F('#ded3b0',x,y,11,3);F('#ded3b0',x-1,y-1,3,5);F('#ded3b0',x+10,y-1,3,5)}}
 }
 // town ground: grass, cobbled streets from the plaza to each quarter, and a yard in each quarter's own style
+let STREETS=null;
+function streetNear(x,y){if(!STREETS){const ring_=[];for(let a=0;a<=360;a+=15)ring_.push([44+Math.cos(a*Math.PI/180)*11,38+Math.sin(a*Math.PI/180)*9.2]);
+  const ways=[ring_,[[44,38],[40,26],[37,18.5]],[[46,30],[52,23],[56,20],[64,18.5]],[[56,20],[56,12],[52,10]],[[54,36],[63,33],[71,32],[79,34]],[[53,43],[62,50],[70,53],[77,55]],[[70,53],[68,61]],
+    [[46,47],[48,56],[48,62],[56,67]],[[40,56.5],[56,56.5]],[[48,62],[38,67],[45,69]],[[40,46],[32,57],[25,63.5]],[[34,42],[26,48],[18,49.5],[10,48]],[[18,49.5],[20,55]],[[34,35],[26,30],[19,27.5],[10,29]],[[19,27.5],[12,32],[10,35.5]],[[26,30],[24,35]]];
+  STREETS=ways.map(w=>w.map(([x,y])=>plan(x,y)))}
+  let best=99;for(const w of STREETS)for(let i=1;i<w.length;i++){const [ax,ay]=w[i-1],[bx,by]=w[i],dx=bx-ax,dy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(x-ax-dx*k,y-ay-dy*k))}return best}
+// beyond the wall the forest floor, ponds in the quarters, and the floors of the rooms
+const PLAZAS=()=>[[...plan(37,18.6),8.5,2.2],[...plan(48,57.5),11,4.5],[...plan(25,63.6),4,1.6]];
+function paintTown2(){for(const d of decor)if(d.type==='field')for(let j=0;j<d.d*4;j++){F(j%2?'#8a6a34':'#6f5428',d.x-d.w*16,d.y-d.d*32+j*8,d.w*32,8)}
+  for(let y=M;y<MH-M;y++)for(let x=M;x<MW-M;x++){const tx=x-M+.5-TOWN.cx,ty=y-M+.5-TOWN.cy;if(Math.hypot(tx/TOWN.rx,ty/TOWN.ry)>=1.045||y-M>=TOWN.h){F('#14301f',x*T,y*T,T,T);if(hash(x,y)>.6)F('#1b3d27',x*T+6,y*T+8,14,10)}}
+  for(const d of decor)if(d.type==='pond')for(const [q,c] of[[1.14,'#8f8a78'],[1.05,'#6f6b5c'],[.95,'#2f7fb0'],[.7,'#3a94c6']]){p.fillStyle=c;for(let j=-d.b*T*q;j<d.b*T*q;j+=4){const w=Math.round(Math.sqrt(Math.max(0,1-(j/(d.b*T*q))**2))*d.a*T*q/4)*4;p.fillRect(d.x-w,d.y+j,w*2,4)}}
+  for(const k in ROOMS){const q=ROOMS[k],X=(q.x+M)*T,Y=(q.y+M)*T,W=q.w*T,Hh=q.h*T;F('#000',X-T,Y-T*2,W+T*2,Hh+T*4);
+    if(k==='pub')for(let j=0;j<Hh;j+=16){F(j/16%2?'#7d5736':'#875f3c',X,Y+j,W,16);F('rgba(0,0,0,.3)',X,Y+j,W,2);for(let i=(j/16%3)*50;i<W;i+=150)F('rgba(0,0,0,.35)',X+i,Y+j,2,16)}
+    else for(let j=0;j<Hh;j+=32)for(let i=0;i<W;i+=32){const o=(i+j)/32%2,c=k==='church'?['#d8ccae','#c6b895']:['#3b4266','#343a5a'];F(c[o],X+i,Y+j,32,32);F('rgba(255,255,255,.12)',X+i,Y+j,32,2);F('rgba(0,0,0,.2)',X+i,Y+j+30,32,2)}
+    F('#2a1c10',X+W/2-44,Y+Hh-6,88,26);F('#6b452a',X+W/2-40,Y+Hh-4,80,22)}}
 function paintTown(){
-  const ways=[[[22,15],[12,12],[8,8]],[[22,15],[32,12],[36,8]],[[22,15],[14,20],[7,25]],[[22,15],[30,20],[37,25]],[[22,15],[22,28]],[[22,15],[33,14],[45,14.5],[55,15],[63,18]],[[55,15],[55,24]],[[55,24],[55,29],[51,29.4]]];
-  const near=(x,y)=>{let best=99;for(const w of ways)for(let i=1;i<w.length;i++){const [ax,ay]=w[i-1],[bx,by]=w[i],dx=bx-ax,dy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));
-    best=Math.min(best,Math.hypot(x-ax-dx*k,y-ay-dy*k))}return best};
+  const near=streetNear;
   const YARD={elf:['#4f7d3a','#578742','#487334'],human:['#9a8a70','#a59579','#8f8068'],barbarian:['#7a5a41','#85634a','#6e503a'],dwarf:['#7d838c','#888e97','#727881'],fox:['#a88a4e','#b39657','#9b7f46']};
   for(let y=M;y<MH-M;y++)for(let x=M;x<MW-M;x++){const X=x*T,Y=y*T,tx=x-M,ty=y-M,r=hash(x*3,y*7);
-    const yard=NPCS.find(n=>!n.calling&&Math.hypot(tx-n.at[0],(ty-n.at[1]+1)*1.25)<6+r*.8),plaza=Math.hypot(tx-22,(ty-15)*1.2)<5.2||tx>46&&tx<64&&ty>10&&ty<18;
+    const yard=NPCS.find(n=>!n.calling&&Math.hypot(tx-n.at[0],(ty-n.at[1]+.4)*1.3)<5.4+r*.8),plaza=Math.hypot(tx-66,(ty-57)*1.15)<8.4||PLAZAS().some(([x,y,a,b])=>Math.abs(tx-x)<a&&Math.abs(ty-y)<b);
     // grass
     F(pick(['#5b8a3c','#629242','#548237'],hash(x,y)),X,Y,T,T);
     for(let i=0;i<4;i++){const q=hash(x*5+i,y*9+i);F('#74a64b',X+q*97%28,Y+q*53%28,2,5)}
@@ -1424,7 +1539,7 @@ function paintTown(){
       for(let j=0;j<3;j++){const o=(j+x)%2*5;for(let i=-o;i<T;i+=11){const a=Math.max(0,i),w=Math.min(T,i+10)-a;if(w<3)continue;const q=hash(x*13+i,y*3+j);
         F(pick(['#b7a98c','#a99b80','#c2b598','#9d9078'],q),X+a+1,Y+j*11+1,w-1,9);F('rgba(255,245,210,.25)',X+a+2,Y+j*11+1,w-3,2)}}}}
   // ring around the portal
-  const cx=(22+M)*T+16,cy=(13+M)*T+6;
+  paintTown2();const cx=portal.x,cy=portal.y+6;
   for(const [rx,col] of[[76,'#55496e'],[68,'#8d7fae'],[52,'#453a5e']]){p.fillStyle=col;p.beginPath();p.ellipse(cx,cy,rx,rx*.55,0,0,7);p.fill()}
   for(let i=0;i<8;i++){const a=i*Math.PI/4;F('#c9a6ff',cx+Math.cos(a)*60-3,cy+Math.sin(a)*33-2,6,4)}
 }
@@ -1535,7 +1650,9 @@ function drawTemple(d){const x=Math.round(d.x),y=Math.round(d.y),B=(c,a,b,w,h)=>
   for(let i=0;i<8;i++){const a=-196+i*52+(i>3?4:0);B('#c9bfa2',a,150,24,126);B('#f3ecd8',a,150,9,126);B('#9c927a',a+18,150,6,126);B('#f3ecd8',a-4,154,32,8);B('#f3ecd8',a-4,32,32,8)}
   B('#f3ecd8',-212,172,424,20);B('#f2c21a',-212,156,424,4);tri('#b07d10',x-222,y-172,x,y-246,x+222,y-172);tri('#e8e0cc',x-196,y-175,x,y-238,x+196,y-175);g.fillStyle='#f2c21a';g.beginPath();g.arc(x,y-196,15,0,7);g.fill();
   g.fillStyle='#b07d10';g.beginPath();g.arc(x,y-244,66,Math.PI,0);g.fill();g.fillStyle='#f2c21a';g.beginPath();g.arc(x-5,y-244,58,Math.PI,0);g.fill();g.fillStyle='#ffec7a';g.beginPath();g.arc(x-20,y-256,26,Math.PI,0);g.fill();B('#f3ecd8',-70,248,140,10);B('#f2c21a',-3,338,6,34);B('#ffec7a',-12,328,24,6)}
-function drawDecor(d,t){if(d.type==='temple')return drawTemple(d);if(d.type==='guild')return drawGuild(d,t);if(d.type==='vox'||d.type==='tower')return drawVox(d,t);if(d.type==='tree')return drawTree(d);if(d.type==='bush2'){const j=d.shake>0?Math.round(Math.sin(d.shake*55)*d.shake*7):0;g.drawImage(d.img,Math.round(d.x)-44+j,Math.round(d.y)-64);return}
+const FLAT={bed:['#4f8a3c',26,10],bench:['#8a5f38',40,16],mstall:['#c94b3d',66,54],flower:['#f0a6c8',6,6],vbarrel:['#8b5a2b',22,26],vbarrel2:['#8b5a2b',22,28],vcrate:['#a8743f',26,26],vhay:['#e1c886',30,18],vhaycart:['#a8743f',50,34],vcart:['#a8743f',50,34],vwell:['#8f8d82',40,40],vboat:['#7a5230',36,16],vwheel:['#6b452a',16,80],ipew:['#734c2b',84,24],ialtar:['#f3ecd8',150,60],isun:['#f2c21a',48,48],iglass:['#8fd0ff',28,60],ibar:['#7a5230',170,36],ishelf:['#5f3d22',96,78],ibooks:['#4a3a5e',96,90],itable:['#9a6b3c',50,28],ihearth:['#7b776c',104,80],iorb:['#6fd6ff',26,46],iboard:['#8a5f38',60,44],icandle:['#ffe17a',8,40],vmill:['#e9c48c',92,150],vtower:['#6f7a9c',100,260]};
+function drawFlat(d){const q=FLAT[d.type],x=Math.round(d.x),y=Math.round(d.y)-(d.z||0);if(d.type==='ttree'){const c={green:'#47803a',pink:'#eb9cc2',gold:'#e6ac3e',pine:'#2b6049'}[d.k];R('#6b4a30',x-6,y-44,12,44);for(const [a,b,w] of[[-34,-84,68],[-26,-104,52],[-14,-118,28]])R(c,x+a,y+b,w,40);return}if(!q)return;const [c,w,h]=q;R('rgba(0,0,0,.3)',x-w/2,y-4,w+6,8);R('#1c1a17',x-w/2-2,y-h-2,w+4,h+4);R(c,x-w/2,y-h,w,h);R('rgba(255,255,255,.2)',x-w/2,y-h,w,3);if(d.type==='vtower')tri('#2f4f9c',x-62,y-h,x,y-h-92,x+62,y-h);if(d.type==='vmill')tri('#a8661c',x-54,y-h,x,y-h-44,x+54,y-h)}
+function drawDecor(d,t){if(FLAT[d.type]||d.type==='ttree')return drawFlat(d);if(['pond','icarpet','irune','ichandelier'].includes(d.type))return;if(d.type==='temple')return drawTemple(d);if(d.type==='guild')return drawGuild(d,t);if(d.type==='vox'||d.type==='tower')return drawVox(d,t);if(d.type==='tree')return drawTree(d);if(d.type==='bush2'){const j=d.shake>0?Math.round(Math.sin(d.shake*55)*d.shake*7):0;g.drawImage(d.img,Math.round(d.x)-44+j,Math.round(d.y)-64);return}
   if(d.type==='shroom'){const X=Math.round(d.x),Y=Math.round(d.y),q=g.createRadialGradient(X,Y-12,0,X,Y-12,46);q.addColorStop(0,'rgba('+d.col+','+(.36+.07*Math.sin(t*2+X))+')');q.addColorStop(1,'rgba('+d.col+',0)');R(q,X-46,Y-58,92,92);g.drawImage(d.img,X-28,Y-36);return}
   if(d.type==='prop'){const i=PROP[d.k],X=Math.round(d.x),Y=Math.round(d.y);R('rgba(4,14,12,.4)',X-i.width/2+3,Y-4,i.width+3,8);g.drawImage(i,X-(i.width>>1),Y-i.height+3);
     if(d.k==='P0'||d.k==='P3'){const fy=Y-i.height*.5,q=g.createRadialGradient(X,fy,0,X,fy,40);q.addColorStop(0,'rgba(255,150,60,'+(.4+.08*Math.sin(t*9+X))+')');q.addColorStop(1,'rgba(255,150,60,0)');g.globalCompositeOperation='lighter';R(q,X-40,fy-40,80,80);g.globalCompositeOperation='source-over'}return}
@@ -1666,7 +1783,7 @@ function press(code,repeat){
   if(is('map'))showMap=!showMap;
   if(is('weather'))skipWeather();
   if(is('climb')&&P){const o=dropNear(P),n=floor?null:npcNear(P);if(o&&!(n&&dst(n,P)<dst(o,P))){askBag('get',o.id);return}}
-  if(is('climb')&&P){if(floor)climb(P);else{const n=npcNear(P),o=shopNear(P),m=idlerNear(P);if(m&&!(n&&dst(n,P)<dst(m,P))){openMember(m);return}if(n){openNpc(n.i);return}if(o){shopVendor=o.v;toggleSheet(true,true);return}}}
+  if(is('climb')&&P){if(floor)climb(P);else{const n=npcNear(P),o=shopNear(P),m=idlerNear(P),d=doorNear(P);if(d&&!n){const q='in:'+(d.to?'>'+d.to:'<'+d.out);if(net.role==='client')buyReq=[++buySeq+Math.random(),q];else useDoor(P,q.slice(3));return}if(m&&!(n&&dst(n,P)<dst(m,P))){openMember(m);return}if(n){openNpc(n.i);return}if(o){shopVendor=o.v;toggleSheet(true,true);return}}}
   ['power','item1','item2','drink'].forEach((a,i)=>{if(!is(a)||!P)return;if(net.role==='client')pwReq=[++buySeq+Math.random(),i];else i===3?drink(P):i?useItem(P,i-1):usePower(P)});
   ['spell1','spell2','spell3'].forEach((a,i)=>{if(is(a))useSkill(i)});
 }
@@ -2438,6 +2555,7 @@ function update(dt){
   for(const h of party)if(h.hp<=0&&!h.gone&&!h.fell)fallHero(h);
   if(!alive().length){mode='dead';return}
   if(P.hp<=0&&!net.on){const i=party.findIndex(h=>h.hp>0);if(i>=0)pickHero(i)}   // your hero fell: carry on as a living teammate
+  if(!floor)strollTown(dt);
   if(G.on)guildTick(dt);
   if(floor&&!dev.time){if((floorLeft-=dt)<=0){toTown();return}}
   if(G.ask&&!party.some((h,k)=>human(k)&&h.hp>0&&dst(portal,h)<40))G.ask=false;
@@ -3104,10 +3222,10 @@ function draw(t){
   const sky=env();drawGroundWeather(sky,cx,cy,t);
   const ents=[],onscreen=o=>o.x>cx-60&&o.x<cx+VW+60&&o.y>cy-60&&o.y<cy+VH+80;
   for(const c of critters)if(onscreen(c))ents.push([c.y,()=>drawCritter(c)]);
-  for(const d of decor)if(onscreen(d)||(d.type==='temple'||d.type==='guild')&&Math.abs(d.x-cx-VW/2)<VW/2+260&&d.y>cy-40&&d.y<cy+VH+360||(d.type==='vox'||d.type==='tower')&&d.x>cx-120&&d.x<cx+VW+120&&d.y>cy-60&&d.y<cy+VH+230||d.type==='prop'&&onscreen({x:d.x,y:d.y-100})||d.type==='tree'&&d.x>cx-130&&d.x<cx+VW+130&&d.y>cy-40&&d.y<cy+VH+260)ents.push([d.type==='log'?d.y-14:d.y,()=>drawDecor(d,t)]);
+  for(const d of decor)if(onscreen(d)||(d.type==='temple'||d.type==='vtower'||d.type==='vmill'||d.type==='ttree')&&Math.abs(d.x-cx-VW/2)<VW/2+260&&d.y>cy-40&&d.y<cy+VH+360||(d.type==='vox'||d.type==='tower')&&d.x>cx-120&&d.x<cx+VW+120&&d.y>cy-60&&d.y<cy+VH+230||d.type==='prop'&&onscreen({x:d.x,y:d.y-100})||d.type==='tree'&&d.x>cx-130&&d.x<cx+VW+130&&d.y>cy-40&&d.y<cy+VH+260)ents.push([d.type==='log'?d.y-14:d.y,()=>drawDecor(d,t)]);
   for(const i of items)ents.push([i.y,()=>blit(i.type==='drop'?dropArt(i):i.type==='chest'?CHEST:i.type==='food'?FOOD:i.type==='key'?KEY:i.type==='veil'?VEIL:i.type==='hook'?HOOK_ICON:GEM,i.x,i.y+Math.sin(t*3+i.x)*(i.type==='food'||i.type==='chest'?0:3))]);
   for(const n of nests)ents.push([n.y+10,()=>drawHut(n,t)]);
-  for(const b of buildings)ents.push([b.y,()=>drawBuilding(b,t)]);
+  for(const b of buildings)if(Math.abs(b.x-cx-VW/2)<VW/2+160&&b.y>cy-20&&b.y<cy+VH+200)ents.push([b.y,()=>{const k=b.w*T/98;g.save();g.translate(b.x,b.y);g.scale(k,k);drawBuilding({...b,x:0,y:0},t);g.restore()}]);
   for(const n of npcs)ents.push([n.y,()=>drawNpc(n,t)]);
   ents.push([portal.y,()=>drawPortal(portal,t)]);
   for(const h of party){const m=h.atk;if(!h.gone&&m&&!m.done&&wpn(h).kind==='orb')ents.push([h.y+T,()=>{R('#111b17',h.x-12,h.y-36,24,4);R('#c9a6ff',h.x-11,h.y-35,22*Math.min(1,m.t/wpn(h).rel),2)}])}
@@ -3145,7 +3263,8 @@ function draw(t){
     if(a&&a.tool==='boots'){R('#f6c945',q.x-9,y+7,6,3);R('#f6c945',q.x+3,y+7,6,3);
       for(let i=0;i<5;i++){const k=(t*3+i*.2)%1;R('rgba(225,220,185,'+(.7-k*.7)+')',q.x-14+i*6,y+10+k*12,4,4)}}
   }]);
-  if(G.on&&!floor)for(const h of G.bench)if(onscreen(h))ents.push([h.y,()=>{body(h,h.x,h.y);text(nick(h),h.x,h.y-34,9,'#cfe9d8','center')}]);
+  if(G.on&&!floor)for(const h of G.bench.concat(G.proved?G.offers:[]))if(onscreen(h))ents.push([h.y,()=>{body(h,h.x,h.y);text(nick(h),h.x,h.y-34,9,'#cfe9d8','center')}]);
+  if(!floor)for(const f of folkTown)if(onscreen(f))ents.push([f.y,()=>{R('rgba(4,14,12,.4)',f.x-11,f.y+8,22,6);blit(f.c.img[f.dy<-.7?1:0][f.anim%2|0],f.x,f.y,f.dx<0)}]);
   for(const a of fallen)if(onscreen(a))ents.push([a.y,()=>drawFallen(a)]);
   for(const h of alive()){if(h.poison>0)ents.push([h.y+1,()=>{for(let i=0;i<4;i++){const k=(t*.9+i/4)%1;R('rgba(140,255,90,'+(1-k)+')',h.x-10+i*6,h.y-10-k*24,3,3)}}]);
     if(h.chan>0)ents.push([1e8,()=>{const o=party[h.healTo];g.strokeStyle='rgba(255,225,77,.8)';g.lineWidth=2;g.beginPath();g.ellipse(h.x,h.y+9,20,10,0,0,7);g.stroke();if(!o)return;for(let i=0;i<12;i++){const k=(t*1.4+i/12)%1;R('rgba(255,236,122,'+(1-Math.abs(k-.5))+')',h.x+(o.x-h.x)*k+Math.sin(i*2+t*6)*4,h.y-24+(o.y-h.y)*k-Math.sin(k*3.14)*14,4,4)}}])}
@@ -3181,7 +3300,7 @@ function draw(t){
   drawPings(t);
   const W=VW/2,Hv=VH/2;g.save();g.scale(2,2);
   text(floor?'FLOOR '+floor+'  TIME '+clock_(Math.max(0,floorLeft)):'TOWN',W/2,13,9,floor&&floorLeft<60?'#e0503f':'#f4f1de','center');
-  if(!floor){const n=npcNear(P),o=shopNear(P),m=idlerNear(P),say_to=m?'talk to '+nick(m)+' (resting)':n?'talk to '+NPCS[n.i].name:o?'open the '+o.sign.toLowerCase()+' shop':'';if(say_to)text(say_to[0].toUpperCase()+say_to.slice(1),W/2,Hv-46,9,'#d8fbf6','center')}g.drawImage(CRYSTAL,W-16-(''+souls).length*6,6,10,10);text(''+souls,W-6,15,10,'#ff8a92','right');if(touch){text('SHOP',W-6,40,8,'#cfd6c4','right');text('MENU',W-6,52,8,'#cfd6c4','right')}
+  if(!floor){const n=npcNear(P),o=shopNear(P),m=idlerNear(P),dn=doorNear(P),say_to=dn&&!n?dn.hint:m?'talk to '+nick(m)+(G.offers.includes(m)?' (for hire)':' (resting)'):n?'talk to '+NPCS[n.i].name:o?'open the '+o.sign.toLowerCase()+' shop':'';if(say_to&&!sheetOpen)text(say_to[0].toUpperCase()+say_to.slice(1),W/2,Hv-46,9,'#d8fbf6','center')}g.drawImage(CRYSTAL,W-16-(''+souls).length*6,6,10,10);text(''+souls,W-6,15,10,'#ff8a92','right');if(touch){text('SHOP',W-6,40,8,'#cfd6c4','right');text('MENU',W-6,52,8,'#cfd6c4','right')}
   {const o=dropNear(P),i=o&&itemInfo(o.it);if(i)text(tag('climb')+': pick up '+i.name,W/2,Hv-58,9,'#f6e7b4','center')}
   if(castle)bossBar(W);
   // party icons: carved stone medallions with a segmented health ring (numbers are a setting)
@@ -3502,7 +3621,7 @@ function renderNpc(){
   const foot=el('div',undefined,'row');foot.append(el('b',souls+' souls'),button('Close (Esc)',()=>toggleSheet(false)));
   box.append(el('h2',n.name),el('p',n.hail&&mine_?n.hail:n.say),list,foot);
 }
-function toggleSheet(on=!sheetOpen,shop=false,settings=false,pause=false){if(on&&(!party||(mode!=='play'&&!pause)))return;if(on)toggleBag(false);else bookKind='';capture=null;npcOpen=null;gearOpen=false;pauseOpen=on&&pause;shopOpen=on&&shop;settingsOpen=on&&settings;sheetOpen=on;sheet.hidden=!on;sheetHero=lead;for(const k in keys)keys[k]=false;if(on)renderSheet()}
+function toggleSheet(on=!sheetOpen,shop=false,settings=false,pause=false){if(on&&(!party||(mode!=='play'&&!pause)))return;if(on)toggleBag(false);else bookKind='';capture=null;npcOpen=null;gearOpen=false;pauseOpen=on&&pause;shopOpen=on&&shop;settingsOpen=on&&settings;sheetOpen=on;sheet.hidden=!on;if(!on)sheet.classList.remove('talk');sheetHero=lead;for(const k in keys)keys[k]=false;if(on)renderSheet()}
 let sheetSig='';
 // the inventory: a see-through panel over the game; the game keeps running while it is open
 const bagBox=document.getElementById('bag');let bagSig='';
@@ -3597,6 +3716,7 @@ function renderSheet(){
   if(!sheetOpen)return;
   const kind=pauseOpen&&!settingsOpen?'menu':settingsOpen?'settings':npcOpen!==null?'npc'+npcOpen:gearOpen?'gear':shopOpen?'shop'+shopVendor:'hero';
   const scrolls=kind===bookKind?[...$('box').querySelectorAll('.page')].map(p=>p.scrollTop):[];
+  const near_=talkFocus();sheet.classList.toggle('talk',!!near_);
   renderPages();
   const box=$('box'),all=[...box.children];let right;
   if(kind==='menu')right=all.filter(n=>n.className==='credit');
@@ -3608,6 +3728,7 @@ function renderSheet(){
   const pages=spread(all.filter(n=>!right.includes(n)),right);
   box.textContent='';box.append(pages);
   if(kind==='hero'){pages.classList.add('hero');for(const t of pages.querySelectorAll('.st'))t.title=t.querySelector('small')?.textContent||'';fitPages(pages)}
+  if(near_&&npcOpen===GUILD&&guildSel&&pages.children[1].children.length){const back=button('Back',()=>guildSel=null);pages.children[1].append(back);pages.children[0].hidden=true}
   scrolls.forEach((y,i)=>pages.children[i].scrollTop=y);
   bookKind=kind;
 }

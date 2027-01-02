@@ -25,7 +25,7 @@ patch("  if(stick){dx=stick.dx;dy=stick.dy}", "  if(stick){dx=stick.dx;dy=stick.
 # Q and E turn the camera (changeable in Settings like every other key), so what used them moves over
 patch("['climb','Climb / Talk','KeyE']", "['climb','Climb / Talk','KeyF']")
 patch("['spell2','Spell 2 (locked)','KeyF']", "['spell2','Spell 2 (locked)','KeyH']")
-patch("['drink','Drink potion','KeyQ']", "['drink','Drink potion','KeyX'],['turnL','Turn camera left','KeyQ'],['turnR','Turn camera right','KeyE'],['look','Next camera look','KeyN'],['view','Switch 2D / 3D','KeyP'],['menu','Menu','Escape'],['console','Testing console','Minus','NumpadSubtract']")
+patch("['drink','Drink potion','KeyQ']", "['drink','Drink potion','KeyX'],['turnL','Turn camera left','KeyQ'],['turnR','Turn camera right','KeyE'],['look','Next camera look','KeyN'],['filter','Next picture filter','KeyL'],['view','Switch 2D / 3D','KeyP'],['menu','Menu','Escape'],['console','Testing console','Minus','NumpadSubtract']")
 # players who saved their own keys before this change: free Q and E once, keep the rest
 patch("const saveSettings=()=>", "if(SETTINGS.keys&&!SETTINGS.keys.turnL)for(const [id,from,to] of [['spell2','KeyF','KeyH'],['climb','KeyE','KeyF'],['drink','KeyQ','KeyX']])BINDS[id]=BINDS[id].map(k=>k===from?to:k);\n"
       "const freeKey=()=>[...'JKLUVY'].map(c=>'Key'+c).concat(['F2','F4','F6','F7','F8','F9']).find(k=>!ACTIONS.some(([o])=>BINDS[o].includes(k)));\n"
@@ -36,7 +36,7 @@ patch("const saveSettings=()=>", "if(SETTINGS.keys&&!SETTINGS.keys.turnL)for(con
 patch("const NAMES={Space:'Space',", "const NAMES={Space:'Space',Escape:'Esc',Minus:'Minus',NumpadSubtract:'Num Minus',")
 patch("if(!BINDS[o].length)BINDS[o]=[old]}", "if(!BINDS[o].length)BINDS[o]=[old==='Escape'||old===code?freeKey():old]}")
 patch("  if(is('sheet')){toggleSheet(shopOpen", "  if(is('menu')){escape_();return}\n  if(is('console')){toggleConsole();return}\n  if(is('sheet')){toggleSheet(shopOpen")
-patch("  if(is('map'))showMap=!showMap;", "  if(is('map'))showMap=!showMap;\n  if(V3)for(const a of ['turnL','turnR','look','view'])if(is(a))V3.key(a);")
+patch("  if(is('map'))showMap=!showMap;", "  if(is('map'))showMap=!showMap;\n  if(V3)for(const a of ['turnL','turnR','look','view','filter'])if(is(a))V3.key(a);")
 patch("  if((code==='Minus'||code==='NumpadSubtract'||e.key==='-')&&!capture&&!menuOpen){", "  if((BINDS.console.includes(code)||e.key==='-'&&BINDS.console.includes('Minus'))&&!capture&&!menuOpen&&!(conBox.contains(e.target)&&e.key.length===1&&e.key!=='-')){")
 patch("  if(e.code==='Escape'||e.key==='Escape'){e.preventDefault();if(capture){capture=null;renderSheet()}else if(!bagBox.hidden",
       "  const esc=e.code==='Escape'||e.key==='Escape',win=sheetOpen||!bagBox.hidden;\n"
@@ -47,11 +47,11 @@ patch("  if(menuOpen||sheetOpen||mode!=='play')return;\n  if(e.button)e.preventD
 patch("' to start a new run  (Esc: menu)'", "' to start a new run  ('+tag('menu')+': menu)'")
 patch("Esc cancels. Esc itself always opens the menu.", "Every key can be changed. If a key is already used, the two controls swap. Esc cancels, and always closes an open window.")
 # shadows are real in 3D, so keep a copy of the floor without the painted ones
-patch("  q.fill();p.globalAlpha=.62;", "  q.fill();ground.plain=canvas(MW*T,MH*T);ground.plain.getContext('2d').drawImage(ground,0,0);p.globalAlpha=.62;")
+patch("  q.fill();p.globalAlpha=.62;", "  q.fill();ground.plain=canvas(ground.width,ground.height);ground.plain.getContext('2d').drawImage(ground,0,0);p.globalAlpha=.62;")
 patch("<title>Ruin Runner prototype</title>", "<title>Ruin Runner 2D/3D</title>")
 
 three = (here / 'three.min.js').read_text(encoding='utf-8')
-view = (here / 'models.js').read_text(encoding='utf-8') + '</script>\n<script>\n' + (here / 'characters.js').read_text(encoding='utf-8') + '</script>\n<script>\n' + (here / 'view3d.js').read_text(encoding='utf-8')
+view = (here / 'models.js').read_text(encoding='utf-8') + '</script>\n<script>\n' + (here / 'village.js').read_text(encoding='utf-8').replace('/*PIECES*/', (here / 'village.json').read_text(encoding='utf-8')) + '</script>\n<script>\n' + (here / 'characters.js').read_text(encoding='utf-8') + '</script>\n<script>\n' + (here / 'view3d.js').read_text(encoding='utf-8')
 i = src.rindex('</body>')
 src = src[:i] + '<script>' + three + '</script>\n<script>\n' + view + '</script>\n' + src[i:]
 out = here.parent / 'index-3d.html'
