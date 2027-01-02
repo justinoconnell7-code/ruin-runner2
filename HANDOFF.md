@@ -96,9 +96,10 @@ no license file, and the embedded font's license was not recorded. Confirm both.
 ## The 2D/3D version (branch `2d-3d`)
 - Play `index-3d.html`. Keys: `N` next look, `K` / `L` turn the camera, `P` switch 2D or 3D.
 - `index.html` is still the real game: rules, maps, AI, HUD, menus, online. **Never edit `index-3d.html` by hand.**
-  Change `index.html` or `3d/view3d.js`, then run `python3 3d/build.py`. If a patch no longer fits, the build stops and says which.
+  Change `index.html`, `3d/models.js` or `3d/view3d.js`, then run `python3 3d/build.py`. If a patch no longer fits, the build stops and says which.
 - `3d/view3d.js` replaces only the world drawing. It asks the game's own sprite code to draw each hero, monster and prop,
   then stands that picture up in a three.js scene. New monsters drawn with `blit` appear in 3D with no extra work.
+- `3d/models.js` holds every 3D prop, one short entry each in `MODELS`, built from boxes, tubes and clumps in the original palette.
 - 1 unit = 1 game pixel. Game x is X, game y is Z, height is Y. Walls are `H` (54) tall.
 - The three looks are the `LOOKS` table at the top of `3d/view3d.js`. The owner has not picked one yet.
 

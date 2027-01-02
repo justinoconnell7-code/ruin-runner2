@@ -7,7 +7,9 @@
    so a turned camera never shows a true side view.
 
 ## Known gaps in 3D
-- Huts, towers, trees, fences, shop stalls and lamps are flat cards. Town houses are real 3D.
+- Still flat cards on purpose: heroes, monsters, townspeople, crows, bats, arrows, signs and small pickups (key, charm, grapple, food).
+- Reflections and light beams switch off by themselves if the game runs below about 33 frames a second. They come back on a reload.
+- Huts and trees turn see-through when they cover your hero. Walls do not, because that is the Ghost Charm's job.
 - Walls can hide heroes, most of all in looks B and C. The Ghost Charm (see through walls) does not work in 3D yet.
 - Climbing with picks and boots shows the hero moving up, without the tool animation.
 - Rain puddles and splashes are missing; the painted pools are there.
