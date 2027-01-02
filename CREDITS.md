@@ -10,3 +10,6 @@ Watchtower in goblin camps: rendered from a voxel building pack supplied by the 
 
 3D view: three.js r159 (https://threejs.org), MIT licence. Approach inspired by David Holland's article
 "3D Pixel Art Rendering" (https://www.davidhol.land/articles/3d-pixel-art-rendering/); no code was taken from it.
+
+## Castle voxel rooms (floor 2)
+King's Throne, Princess Chamber, Dungeon Stairs, Thirsty Corridor and Garden: MagicaVoxel room packs supplied by the owner (files dated August 2020). The zips hold no licence or author name. **Find the store page and its licence before a public release.** Pieces were cut out of the rooms and stored in `CASTLE_ART` in index.html; the tools are in `3d/tools/`.

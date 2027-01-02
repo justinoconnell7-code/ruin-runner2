@@ -120,3 +120,10 @@ no license file, and the embedded font's license was not recorded. Confirm both.
 
 ### Open issues
 See `3d/ISSUES.md`.
+
+## Inventory and ground loot (change 95)
+`itemInfo(id)` knows every item by a short name (`paper:3`, `w:axe`, `sh:2`, `mail`, `hook`, `own:1`, `potion`, `loot:0`). Worn things are still the old flags on the hero; `h.bag` holds spares, `h.pin` the paper on the belt. All actions go through `bagAct` on the host; guests ask with `askBag`. Dropped things are `items` of type `drop` with negative ids, sent in the snapshot's `hk`.
+
+## Castle and bosses (change 96)
+`placeCastle`, `carveCastle` (layout in tiles), `paintCastle` (floor and rugs), `castleWall` (which stone goes where). Its art is `CASTLE_ART`, one voxel = 2 game pixels; `vox(key)` unpacks it, `standPic` makes the 2D picture, `Kit3.voxels` the 3D model. Use `ri()`/`rand()` for anything about the layout, never `Math.random`, or guests build a different castle.
+Bosses: `FOES.king`, `FOES.princess`, `FOES.echo`; numbers in `BOSS`; fighting in `bossAI`. States: 9 asleep, 7 waking, 1/3/5 winding up (shown by `bossMarks`), 6 charging, 8 resting. The forest ground is kept at half size to save memory.

@@ -37,6 +37,17 @@ var Kit3=(()=>{
       const at=v=>V(x+v.x*r,y+v.y*r*sq,z+v.z*r),shade=v=>cols[v.y>.35?2:v.y>-.25?1:0];for(let i=0;i<P.length;i+=3){const a=P[i],b=P[i+1],c=P[i+2],m=a.clone().add(b).add(c).divideScalar(3);this.tri(at(a),at(b),at(c),[a.x*r,a.y*r],[b.x*r,b.y*r],[c.x*r,c.y*r],shade(m),0,a,b,c)}
       for(let i=0;i<leaves;i++){const t=this.rnd()*6.283,h=this.rnd()*1.7-.7,k=Math.sqrt(Math.max(0,1-Math.min(1,h*h))),n=V(Math.cos(t)*k,h,Math.sin(t)*k),o=at(n.clone().multiplyScalar(1.01)),s=2.5+this.rnd()*2.5,T=V(-Math.sin(t),this.rnd()-.5,Math.cos(t)).normalize().multiplyScalar(s),B=n.clone().multiplyScalar(s*.9).add(V(0,-s*.5,0)),col=cols[h>.62&&i%3===0?3:h>0?2:1];
         this.tri(o.clone().sub(T),o.clone().add(T),o.clone().add(B),[0,0],[2,0],[1,2],col,0,n,n,n)}return this}
+    // a voxel object from CASTLE_ART: every visible face, neighbours of one colour joined up. Two game pixels a voxel, back edge at z=-depth
+    voxels(key){const v=vox(key),S=2,{w,d,h}=v,fx=V(0,0,0),col=v.c,ux=[0,0];
+      const face=(p,q,r,s,c)=>{this.tri(p,q,r,ux,ux,ux,col[c-1],-1);this.tri(p,r,s,ux,ux,ux,col[c-1],-1)},X=i=>(i-w/2)*S,Z=j=>-j*S,Y=i=>i*S;
+      const sweep=(A,B_,C,at,draw)=>{for(let c=0;c<C;c++){const m=new Uint8Array(A*B_);for(let b=0;b<B_;b++)for(let a=0;a<A;a++)m[b*A+a]=at(a,b,c);
+          for(let b=0;b<B_;b++)for(let a=0;a<A;){const n=m[b*A+a];if(!n){a++;continue}let e=1;while(a+e<A&&m[b*A+a+e]===n)e++;let t=1;grow:while(b+t<B_){for(let i=0;i<e;i++)if(m[(b+t)*A+a+i]!==n)break grow;t++}
+            for(let j=0;j<t;j++)m.fill(0,(b+j)*A+a,(b+j)*A+a+e);draw(a,b,c,a+e,b+t,n);a+=e}}},at=v.at;
+      sweep(w,h,d,(x,z,y)=>at(x,y-1,z)?0:at(x,y,z),(x,z,y,x1,z1,n)=>face(V(X(x),Y(z),Z(y)),V(X(x1),Y(z),Z(y)),V(X(x1),Y(z1),Z(y)),V(X(x),Y(z1),Z(y)),n));
+      sweep(w,h,d,(x,z,y)=>at(x,y+1,z)?0:at(x,y,z),(x,z,y,x1,z1,n)=>face(V(X(x1),Y(z),Z(y+1)),V(X(x),Y(z),Z(y+1)),V(X(x),Y(z1),Z(y+1)),V(X(x1),Y(z1),Z(y+1)),n));
+      sweep(d,h,w,(y,z,x)=>at(x+1,y,z)?0:at(x,y,z),(y,z,x,y1,z1,n)=>face(V(X(x+1),Y(z),Z(y)),V(X(x+1),Y(z),Z(y1)),V(X(x+1),Y(z1),Z(y1)),V(X(x+1),Y(z1),Z(y)),n));
+      sweep(d,h,w,(y,z,x)=>at(x-1,y,z)?0:at(x,y,z),(y,z,x,y1,z1,n)=>face(V(X(x),Y(z),Z(y1)),V(X(x),Y(z),Z(y)),V(X(x),Y(z1),Z(y)),V(X(x),Y(z1),Z(y1)),n));
+      sweep(w,d,h,(x,y,z)=>at(x,y,z+1)?0:at(x,y,z),(x,y,z,x1,y1,n)=>face(V(X(x),Y(z+1),Z(y)),V(X(x1),Y(z+1),Z(y)),V(X(x1),Y(z+1),Z(y1)),V(X(x),Y(z+1),Z(y1)),n));return this}
     geometry(){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));G.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));G.setAttribute('skin',new THREE.Float32BufferAttribute(this.u,3));return G}
   }
   const INKY='#1c1a17',WOOD='#8a6238',WOOD2='#6b431f',GOLD='#f6c945',ST='#8a7750',ST2='#b39a63',RED='#a84f3a',DARK='#3b2522';
