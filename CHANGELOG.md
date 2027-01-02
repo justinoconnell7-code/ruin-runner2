@@ -5,6 +5,15 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 141 | Jan 2 | Signs are back to the old wooden boards over shops and stalls, turned the way the stall faces | `board` |
+| 140 | Jan 2 | Elf ward: every house is now a tall tree house with decks, winding stairs, lanterns and rope bridges between them. Deer with fawns, stags, rabbits and squirrels that run when you come close, ferns, glowing mushrooms, fireflies at night | `elfTree`, `ebridge`, `beasts` |
+| 139 | Jan 2 | Barbarian camp instead of four houses at the top of their ward: hide huts, beast skull, tusk gate, roasting spit, drums, bone fences, sparring fighters. Every ward got its own things | `buildTown`, `WARD`, `Kit3` |
+| 138 | Jan 2 | Training yard behind Quartermaster Tolan: six more dummies, with recruits hitting them with sword, axe, spear, hammer, daggers and greatsword | `buildTown`, `THEME` |
+| 137 | Jan 2 | Second house for sale: the red roof house beside the temple, 45,000 souls. Own both and choose which one you live in | `HOMES`, `home2` |
+| 136 | Jan 2 | Smoke from the chimneys (thicker in cold and dark) and windows that light up at night, in winter and in dark weather | `skyLife`, `uNight`, `houseKit` |
+| 135 | Jan 2 | Furniture shop Sofa So Good (was Dough You Loaf Me) can be entered: 20 pieces to buy, place, turn and move at home | `FURN`, `setDown`, `pickFurn` |
+| 134 | Jan 2 | Houses for sale have a yard sign and a seller who calls out. You can look around inside before buying | `homeSign`, `sellerAt`, `renderDeed` |
+| 133 | Jan 2 | Rain reworked: puddles, glossy streets that mirror the town, splashes, umbrellas, rain without lightning, drifting fog, foggy days. More walkers on every road | `worldly`, `brolly`, `WEATHER`, `peopleTown` |
 | 132 | Jan 2 | About 90 more people in town: most walk the long ring road, and every leader's camp has neighbours who shop, chat and try the mana stone (some light it up) | `peopleTown`, `visit` |
 | 131 | Jan 2 | Signs are wooden plates with sharp letters, cut to the width of their stall, two lines for long names | `plates`, `cutSign`, `drawSigns` |
 | 130 | Jan 2 | Snow covers roofs, trees, stalls and streets, the canal freezes, drifts and snowmen appear | `worldly`, `heaps` |
