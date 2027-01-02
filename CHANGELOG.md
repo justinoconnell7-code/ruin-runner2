@@ -5,6 +5,7 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 83 | Jan 1 | 2D/3D version: home screen, hero picking, castle gate, books and pause menu show and click again (the 3D canvas was covering them) | git revert of this commit on branch 2d-3d |
 | 82 | Jan 1 | New 2D/3D version in its own file, index-3d.html (branch 2d-3d): real 3D walls, ground, houses, light and shadows with the original sprites; 3 looks to choose from. index.html is unchanged | delete index-3d.html and the 3d folder |
 | 81 | Jan 1 | Eerie forest: watching crows, rustling bushes with eyes, low mist; one wolf pack now waits near the start | v140.html |
 | 80 | Jan 1 | Book: the triangle notch at the foot of the spine is back | v139.html |

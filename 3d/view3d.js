@@ -15,7 +15,7 @@ try{look=clamp(+localStorage.getItem('ruin-runner-look')||0,0,2)}catch(e){}
 
 // ---- canvases: 3D behind, the game's own canvas (HUD) in front ----
 const glc=document.createElement('canvas');glc.id='c3d';glc.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;display:none';
-cv.before(glc);cv.style.position='relative';
+document.body.prepend(glc,cv);cv.style.position='relative';   // first in the page, so every menu, book and button stays on top and clickable
 let renderer=null;
 try{renderer=new THREE.WebGLRenderer({canvas:glc,antialias:false,powerPreference:'high-performance'})}catch(e){console.warn('3D is not available here, staying in 2D',e)}
 if(renderer){
