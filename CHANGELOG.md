@@ -5,6 +5,8 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 143 | Jan 2 | Gear screen: everything worn and the turning hero on the left, inventory on the right, with tabs to switch between it and the stats page. Healing no longer redraws the squares, which could swallow a double click | `renderBag`, `GEAR_TABS` |
+| 142 | Jan 2 | Settings in three short tabs (Screen, Picture and team, Keys) instead of one long page, keys sorted in groups. Four menu designs to choose from: Ranger's book, Iron and ember, Royal blue, Elf wood | `renderSettings`, `SKINS`, style `skins` |
 | 141 | Jan 2 | Signs are back to the old wooden boards over shops and stalls, turned the way the stall faces | `board` |
 | 140 | Jan 2 | Elf ward: every house is now a tall tree house with decks, winding stairs, lanterns and rope bridges between them. Deer with fawns, stags, rabbits and squirrels that run when you come close, ferns, glowing mushrooms, fireflies at night | `elfTree`, `ebridge`, `beasts` |
 | 139 | Jan 2 | Barbarian camp instead of four houses at the top of their ward: hide huts, beast skull, tusk gate, roasting spit, drums, bone fences, sparring fighters. Every ward got its own things | `buildTown`, `WARD`, `Kit3` |
