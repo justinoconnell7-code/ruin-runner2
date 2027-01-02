@@ -1,0 +1,106 @@
+# Ruin Runner: handoff brief for an AI or developer
+
+Read this first, then `index.html`. `CHANGELOG.md` has every change so far (81), newest first.
+
+## What it is
+A top-down indie maze game, Gauntlet-like, meant to become an online multiplayer dungeon crawler.
+This is a browser prototype: ONE self-contained HTML file (about 3,100 lines, 450 KB), vanilla
+JavaScript on a canvas. No build step, no libraries, art and font embedded.
+
+- Run it: open `index.html` in a desktop browser.
+- Code: https://github.com/justinoconnell7-code/ruin-runner2 (public, may lag behind this copy)
+- Online play only works when hosted as a claude.ai artifact (it uses `window.claude.use('room')`,
+  host runs the game). Opened as a plain file, solo and AI teammates work; online is disabled.
+
+## How the owner likes to work
+- Casual messages with typos; keep replies short and in plain language.
+- Build only what is asked. State your interpretation and the numbers you chose.
+- For art or design choices, show several mockup options BEFORE building.
+- When they say they like something, do not redraw or swap it.
+- Log every change in CHANGELOG.md and keep an undo copy ("undo 7" must work).
+- When a game number changes, update the wiki too (the owner keeps a private one; ask for it).
+- Push to GitHub only when told "push it".
+
+## Game today
+**Flow:** title screen (castle; pick up to 5 heroes, right-click swaps male/female) -> town
+(5 race quarters, NPCs, shops, mana orb, starting gear) -> portal -> floor 1 -> floor 2 -> deeper.
+Floor time is 300 s on floor 1, plus 120 s per floor. Running out sends you to town. Death is permanent.
+
+**Races:** elf, human, barbarian, dwarf, beastman (code id `fox`). Any race can take any role,
+except barbarians cannot be mages. Race powers are first drafts: elf spirit contract, barbarian soul
+tattoos, dwarf numbered items with cooldowns, beastman one of three beast gifts, human trade discount
+and better mana odds.
+
+**Progression:** XP comes only from the first kill of each monster type. Level N needs N XP.
+Levels give no stat points; each adds one essence slot (mages get none). Essences are meant to be the
+main source of stats but do not drop yet. Currency is souls (red crystals): tier 1 = 20, tier 2 = 100,
+tier 3 = 300. Prices are deliberately high (longbow 12,000, magic missile tome 5,000, grapple 30,000).
+
+**Floor 1:** randomised ruin maze, goblin camps with huts, roaming packs, bat dens, ghouls far from
+the portal, one rare undead human, a few goblin shamans (no area spells, cast rarely). All tier 1, easy.
+
+**Floor 2:** glowing night forest, 112x84 tiles, bare dead trees (the owner loves these), no goblins.
+Dire wolves in 18 packs: 3 shadow stalkers each (fade nearly invisible, one lunges PAST you with a
+swipe while the others circle), plus 2 blight wolves in 8 packs (charge up, throw 3 zaps).
+Mood only: crows, rustling bushes with eyes, mist.
+
+**Bonus room:** the old floor 2 ruin maze, console `!bonus`. Floors 3+ are still ruin mazes.
+
+**Mages:** element found on awakening (fire burns, lightning stuns, air knocks back, water soaks).
+Mana 75 at level 1 on floor 1, +25 per floor down, +10 per level, +5 per achievement, 3/s regen.
+Left click: cheap bolt (0.7 s, 1 mana). Element spell: instant, 25 mana, area burst, friendly fire.
+Soak: 1 stack per bubble, max 5, 6 s; at 3 stacks 5% slower. Water does NOT heal.
+
+**Combat:** friendly fire 50%. Crouch lets shots pass over; shields block when crouched
+(buckler 30%, medium 42%, large 60%, tower 85% of melee), bigger shields need Strength and slow you.
+Carried weight over half of Strength+Endurance+Leg Power costs 2.5% speed a point, max 40%.
+
+**Also in:** climbing (boots, picks, grapple), day/night and weather, AI teammates that dodge, block,
+drink potions and retreat, book-style menus (no page flipping: owner had it removed), rebindable keys.
+
+## Finding things in index.html
+Sections are marked with `// ---- Name ----` comments. Tuning tables: `CFG`, `SHEET`, `WEAPONS`,
+`SHIELDS`, `FOES`, `WOLF`, `FOREST`, `SPOOK`, `MANA`, `SOAK`, `AI`.
+Key functions: `build`, `buildForest`, `update`, `goblinAI`, `wolfFight`, `ally_control`, `draw`,
+`renderSheet` (menus), `applySnap` (online), `command` (console).
+Map values: 0 floor, 1 wall, 3 portal, 4 solid prop or tree. Tile 32 px.
+If you add a monster, append it to `FOES` (order matters for online sync).
+
+## Testing
+Press `-` for the console; type `!help`. Useful: `!next`, `!town`, `!bonus`, `!mage water`, `!swap`,
+god mode, no monsters, stop timer.
+Automated checks were done with Playwright (headless Chromium), calling game functions directly:
+    squad.length=0; addPick('fox'); addPick('dwarf'); startAlone(squad.slice(1));
+    floor=2; seed=5; build(); for(let i=0;i<600;i++) update(1/60);
+Syntax check: extract the <script> block and run `node --check` on it.
+
+## Wanted or undecided (do not build without asking)
+- Essences (drops, skills, passives, stats), a deep stat system
+- Character creator; possibly rolling for rare, powerful mages
+- Healers / divine power
+- Numbered items (the owner will say which items are numbered)
+- Drop table for the rare undead human (proposed, not approved)
+- Better water spell art; more monster types; no sound exists yet
+
+## If doing a big overhaul
+- It is one large file with global state, and host-authoritative networking threaded through it.
+  Splitting into modules and separating simulation from drawing would be the first step.
+- Keep a playable build at every step, and keep seeds deterministic for map generation (online
+  clients rebuild the map from the seed).
+- Keep the look the owner approved: ruin maze, forest with its dead trees, black wolves, book menus.
+
+## Check before releasing publicly
+See CREDITS.md. The UI pack is CC BY 4.0 (credit required). The watchtower art came from a pack with
+no license file, and the embedded font's license was not recorded. Confirm both.
+
+## The 2D/3D version (branch `2d-3d`)
+- Play `index-3d.html`. Keys: `N` next look, `K` / `L` turn the camera, `P` switch 2D or 3D.
+- `index.html` is still the real game: rules, maps, AI, HUD, menus, online. **Never edit `index-3d.html` by hand.**
+  Change `index.html` or `3d/view3d.js`, then run `python3 3d/build.py`. If a patch no longer fits, the build stops and says which.
+- `3d/view3d.js` replaces only the world drawing. It asks the game's own sprite code to draw each hero, monster and prop,
+  then stands that picture up in a three.js scene. New monsters drawn with `blit` appear in 3D with no extra work.
+- 1 unit = 1 game pixel. Game x is X, game y is Z, height is Y. Walls are `H` (54) tall.
+- The three looks are the `LOOKS` table at the top of `3d/view3d.js`. The owner has not picked one yet.
+
+### Open issues
+See `3d/ISSUES.md`.

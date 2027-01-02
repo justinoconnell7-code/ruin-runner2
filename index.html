@@ -526,8 +526,9 @@ function wolfFight(f,dt,k,prey,pd,ux,uy){
   return pd>WOLF.zapFrom-40?{to:prey,pace:.9}:pd<120?{to:away,pace:.9}:{to:side,pace:.45}}
 function wolfPacks(sx,sy){
   const spots=[];
-  for(let t=0;t<3000&&spots.length<WOLF.packs;t++){const x=M+4+ri(FOREST.w-8),y=M+4+ri(FOREST.h-8);
-    if(map[y][x]!==0||Math.hypot(x-sx,y-sy)<18||spots.some(([a,b])=>Math.hypot(a-x,b-y)<12))continue;
+  for(let t=0;t<6000&&spots.length<WOLF.packs;t++){const x=M+4+ri(FOREST.w-8),y=M+4+ri(FOREST.h-8);
+    const far=Math.hypot(x-sx,y-sy);   // the first pack waits close by, so you meet wolves soon after arriving
+    if(map[y][x]!==0||(spots.length?far<18:far<12||far>15)||spots.some(([a,b])=>Math.hypot(a-x,b-y)<12))continue;
     spots.push([x,y]);const id=1000+spots.length;
     const pack=Array(WOLF.stalkers).fill('stalker').concat(spots.length<=WOLF.blightPacks?Array(WOLF.blights).fill('blight'):[]);
     pack.forEach((type,i)=>{let px=x*T+16+(i%3-1)*28,py=y*T+16+(i/3|0)*28;if(map[py/T|0][px/T|0]!==0){px=x*T+16;py=y*T+16}
@@ -640,6 +641,7 @@ function buildForest(){
   map[ey][ex]=3;
   placeParty(s);floorLeft=floorTime(floor);
   wolfPacks(sx_,sy_);
+  spookForest(s);
   critters=[];for(let i=0,t=0;i<26&&t<600;t++){const x=M+Math.floor(Math.random()*F_.w),y=M+Math.floor(Math.random()*F_.h);if(map[y][x]!==0)continue;
     critters.push({x:x*T+16,y:y*T+16,mouse:i<6,vx:0,vy:0,t:Math.random()*3});i++}
   hasKey=false;
@@ -659,6 +661,50 @@ function paintForest(trail){
   strips=[];makeStrip=()=>canvas(1,1);   // no walls out here
 }
 // trees fade when someone you need to see is behind the leaves
+// ---- eerie forest: watching crows, rustling bushes, low mist. Looks only, nothing here can hurt ----
+const SPOOK={crows:90,scare:115,rustle:[1.2,3.5],eyes:.35,flyover:[6,12],mist:16};
+let crows=[],flyers=[],nextRustle=0,nextFlyover=0,spookT=0;
+const perchTop=(img,ox)=>{const x=(img.width>>1)+ox,c=img.getContext('2d').getImageData(x,0,1,img.height).data;for(let y=0;y<img.height;y++)if(c[y*4+3]>200)return y;return null};
+function spookForest(s){
+  const dead=decor.filter(d=>d.type==='tree'&&treeArt.dead.includes(d.img)&&d.x>M*T&&d.y>M*T&&d.x<(MW-M)*T&&d.y<(MH-M)*T),near=dead.filter(d=>dst(d,s)>90&&dst(d,s)<420);
+  crows=[];flyers=[];nextRustle=nextFlyover=0;
+  for(let i=0;i<SPOOK.crows&&dead.length;i++){const d=i<5&&near.length?near[i*7%near.length]:dead[Math.random()*dead.length|0];
+    const ox=(Math.random()*36|0)-18,top=i%2?perchTop(d.img,ox):null;
+    if(top!==null)crows.push({x:d.x+ox,y:d.y+1,z:d.y-(d.y-d.img.height+24+top),face:Math.random()<.5?-1:1,seed:Math.random()*9});
+    else{const x=d.x+ox*2,y=d.y+14;if(map[y/T|0]&&map[y/T|0][x/T|0]===0)crows.push({x,y,z:0,face:Math.random()<.5?-1:1,seed:Math.random()*9})}}}
+function drawCrow(x,y,face,wing,peck,alpha){   // wing: 0 folded, -1 down, 1 up
+  g.save();g.globalAlpha=alpha;g.translate(Math.round(x),Math.round(y));g.scale(face*1.8,1.8);
+  R('#8e9cc4',-7,-10,11,2);R('#08080d',-8,-8,14,7);R('#08080d',-13,-5,6,3);                      // back, body, tail
+  R('#08080d',2,-13+peck,8,7);R('#8e9cc4',3,-14+peck,6,1);R('#b6b9c8',10,-10+peck,4,2);R('#ff5040',6,-11+peck,3,3);   // head, beak, red eye
+  if(!wing){R('#1c2030',-6,-6,9,3);R('#b6b9c8',-3,-1,1,3);R('#b6b9c8',2,-1,1,3)}
+  else{const h=wing>0?-1:1;for(let i=0;i<5;i++)R(i?'#0b0b12':'#8e9cc4',-6+i,-7+h*i*3-(h<0?2:0),11-i*2,3)}
+  g.restore()}
+function spookEnts(ents,t,onscreen,cx,cy){
+  const dt=Math.max(0,Math.min(.05,t-spookT));spookT=t;const heroes=alive();
+  const feather=(x,y)=>{for(let i=0;i<5;i++)bits.push({x,y,vx:Math.random()*70-35,vy:Math.random()*40-10,t:.5,col:'#10101a'})};
+  // crows sit and watch until someone comes close, then burst into the air
+  for(const c of crows){
+    if(!c.gone&&heroes.some(h=>Math.hypot(h.x-c.x,h.y-c.y)<SPOOK.scare)){const h=heroes[0];c.gone=.001;c.vx=(c.x<h.x?-1:1)*(90+Math.random()*90);c.vy=-40-Math.random()*60;c.face=c.vx<0?-1:1;feather(c.x,c.y-c.z-6)}
+    if(c.gone){c.gone+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=150*dt}
+    if(c.gone>2.4||!onscreen({x:c.x,y:c.y-c.z}))continue;
+    const peck=!c.gone&&Math.sin(t*1.3+c.seed*3)>.86?3:0,face=!c.gone&&Math.sin(t*.37+c.seed)>.6?-c.face:c.face;
+    if(!c.gone)ents.push([c.y+.5,()=>{const gx=c.x+face*12,gy=c.y-c.z+(peck-10)*1.8,gr=g.createRadialGradient(gx,gy,1,gx,gy,5);gr.addColorStop(0,'rgba(255,70,50,.45)');gr.addColorStop(1,'rgba(255,70,50,0)');R(gr,gx-5,gy-5,10,10)}]);
+    ents.push([c.gone?1e9:c.y,()=>drawCrow(c.x,c.y-c.z,face,c.gone?(Math.sin(t*22+c.seed)>0?1:-1):0,peck,c.gone>1.6?(2.4-c.gone)/.8:1)])}
+  // now and then a few pass overhead
+  if(t>nextFlyover){if(nextFlyover){const dir=Math.random()<.5?1:-1,y=cy+60+Math.random()*VH*.5;
+      for(let i=0,n=1+(Math.random()*4|0);i<n;i++)flyers.push({x:(dir>0?cx-40:cx+VW+40)-dir*i*34,y:y+i*17*(i%2?1:-1),vx:dir*(150+Math.random()*40),vy:Math.random()*30-15,seed:Math.random()*9,life:9})}
+    nextFlyover=t+SPOOK.flyover[0]+Math.random()*(SPOOK.flyover[1]-SPOOK.flyover[0])}
+  flyers=flyers.filter(f=>(f.life-=dt)>0);
+  for(const f of flyers){f.x+=f.vx*dt;f.y+=f.vy*dt;ents.push([1e9,()=>{R('rgba(0,0,0,.28)',f.x-8,f.y+90,18,4);drawCrow(f.x,f.y,f.vx<0?-1:1,Math.sin(t*14+f.seed)>0?1:-1,0,1)}])}
+  // bushes shake when you brush past, and sometimes on their own, with something looking out
+  const bushes=decor.filter(d=>d.type==='bush2'&&onscreen(d));
+  const shake=(d,eyes)=>{d.shake=.7;d.quiet=t+4;if(eyes)d.eyes=1.6;for(let i=0;i<5;i++)bits.push({x:d.x+Math.random()*50-25,y:d.y-22-Math.random()*20,vx:Math.random()*60-30,vy:Math.random()*40,t:.5,col:i%2?'#2f6a72':'#1d4750'})};
+  for(const d of bushes){if(!(d.quiet>t)&&heroes.some(h=>Math.hypot(h.x-d.x,h.y-d.y+14)<40))shake(d,false);if(d.shake>0)d.shake-=dt;if(d.eyes>0){d.eyes-=dt;
+      ents.push([d.y+1,()=>{const a=Math.min(1,d.eyes*3,(1.6-d.eyes)*4);if(Math.sin(d.eyes*9)<-.93)return;for(const dx of[-9,5]){R('rgba(255,200,80,'+a*.25+')',d.x+dx-3,d.y-33,10,9);R('rgba(255,214,110,'+a+')',d.x+dx,d.y-30,4,3)}}])}}
+  if(t>nextRustle){if(nextRustle&&bushes.length)shake(bushes[Math.random()*bushes.length|0],Math.random()<SPOOK.eyes);nextRustle=t+SPOOK.rustle[0]+Math.random()*(SPOOK.rustle[1]-SPOOK.rustle[0])}
+  // thin mist creeping along the ground
+  ents.push([1e9-1,()=>{for(let i=0;i<SPOOK.mist;i++){const x=((hash(i,31)*1700+t*(6+i%4*3)-cx)%(VW+420)+VW+420)%(VW+420)-210+cx,y=((hash(i,32)*1300+Math.sin(t*.2+i)*30-cy)%(VH+220)+VH+220)%(VH+220)-110+cy,gr=g.createRadialGradient(x,y,8,x,y,150);
+      gr.addColorStop(0,'rgba(150,180,190,.11)');gr.addColorStop(1,'rgba(150,180,190,0)');g.save();g.translate(x,y);g.scale(1,.45);g.translate(-x,-y);R(gr,x-150,y-150,300,300);g.restore()}}])}
 function drawTree(d){const i=d.img,X=Math.round(d.x),Y=Math.round(d.y),V=anchor();
   const covers=o=>o.y<d.y&&o.y>d.y-i.height+50&&Math.abs(o.x-d.x)<i.width*.34;
   g.globalAlpha=covers(V)?.35:alive().some(covers)||foes.some(f=>!f.dead&&covers(f))?.6:1;g.drawImage(i,X-(i.width>>1),Y-i.height+24);g.globalAlpha=1}
@@ -1134,7 +1180,7 @@ function drawCamp(d,t){const x=Math.round(d.x),y=Math.round(d.y);
   else if(d.type==='tent'){R('rgba(4,14,12,.4)',x-16,y+5,34,7);tri('#2b1d10',x-19,y+9,x,y-21,x+19,y+9);tri('#8c6a45',x-16,y+7,x,y-18,x+16,y+7);tri('#160f09',x-6,y+7,x,y-6,x+6,y+7);R('#5c3c22',x-1,y-25,3,8)}
   else if(d.type==='stakes'){for(let i=-1;i<2;i++){R('#2b1d10',x+i*8-3,y-9,6,17);R('#8b5a2b',x+i*8-2,y-8,4,15);tri('#c99a5b',x+i*8-3,y-8,x+i*8,y-15,x+i*8+3,y-8)}R('#4a2f1a',x-12,y-2,24,3)}
   else{R('#5c3c22',x-13,y-14,3,22);R('#5c3c22',x+10,y-14,3,22);R('#8b5a2b',x-13,y-9,26,3);for(let i=-1;i<2;i++){R('#c99a5b',x+i*7-1,y-17,2,22);R('#d9dde4',x+i*7-3,y-20,6,6)}}}
-function drawDecor(d,t){if(d.type==='tree')return drawTree(d);if(d.type==='bush2'){g.drawImage(d.img,Math.round(d.x)-44,Math.round(d.y)-64);return}
+function drawDecor(d,t){if(d.type==='tree')return drawTree(d);if(d.type==='bush2'){const j=d.shake>0?Math.round(Math.sin(d.shake*55)*d.shake*7):0;g.drawImage(d.img,Math.round(d.x)-44+j,Math.round(d.y)-64);return}
   if(d.type==='shroom'){const X=Math.round(d.x),Y=Math.round(d.y),q=g.createRadialGradient(X,Y-12,0,X,Y-12,46);q.addColorStop(0,'rgba('+d.col+','+(.36+.07*Math.sin(t*2+X))+')');q.addColorStop(1,'rgba('+d.col+',0)');R(q,X-46,Y-58,92,92);g.drawImage(d.img,X-28,Y-36);return}
   if(d.type==='prop'){const i=PROP[d.k],X=Math.round(d.x),Y=Math.round(d.y);R('rgba(4,14,12,.4)',X-i.width/2+3,Y-4,i.width+3,8);g.drawImage(i,X-(i.width>>1),Y-i.height+3);
     if(d.k==='P0'||d.k==='P3'){const fy=Y-i.height*.5,q=g.createRadialGradient(X,fy,0,X,fy,40);q.addColorStop(0,'rgba(255,150,60,'+(.4+.08*Math.sin(t*9+X))+')');q.addColorStop(1,'rgba(255,150,60,0)');g.globalCompositeOperation='lighter';R(q,X-40,fy-40,80,80);g.globalCompositeOperation='source-over'}return}
@@ -2562,6 +2608,7 @@ function draw(t){
       for(let i=0;i<5;i++){const k=(t*3+i*.2)%1;R('rgba(225,220,185,'+(.7-k*.7)+')',q.x-14+i*6,y+10+k*12,4,4)}}
   }]);
   for(const a of fallen)if(onscreen(a))ents.push([a.y,()=>drawFallen(a)]);
+  if(forest&&floor===2)spookEnts(ents,t,onscreen,cx,cy);
   ents.sort((a,b)=>a[0]-b[0]);
   for(const k in strips)if(Math.abs(k-P.y/T)>40)delete strips[k];
   let e=0;const y0=Math.max(0,(cy/T|0)-1),y1=Math.min(MH,(cy+VH)/T+(forest?9:2)|0);
