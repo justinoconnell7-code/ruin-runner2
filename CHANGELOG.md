@@ -5,6 +5,26 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 80 | Jan 1 | Book: the triangle notch at the foot of the spine is back | v139.html |
+| 79 | Jan 1 | Book: stacked page edges now show along the top and sides as well as the bottom | v138.html |
+| 78 | Jan 1 | Page flipping removed: no turn animation, no clicking beside the book to change pages | v137.html |
+| 77 | Jan 1 | Menu book no longer turns pages from clicks on its leather edge or from dragging off it | v136.html |
+| 76 | Jan 1 | Stalker lunge ends past you, leaves stealth faster, one attacks while the pack lurks; 2 blight wolves in only 8 of 18 packs | v135.html |
+| 75 | Jan 1 | Floor 2 dire wolves in small packs: fading shadow stalkers with a lunging swipe, blight wolves that charge and throw zaps | v134.html |
+| 74 | Jan 1 | Soak slow lowered from 15% to 5% (your wiki edit) | v133.html |
+| 73 | Jan 1 | Water Bubble no longer heals; it hurts allies like other spells and soaks (3 stacks: 15% slower) | v132.html |
+| 72 | Jan 1 | Forest floor: goblin huts and goblins removed, ready for its own monsters | v131.html |
+| 71 | Jan 1 | Floor 2 is the glowing night forest: huge open wood, mostly bare trees that block movement and arrows, glowing mushrooms, trails, 5 goblin camps; trees fade over heroes | v130.html |
+| 70 | Jan 1 | Mages get +25 max mana per floor down, with an in-game line; !bonus opens the saved floor 2 ruin maze | v129.html |
+| 69 | Jan 1 | AI teammates: route round obstacles, stop standing over dead friends, dodge or block arrows and spells, back away from melee, drink potions (start with 1), pick priority targets, save element spells for groups, use race powers | v128.html |
+| 68 | Jan 1 | Staff bolt and missiles: cast 0.5 to 0.7 s, damage up 50% (8 at level 1) | v127.html |
+| 67 | Jan 1 | Level 1 mana 75 (3 element spells then empty); element spells burst in an area with team damage (water never harms); damage 32, water 27, one-shots every goblin | v126.html |
+| 66 | Jan 1 | No mage cooldowns, mana only: staff left click casts a cheap bolt (1 mana, 0.5 s; replaces the jab), missiles also 0.5 s, element spell is instant (25 mana) | v125.html |
+| 65 | Jan 1 | Element spell cast time cut from 1.5 to 0.8 seconds | v124.html |
+| 64 | Jan 1 | Magic Missile: 3 missiles per cast sharing the same damage, longer range, routes around allies and no longer hangs behind them | v123.html |
+| 63 | Jan 1 | Spell and ability icons moved to the bottom of the screen, each showing its key | v122.html |
+| 62 | Jan 1 | Monster pathing: pack followers no longer loop around their leader; monsters snagged on corners or fences walk round them | v121.html |
+| 61 | Jan 1 | Floor keeps the flagstones with sparse grass, dirt, sand, a few pools, mixed slab sizes, tufts, pebbles and bones | v120.html |
 | 60 | Jan 1 | Dark ruin walls with varied stonework; green and sandstone walls around goblin camps; big camps get huts, watchtower, spiked fences and torch pillars; camp campfires and logs removed | v119.html |
 | 59 | Jan 1 | Magic Missile is now a 5000-soul tome (tiny missile; staff only jabs without it); Lightning Bolt replaces Ice Shard; Wind is now Air with Cyclone | v118.html |
 | 58 | Jan 1 | Wind spell now uses the Cyclone design from the samples (swirl textures from the Brackeys VFX bundle, CC0) | v117.html |
