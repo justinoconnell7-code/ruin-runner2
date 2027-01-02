@@ -133,7 +133,7 @@ var Kit3=(()=>{
       for(let j=0;j<5;j++){const a=j*1.257+k.rnd()*.6;k.limb(V(Math.cos(a)*6*S,11*S,Math.sin(a)*6*S),V(Math.cos(a)*17*S,-1,Math.sin(a)*17*S),4*S,1,TRUNK[1],{sides:4,cap:false})}
       for(const[x,y,z,r]of[[-25,2,6,20],[25,3,4,20],[-10,13,-16,21],[13,12,17,21],[2,0,-24,19],[-6,1,24,19],[0,16,0,26],[1,33,0,17]])k.clump(x*S,h+y*S*.95,z*S,r*S,BLUE,46)});
   const made=new Map(),seedOf=s=>{let n=7;for(const c of s)n=(n*31+c.charCodeAt(0))%99991;return n+1};
-  return{V,GLOW,Kit,add(key,f){MODELS[key]=f},
+  return{V,GLOW,Kit,has:key=>!!MODELS[key],add(key,f){MODELS[key]=f},
     get(key){let G=made.get(key);if(G)return G;const k=new Kit(seedOf(key)),[kind,col,v]=key.split('|');
       if(kind==='banner'){k.box(0,0,0,9,3,9,'#6f6d64');k.box(0,3,0,4,54,4,INKY);k.box(11,54,0,26,4,4,INKY);k.box(14,26,0,18,28,2,INKY);k.box(14,28,0,15,26,3,col);for(const z of[1.6,-1.6])z>0?k.tri(V(14,18,z),V(21.5,28,z),V(6.5,28,z),[0,0],[1,0],[1,1],col,0):k.tri(V(14,18,z),V(6.5,28,z),V(21.5,28,z),[0,0],[1,0],[1,1],col,0);k.box(14,38,0,6,6,4,GOLD)}
       else if(kind==='stall'){stallBase(k,70,34,col,46);['#c8463c','#e0a33a','#6f9d45','#c8463c','#e0a33a'].forEach((c,i)=>{k.box(-26+i*13,23,11,10,3,13,WOOD2);k.box(-26+i*13,25,11,8,4,10,c)})}
