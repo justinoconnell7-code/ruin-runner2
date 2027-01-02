@@ -25,9 +25,27 @@ patch("  if(stick){dx=stick.dx;dy=stick.dy}", "  if(stick){dx=stick.dx;dy=stick.
 # Q and E turn the camera (changeable in Settings like every other key), so what used them moves over
 patch("['climb','Climb / Talk','KeyE']", "['climb','Climb / Talk','KeyF']")
 patch("['spell2','Spell 2 (locked)','KeyF']", "['spell2','Spell 2 (locked)','KeyH']")
-patch("['drink','Drink potion','KeyQ']", "['drink','Drink potion','KeyX'],['turnL','Turn camera left','KeyQ'],['turnR','Turn camera right','KeyE']")
+patch("['drink','Drink potion','KeyQ']", "['drink','Drink potion','KeyX'],['turnL','Turn camera left','KeyQ'],['turnR','Turn camera right','KeyE'],['look','Next camera look','KeyN'],['view','Switch 2D / 3D','KeyP'],['menu','Menu','Escape'],['console','Testing console','Minus','NumpadSubtract']")
 # players who saved their own keys before this change: free Q and E once, keep the rest
-patch("const saveSettings=()=>", "if(SETTINGS.keys&&!SETTINGS.keys.turnL)for(const [id,from,to] of [['spell2','KeyF','KeyH'],['climb','KeyE','KeyF'],['drink','KeyQ','KeyX']])BINDS[id]=BINDS[id].map(k=>k===from?to:k);\nconst saveSettings=()=>")
+patch("const saveSettings=()=>", "if(SETTINGS.keys&&!SETTINGS.keys.turnL)for(const [id,from,to] of [['spell2','KeyF','KeyH'],['climb','KeyE','KeyF'],['drink','KeyQ','KeyX']])BINDS[id]=BINDS[id].map(k=>k===from?to:k);\n"
+      "const freeKey=()=>[...'JKLUVY'].map(c=>'Key'+c).concat(['F2','F4','F6','F7','F8','F9']).find(k=>!ACTIONS.some(([o])=>BINDS[o].includes(k)));\n"
+      "// a control added since these keys were saved must not fight over a key the player already chose\n"
+      "if(SETTINGS.keys)for(const [id] of ACTIONS)if(!SETTINGS.keys[id]){BINDS[id]=BINDS[id].filter(k=>!ACTIONS.some(([o])=>o!==id&&BINDS[o].includes(k)));if(!BINDS[id].length)BINDS[id]=[freeKey()]}\n"
+      "const saveSettings=()=>")
+# every key can be changed, the menu, console and 3D keys too. Esc always closes an open window, so nobody can lock themselves out
+patch("const NAMES={Space:'Space',", "const NAMES={Space:'Space',Escape:'Esc',Minus:'Minus',NumpadSubtract:'Num Minus',")
+patch("if(!BINDS[o].length)BINDS[o]=[old]}", "if(!BINDS[o].length)BINDS[o]=[old==='Escape'||old===code?freeKey():old]}")
+patch("  if(is('sheet')){toggleSheet(shopOpen", "  if(is('menu')){escape_();return}\n  if(is('console')){toggleConsole();return}\n  if(is('sheet')){toggleSheet(shopOpen")
+patch("  if(is('map'))showMap=!showMap;", "  if(is('map'))showMap=!showMap;\n  if(V3)for(const a of ['turnL','turnR','look','view'])if(is(a))V3.key(a);")
+patch("  if((code==='Minus'||code==='NumpadSubtract'||e.key==='-')&&!capture&&!menuOpen){", "  if((BINDS.console.includes(code)||e.key==='-'&&BINDS.console.includes('Minus'))&&!capture&&!menuOpen&&!(conBox.contains(e.target)&&e.key.length===1&&e.key!=='-')){")
+patch("  if(e.code==='Escape'||e.key==='Escape'){e.preventDefault();if(capture){capture=null;renderSheet()}else if(!bagBox.hidden",
+      "  const esc=e.code==='Escape'||e.key==='Escape',win=sheetOpen||!bagBox.hidden;\n"
+      "  if(wheel&&esc){e.preventDefault();wheel=null;return}\n"
+      "  if(capture&&esc&&capture!=='menu'){e.preventDefault();capture=null;renderSheet();return}\n"
+      "  if(!capture&&!menuOpen&&(BINDS.menu.includes(code)||esc&&win)){e.preventDefault();if(!bagBox.hidden")
+patch("  if(menuOpen||sheetOpen||mode!=='play')return;\n  if(e.button)e.preventDefault();", "  if(e.button&&!menuOpen&&BINDS.menu.includes(code)){e.preventDefault();escape_();return}\n  if(menuOpen||sheetOpen||mode!=='play')return;\n  if(e.button)e.preventDefault();")
+patch("' to start a new run  (Esc: menu)'", "' to start a new run  ('+tag('menu')+': menu)'")
+patch("Esc cancels. Esc itself always opens the menu.", "Every key can be changed. If a key is already used, the two controls swap. Esc cancels, and always closes an open window.")
 # shadows are real in 3D, so keep a copy of the floor without the painted ones
 patch("  q.fill();p.globalAlpha=.62;", "  q.fill();ground.plain=canvas(MW*T,MH*T);ground.plain.getContext('2d').drawImage(ground,0,0);p.globalAlpha=.62;")
 patch("<title>Ruin Runner prototype</title>", "<title>Ruin Runner 2D/3D</title>")

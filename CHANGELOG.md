@@ -5,6 +5,12 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 94 | Jan 1 | Floor 1 has no chests and nothing lying around, and its shamans no longer drop a hook (souls still drop). Level 2 now needs the first kill of 3 different kinds of monster (was 1) | set need back to l=>l and remove the floor===1 line in build |
+| 93 | Jan 1 | Ping wheel on the middle mouse button (hold, point, let go; tap for a plain ping): Fall back, Attack this, Go there, Stay here, Follow me, Spread out, Protect me, Drink up. AI teammates obey; friends online see the ping | git revert of this commit |
+| 92 | Jan 1 | Teammates no longer get stuck: bumping into friends could pin someone against a wall, and crowds could push them back down a narrow hall | git revert of this commit |
+| 91 | Jan 1 | Party circles, level gems, ground rings and map dots show the weapon: melee red, mages blue, rangers green. Low health flashes pale; the mana ring is pale cyan | git revert of this commit |
+| 90 | Jan 1 | Teammates keep a perimeter: melee in front, bows and staves behind. They stay in a fight while you flank (until 330 away), hit and step back, and pick different targets | git revert of this commit |
+| 89 | Jan 1 | 2D/3D version: every key can be changed in Settings, now also the menu, testing console, next look, 2D/3D switch; camera keys accept Shift, Alt and mouse buttons. Esc always closes an open window | git revert of this commit on branch 2d-3d |
 | 88 | Jan 1 | 2D/3D version: every hero, monster and townsperson is a jointed 3D figure in the "Tall blocks" style (style 6): walking, all weapon attacks, blocking, crouching, climbing, sitting; all weapons, shields, Leather Armor, Iron Shield, Ghost Charm, Grappling Hook and tattoos show on the body. 2D sprites unchanged | git revert of this commit on branch 2d-3d |
 | 87 | Jan 1 | 2D/3D version: townspeople and shopkeepers keep facing their own way; shop and quarter signs are fixed boards | part of the same commit as 88 |
 | 86 | Jan 1 | 2D/3D version: Q and E turn the camera and can be changed in Settings; climb/talk moved to F, drink potion to X, locked spell 2 to H | git revert of this commit on branch 2d-3d |

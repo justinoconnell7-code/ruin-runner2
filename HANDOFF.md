@@ -31,13 +31,14 @@ except barbarians cannot be mages. Race powers are first drafts: elf spirit cont
 tattoos, dwarf numbered items with cooldowns, beastman one of three beast gifts, human trade discount
 and better mana odds.
 
-**Progression:** XP comes only from the first kill of each monster type. Level N needs N XP.
+**Progression:** XP comes only from the first kill of each monster type. Level 2 needs 3 XP (three different kinds of monster), after that level N needs N XP.
 Levels give no stat points; each adds one essence slot (mages get none). Essences are meant to be the
 main source of stats but do not drop yet. Currency is souls (red crystals): tier 1 = 20, tier 2 = 100,
 tier 3 = 300. Prices are deliberately high (longbow 12,000, magic missile tome 5,000, grapple 30,000).
 
 **Floor 1:** randomised ruin maze, goblin camps with huts, roaming packs, bat dens, ghouls far from
-the portal, one rare undead human, a few goblin shamans (no area spells, cast rarely). All tier 1, easy.
+the portal, one rare undead human, a few goblin shamans (no area spells, cast rarely). All tier 1, easy. No chests or
+items: floor 1 is for beginners. What goes in chests is undecided; ask the owner.
 
 **Floor 2:** glowing night forest, 112x84 tiles, bare dead trees (the owner loves these), no goblins.
 Dire wolves in 18 packs: 3 shadow stalkers each (fade nearly invisible, one lunges PAST you with a
@@ -95,6 +96,7 @@ no license file, and the embedded font's license was not recorded. Confirm both.
 
 ## The 2D/3D version (branch `2d-3d`)
 - Play `index-3d.html`. Keys: `N` next look, `Q` / `E` turn the camera (so climb/talk is `F`, drink is `X`, locked spell 2 is `H` in this version), `P` switch 2D or 3D.
+- Those are the defaults: every key can be changed in Settings. New controls go in `ACTIONS` (3D ones via `3d/build.py`), never as a fixed key.
 - `index.html` is still the real game: rules, maps, AI, HUD, menus, online. **Never edit `index-3d.html` by hand.**
   Change `index.html`, `3d/models.js` or `3d/view3d.js`, then run `python3 3d/build.py`. If a patch no longer fits, the build stops and says which.
 - `3d/view3d.js` replaces only the world drawing. It asks the game's own sprite code to draw each hero, monster and prop,
@@ -111,6 +113,10 @@ no license file, and the embedded font's license was not recorded. Confirm both.
 - `CHEST.iron`, `CHEST.gold`, `CHEST.robe` and `HEAD.gold` are ready-made looks; iron and gold are not items in the game yet.
 - Helmets say how much hair they hide (`cover`); ears, horns, beards and snouts must stay visible.
 - Monsters have no swing timer in the rules, so the view starts a swing when their cooldown (`cd`) jumps up.
+
+### Teammates and pings
+- `TEAM`, `formation`, `aiPost`, `aiFoe`, `ally_control`: the perimeter and how they fight. `PINGS`, `command_`, `orderNow`: the ping wheel and its orders.
+- These, like all rules, live in `index.html`, so the 2D view has them too. The change log says what changed from number 90 on.
 
 ### Open issues
 See `3d/ISSUES.md`.

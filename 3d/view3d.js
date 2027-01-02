@@ -330,7 +330,7 @@ function frame(t){
     const q=pose(h),o={x:q.x,y:q.y};blob(o,18,q.z?0:.32);
     const B=Chars3.body(h.c.race,h.c.id,h.c.sex,h.c.tint),gear={chest:h.mail?'leather':'',veil:h.veil?1:0,hook:h.hook&&!(h.act&&h.act.tool==='hook')?1:0,tat:h.c.race==='barbarian'?h.tat||0:0,quiver:floor&&(h.wp==='bow'||h.wp==='longbow')?1:0};
     if(h.hp<=0){Act3.person(put,h,B,{x:h.x,y:h.y,ry:.6,dt,t,dead:true,gear,fade:.999});continue}
-    mark(q.x,q.y,17,h.c.col,h===P?.95:.4,1,q.z+1.8);
+    mark(q.x,q.y,17,roleCol(h),h===P?.95:.4,1,q.z+1.8);
     const dt_=clamp(t-(h.poseT??t),0,.05);h.poseT=t;h.crv=clamp01((h.crv||0)+(h.duck&&!h.up?dt_:-dt_)/.13);h.gdv=clamp01((h.gdv||0)+(guarding(h)?dt_:-dt_)/.09);
     const W_=wpn(h),armed=floor&&!h.act,m=armed&&h.atk,ry=m?Math.atan2(Math.cos(m.a),Math.sin(m.a)):h.act?Math.atan2(h.act.tx-h.act.fx,h.act.ty-h.act.fy):Math.atan2(h.dx,h.dy||.001),picks=h.act&&h.act.tool==='picks';
     const tip=Act3.person(put,h,B,{x:q.x,y:q.y,z:q.z,ry,dt,t,gear,cr:h.crv,gd:h.gdv,climb:h.act&&h.act.k==='up',fade:h.hurt>0&&(t*20|0)%2?2:1,main:armed?h.wp:picks?'pick':null,off:armed&&W_.shield?'shield':picks?'pick':null,offArg:W_.small?0:h.sh||0,iron:h.iron,
@@ -365,6 +365,7 @@ function frame(t){
     for(const f of flyers)act(f,70,60,35,40,()=>drawCrow(f.x,f.y,seenBy(f.vx,f.vy)[0]<0?-1:1,Math.sin(t*14+f.seed)>0?1:-1,0,1),{z:150,feet:0});
     for(const d of decor)if(d.type==='bush2'&&d.eyes>0&&on(d)&&Math.sin(d.eyes*9)>-.93)for(const s of[-7,7])dot(d.x+rx*s,24,d.y+8+rz*s,3,'#ffd66e',Math.min(1,d.eyes*3,(1.6-d.eyes)*4),2,24);
     for(let i=0;i<14;i++){const X=V.x+((hash(i,31)*1700+t*(6+i%4*3)-V.x)%1600+1600)%1600-800,Z=V.y+((hash(i,32)*1300-V.y)%1300+1300)%1300-650;dot(X,14,Z,150,'#96b4be',.055,0,30)}}
+  for(const p of pings){const age=t-p.t;if(age<4)for(let i=0;i<2;i++){const k=(age*.9+i*.5)%1;mark(p.x,p.y,8+k*34,p.c.col,(1-k)*Math.min(1,4-age),1,2.4)}if(age<4)lamp(p.x,30,p.y,120,p.c.col,.6)}
   // shots and spells
   const now=new Set();for(const r of rings){const k=(r.x|0)+','+(r.y|0)+','+r.fire;now.add(k);if(!rings3.has(k))newRing(r)}rings3=now;
   const along=s=>{const [x,y]=seenBy(s.vx,s.vy);return[x,y*sp]},streak=(s,y,len,r,col,a)=>{const l=Math.hypot(s.vx,s.vy)||1;for(let i=0;i<7;i++)dot(s.x-s.vx/l*len*i/7,y,s.y-s.vy/l*len*i/7,r*(1-i/8),col,a*(1-i/7))};
@@ -398,7 +399,7 @@ function frame(t){
     renderer.setRenderTarget(mirror);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,camM);floorMesh.visible=flats.mesh.visible=true;renderer.shadowMap.autoUpdate=false}
   renderer.setRenderTarget(rt);renderer.setClearColor(forest?0x0b141c:0x0a1a18,1);renderer.clear();renderer.render(scene,cam3);post.uniforms.tS.value=sun.shadow.map.texture;post.uniforms.mS.value.copy(sun.shadow.matrix);renderer.setRenderTarget(null);renderer.render(postScene,postCam);
   g.clearRect(0,0,VW,VH);weather(sky,t,V);
-  if(t<noteT){text(note,VW/2,VH-20,16,'#f6c945','center')}
+  if(t<noteT){text(typeof note==='function'?note():note,VW/2,VH-20,16,'#f6c945','center')}
 }
 // falling rain, snow, fog and whiteout, drawn on the front canvas
 function weather(e,t,V){const p_=e.power,rn=RAIN[e.w];
@@ -407,17 +408,20 @@ function weather(e,t,V){const p_=e.power,rn=RAIN[e.w];
   if(e.w==='snow'||e.w==='blizzard'){const hard=e.w==='blizzard',n=(hard?650:240)*p_|0;for(let i=0;i<n;i++){const v=(38+hash(i,2)*55)*(hard?3:1),dr=hard?520:14,y=((hash(i,3)*2000+t*v-V.y)%VH+VH)%VH,x=((hash(i,1)*3000+Math.sin(t*1.3+i)*18+t*dr-V.x)%VW+VW)%VW,d=hash(i,4)<.2?4:2;Rplain('rgba(248,252,255,.9)',x,y,hard?d*3:d,d)}}}
 
 let note='',noteT=0;const tell=s=>{note=s;noteT=performance.now()/1000+3.5};
-function setLook(i,quiet){look=(i+LOOKS.length)%LOOKS.length;yawTo=LOOKS[look].yaw*PI/180;pxSize=LOOKS[look].px;try{localStorage.setItem('ruin-runner-look',look)}catch(e){}if(!quiet)tell('Look '+LOOKS[look].name+'    N next look    '+tag('turnL')+' '+tag('turnR')+' turn camera    P 2D or 3D')}
+function setLook(i,quiet){look=(i+LOOKS.length)%LOOKS.length;yawTo=LOOKS[look].yaw*PI/180;pxSize=LOOKS[look].px;try{localStorage.setItem('ruin-runner-look',look)}catch(e){}if(!quiet)tell(()=>'Look '+LOOKS[look].name+'    '+hint())}
 function power(on){V3.on=on;if(!on){stick_(false)}tell(on?'3D on':'2D')}
 function stick_(show){glc.style.display=show?'block':'none'}
-addEventListener('keydown',e=>{if(menuOpen||capture||e.repeat||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
-  const free=V3.on&&!sheetOpen&&bagBox.hidden;
-  if(e.code==='KeyN')setLook(look+1);else if(BINDS.turnL.includes(e.code)&&free)yawTo-=PI/4;else if(BINDS.turnR.includes(e.code)&&free)yawTo+=PI/4;else if(e.code==='KeyP')power(!V3.on)},true);
-V3={on:true,fancy:v=>{fancy=v;fixed_=true},LOOKS,setLook,toWorld,info:()=>renderer.info.render,
+const hint=()=>tag('look')+' next look    '+tag('turnL')+' '+tag('turnR')+' turn camera    '+tag('view')+' 2D or 3D';
+V3={on:true,
+  key(a){if(!bagBox.hidden)return;if(a==='view')power(!V3.on);else if(a==='look')setLook(look+1);else if(V3.on)yawTo+=a==='turnL'?-PI/4:PI/4},
+  fancy:v=>{fancy=v;fixed_=true},LOOKS,setLook,toWorld,info:()=>renderer.info.render,
   turn:d=>{yawTo=yaw=d*PI/180},jump:()=>{yaw=yawTo;pitch=LOOKS[look].pitch*PI/180;zoom=LOOKS[look].zoom},
+  // screen position (in game pixels) of a floor spot, and the floor spot under the mouse
+  screen(x,y,z){const [vx,vy]=seenBy(x-anchor().x,y-anchor().y);return[VW/2+vx*zoom,VH/2+(vy*sp-(z-LIFT)*cp)*zoom]},
+  ground(mx,my){const k=VW/innerWidth/zoom,[x,y]=toWorld((mx-innerWidth/2)*k,((my-innerHeight/2)*k-LIFT*cp)/sp);return{x:anchor().x+x,y:anchor().y+y}},
   aim(h){const k=VW/innerWidth/zoom,[vx,vy]=seenBy(h.x-anchor().x,h.y-anchor().y),z=h.up?H:0,sx=(mouse.x-innerWidth/2)*k-vx,sy=((mouse.y-innerHeight/2)*k+(z+14-LIFT)*cp)/sp-vy,[x,y]=toWorld(sx,sy),l=Math.hypot(x,y)||1;return[x/l,y/l]},
   frame(t){try{if(glc.style.display!=='block')stick_(true);frame(t)}catch(e){console.error(e);errorLog.push('3D: '+e.message);V3.on=false;stick_(false)}}};
-setLook(look,true);V3.jump();tell('N next look    '+tag('turnL')+' '+tag('turnR')+' turn camera    P 2D or 3D');noteT+=20;
+setLook(look,true);V3.jump();tell(hint);noteT+=20;
 // the title screen is still the 2D painting
 const drawWas=draw;draw=function(t){if(menuOpen&&glc.style.display==='block')stick_(false);drawWas(t)};
 }
