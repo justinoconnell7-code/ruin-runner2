@@ -5,6 +5,7 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 95 | Jan 2 | Every hero starts with a scrap of paper with a random note on it. Right-click (or click) anything in the bag for Read / Equip / Take off / Drink, Drop and Delete (asks twice). Dropped things lie on the ground, for anybody to pick up with the climb/talk key. Teammates run by the computer leave them alone. A paper you equip hangs on your belt. Spare weapons, shields and armour can now be carried in the bag and swapped in the dungeon. Starting weapon can only be dropped after equipping another | Undo commit |
 | 94 | Jan 1 | Floor 1 has no chests and nothing lying around, and its shamans no longer drop a hook (souls still drop). Level 2 now needs the first kill of 3 different kinds of monster (was 1) | set need back to l=>l and remove the floor===1 line in build |
 | 93 | Jan 1 | Ping wheel on the middle mouse button (hold, point, let go; tap for a plain ping): Fall back, Attack this, Go there, Stay here, Follow me, Spread out, Protect me, Drink up. AI teammates obey; friends online see the ping | git revert of this commit |
 | 92 | Jan 1 | Teammates no longer get stuck: bumping into friends could pin someone against a wall, and crowds could push them back down a narrow hall | git revert of this commit |

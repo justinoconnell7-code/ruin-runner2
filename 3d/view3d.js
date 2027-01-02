@@ -315,7 +315,7 @@ function frame(t){
     else if(d.type==='fountain'){prop('fountain',X,0,Z-4);for(let i=0;i<22;i++){const k=(t*1.1+i/22*3)%1,a_=i*2.399,q=k*17;dot(X+Math.cos(a_)*q,42+k*16-k*k*40,Z-4+Math.sin(a_)*q,1.8,i%3?'#8fe6f0':'#ffffff',.9,2)}for(let i=0;i<2;i++){const k=(t*.6+i*.5)%1;mark(X,Z-4,12+k*12,'#c8fbff',(1-k)*.7,1,18)}}
     else if(['barrel','stakes','tent','rack','log','fern','bush'].includes(d.type))prop(d.type,X,0,Z-2,['fern','bush'].includes(d.type)?spin:0);
     else act(d,90,84,45,64,()=>drawDecor(d,t),{feet:9})}
-  for(const i of items)if(on(i)){if(i.type==='chest'){prop('chest',i.x,0,i.y);continue}const p_=i.type==='chest'?CHEST:i.type==='food'?FOOD:i.type==='key'?KEY:i.type==='veil'?VEIL:i.type==='hook'?HOOK_ICON:GEM;blob(i,13);picture(p_,i.x,i.type==='food'||i.type==='chest'?0:4+Math.sin(t*3+i.x)*3,i.y,p_.height,{})}
+  for(const i of items)if(on(i)){if(i.type==='chest'){prop('chest',i.x,0,i.y);continue}if(i.type==='drop'){const q=dropArt(i);blob(i,11,.3);picture(q,i.x,2+Math.sin(t*3+i.x)*2,i.y,q.height,{});dot(i.x,11,i.y,15,'#ffe9a8',.22);continue}const p_=i.type==='chest'?CHEST:i.type==='food'?FOOD:i.type==='key'?KEY:i.type==='veil'?VEIL:i.type==='hook'?HOOK_ICON:GEM;blob(i,13);picture(p_,i.x,i.type==='food'||i.type==='chest'?0:4+Math.sin(t*3+i.x)*3,i.y,p_.height,{})}
   {const standing=new Set(nests);for(const n of allNests){if(!on(n))continue;const key=(n.size??2)>1?'H0':'H1',[dx,dy]=seenBy(V.x-n.x,V.y-n.y+14);n.fade3=mix(n.fade3??1,Math.abs(dx)<40&&dy<22&&dy>-70/sp?.4:1,ease_);
     if(standing.has(n)){prop(key,n.x,0,n.y-14,0,1,n.fade3>.97?1:n.fade3);if(n.size)lamp(n.x,30,n.y+20,130,'#ffbe50',.5);if(n.hp<10)act(n,40,10,20,6,()=>{Rplain('#000',n.x-18,n.y-3,36,5);Rplain('#e0503f',n.x-17,n.y-2,34*Math.max(0,n.hp)/10,3)},{z:92,feet:2,dz:0,bias:60,cast:false})}
     else{if(n.gone===undefined)n.gone=t;const k=Math.min(1,(t-n.gone)/FALL);if(k<1){if(n.size)prop(key,n.x+Math.sin(t*60)*3*(1-k),0,n.y-14,0,1+k*.25,1-k*.7,Math.max(.05,1-k*k));for(let i=0;i<12;i++){const a_=i*.524,q=40*(.4+k);dot(n.x+Math.cos(a_)*q,10+k*20,n.y-8+Math.sin(a_)*q,10+k*16,'#beb496',.3*(1-k))}}prop('rub'+(n.size??2),n.x,(1-k*k)*-14,n.y-6,n.id||0,1)}}}
@@ -328,7 +328,7 @@ function frame(t){
   for(const c of soulList)if(on(c)){prop('soul',c.x,2+Math.sin(t*4+c.id)*2,c.y,t*2+c.id,1.25);dot(c.x,9,c.y,14,'#e8283c',.35)}
   for(const h of party){if(h.gone)continue;if(h.pet&&on(h.pet))act(h.pet,80,70,40,50,()=>drawPet(h.pet,t),{});
     const q=pose(h),o={x:q.x,y:q.y};blob(o,18,q.z?0:.32);
-    const B=Chars3.body(h.c.race,h.c.id,h.c.sex,h.c.tint),gear={chest:h.mail?'leather':'',veil:h.veil?1:0,hook:h.hook&&!(h.act&&h.act.tool==='hook')?1:0,tat:h.c.race==='barbarian'?h.tat||0:0,quiver:floor&&(h.wp==='bow'||h.wp==='longbow')?1:0};
+    const B=Chars3.body(h.c.race,h.c.id,h.c.sex,h.c.tint),gear={chest:h.mail?'leather':'',veil:h.veil?1:0,hook:h.hook&&!(h.act&&h.act.tool==='hook')?1:0,tat:h.c.race==='barbarian'?h.tat||0:0,note:h.pin?1:0,quiver:floor&&(h.wp==='bow'||h.wp==='longbow')?1:0};
     if(h.hp<=0){Act3.person(put,h,B,{x:h.x,y:h.y,ry:.6,dt,t,dead:true,gear,fade:.999});continue}
     mark(q.x,q.y,17,roleCol(h),h===P?.95:.4,1,q.z+1.8);
     const dt_=clamp(t-(h.poseT??t),0,.05);h.poseT=t;h.crv=clamp01((h.crv||0)+(h.duck&&!h.up?dt_:-dt_)/.13);h.gdv=clamp01((h.gdv||0)+(guarding(h)?dt_:-dt_)/.09);
