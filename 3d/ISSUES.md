@@ -1,17 +1,15 @@
 # Issues for the 2D/3D version
 
 ## Owner decides
-1. Which look: A classic tilt, B corner diorama, C low and close.
-2. Should the camera turn freely in play, or stay fixed? A fixed camera needs much less art.
-3. Heroes and monsters: stay as flat sprites, or get extra drawn directions later? They only have front and back now,
-   so a turned camera never shows a true side view.
+1. Which camera look: A classic tilt, B corner diorama, C low and close.
+2. Should players be able to turn the camera (Q and E), or stay fixed?
 
 ## Known gaps in 3D
-- Still flat cards on purpose: heroes, monsters, townspeople, crows, bats, arrows, signs and small pickups (key, charm, grapple, food).
+- Still flat cards: crows, mice, pets, arrows, name labels and small pickups.
+- The hero pictures in the menus, party icons and title screen are still the 2D sprites.
 - Reflections and light beams switch off by themselves if the game runs below about 33 frames a second. They come back on a reload.
 - Huts and trees turn see-through when they cover your hero. Walls do not, because that is the Ghost Charm's job.
 - Walls can hide heroes, most of all in looks B and C. The Ghost Charm (see through walls) does not work in 3D yet.
-- Climbing with picks and boots shows the hero moving up, without the tool animation.
 - Rain puddles and splashes are missing; the painted pools are there.
 - Not tested: speed on a real graphics card, phones and touch, and online play with a second person.
 

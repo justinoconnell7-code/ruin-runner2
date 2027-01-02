@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes index-3d.html from index.html + models.js + view3d.js + three.min.js. Run:  python3 3d/build.py
+"""Makes index-3d.html from index.html + models.js + characters.js + view3d.js + three.min.js. Run:  python3 3d/build.py
 index.html stays the one true game; never edit index-3d.html by hand."""
 import pathlib
 here = pathlib.Path(__file__).resolve().parent
@@ -33,7 +33,7 @@ patch("  q.fill();p.globalAlpha=.62;", "  q.fill();ground.plain=canvas(MW*T,MH*T
 patch("<title>Ruin Runner prototype</title>", "<title>Ruin Runner 2D/3D</title>")
 
 three = (here / 'three.min.js').read_text(encoding='utf-8')
-view = (here / 'models.js').read_text(encoding='utf-8') + '</script>\n<script>\n' + (here / 'view3d.js').read_text(encoding='utf-8')
+view = (here / 'models.js').read_text(encoding='utf-8') + '</script>\n<script>\n' + (here / 'characters.js').read_text(encoding='utf-8') + '</script>\n<script>\n' + (here / 'view3d.js').read_text(encoding='utf-8')
 i = src.rindex('</body>')
 src = src[:i] + '<script>' + three + '</script>\n<script>\n' + view + '</script>\n' + src[i:]
 out = here.parent / 'index-3d.html'

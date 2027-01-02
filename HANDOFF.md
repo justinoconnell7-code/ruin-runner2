@@ -103,5 +103,14 @@ no license file, and the embedded font's license was not recorded. Confirm both.
 - 1 unit = 1 game pixel. Game x is X, game y is Z, height is Y. Walls are `H` (54) tall.
 - The three looks are the `LOOKS` table at the top of `3d/view3d.js`. The owner has not picked one yet.
 
+### Characters in 3D
+- Style: "Tall blocks" (number 6), picked by the owner.
+- OWNER RULE: armour and weapons must be visible on the character when equipped. Any new item needs a model.
+- `3d/characters.js`: `WPN` (held items), `CHEST` and `HEAD` (worn items), `RACE` and `OUT` (bodies and class outfits), `PART` (joints),
+  `Act3` (the moves). A new item is one entry, and it fits every race. `view3d.js` decides who wears what (search `gear=`).
+- `CHEST.iron`, `CHEST.gold`, `CHEST.robe` and `HEAD.gold` are ready-made looks; iron and gold are not items in the game yet.
+- Helmets say how much hair they hide (`cover`); ears, horns, beards and snouts must stay visible.
+- Monsters have no swing timer in the rules, so the view starts a swing when their cooldown (`cd`) jumps up.
+
 ### Open issues
 See `3d/ISSUES.md`.

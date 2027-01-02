@@ -5,6 +5,8 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 88 | Jan 1 | 2D/3D version: every hero, monster and townsperson is a jointed 3D figure in the "Tall blocks" style (style 6): walking, all weapon attacks, blocking, crouching, climbing, sitting; all weapons, shields, Leather Armor, Iron Shield, Ghost Charm, Grappling Hook and tattoos show on the body. 2D sprites unchanged | git revert of this commit on branch 2d-3d |
+| 87 | Jan 1 | 2D/3D version: townspeople and shopkeepers keep facing their own way; shop and quarter signs are fixed boards | part of the same commit as 88 |
 | 86 | Jan 1 | 2D/3D version: Q and E turn the camera and can be changed in Settings; climb/talk moved to F, drink potion to X, locked spell 2 to H | git revert of this commit on branch 2d-3d |
 | 85 | Jan 1 | 2D/3D version: heroes and monsters no longer float or slide when the camera turns; feet, ring and shadow share one spot, and the camera turns around your hero | git revert of this commit on branch 2d-3d |
 | 84 | Jan 1 | 2D/3D version: flat props are now solid 3D models that turn with the camera (huts, watchtower, torch pillars, fences, forest trees and bushes, mushrooms, stalls, lamps, campfires, fountain, barrels, banners, chests, soul crystals, portal, mana orbs, camp rubble); pools reflect the world; light beams. Heroes and monsters keep their sprites | git revert of this commit on branch 2d-3d |
