@@ -13,7 +13,7 @@ def patch(old, new):
     src = src.replace(old, new)
 
 # the 3D view redirects the 2D pen so the game's own sprite code can draw onto cards
-patch("const cv=document.getElementById('c'), g=cv.getContext('2d');",
+patch("const cv=document.getElementById('c');let g=cv.getContext('2d');",
       "var V3=null;const cv=document.getElementById('c');let g=cv.getContext('2d');")
 # world drawing is skipped when the 3D view is on; the HUD, map and menus still draw in 2D
 patch("  R('#0d1512',0,0,VW,VH);g.save();g.translate(-cx,-cy);",
@@ -47,16 +47,16 @@ patch("  if(menuOpen||sheetOpen||mode!=='play')return;\n  if(e.button)e.preventD
 patch("' to start a new run  (Esc: menu)'", "' to start a new run  ('+tag('menu')+': menu)'")
 patch("Esc cancels. Esc itself always opens the menu.", "Every key can be changed. If a key is already used, the two controls swap. Esc cancels, and always closes an open window.")
 # Settings: picture filters. Click one to turn it on, click it again to turn it off
-patch("  const binds=el('div',undefined,'shop');", """  const pics=el('div',undefined,'filters');
+patch("  const face=el('div',undefined,'faces');", """  const pics=el('div',undefined,'filters');
   if(!V3)pics.append(el('small','This browser does not give the game 3D graphics, so you see the plain backup view. Turning on hardware acceleration in the browser settings usually fixes it.'));
   else if(!V3.on)pics.append(el('h3','3D stopped'),el('small','Something went wrong, so you see the plain backup view. Message: '+V3.why),button('Start 3D again',V3.retry));
   if(V3&&V3.on){const step=d=>()=>V3.filter((V3.filt+d+V3.FILTERS.length)%V3.FILTERS.length);
     pics.append(el('h3','Picture filter'),el('small','Flip through them with the arrows, or with '+keyName(BINDS.filter[0])+' while you play.'));
     const r=el('div',undefined,'row'),lab=el('label','Strength '),s=el('input');s.type='range';s.min=10;s.max=100;s.step=5;s.value=Math.round(V3.strength*100);s.disabled=!V3.filt;s.oninput=()=>{V3.strength=s.value/100;n.textContent=s.value+'%'};
     const n=el('b',V3.filt?s.value+'%':'');lab.append(s,n);const prev=button('<',step(-1)),next=button('>',step(1)),name=el('b',V3.filt?V3.FILTERS[V3.filt]:'Off','pick');prev.setAttribute('aria-label','Previous filter');next.setAttribute('aria-label','Next filter');r.append(prev,name,next);pics.append(r,lab)}
-  const binds=el('div',undefined,'shop');""")
-patch("box.append(el('h2','Settings'),list,el('h3','Controls')", "box.append(el('h2','Settings'),pics,list,el('h3','Controls')")
-patch("#sheet small{opacity:.7}", "#sheet small{opacity:.7}\n#sheet .filters{margin:12px 0}#sheet .filters label{display:flex;gap:8px;align-items:center}#sheet .filters input{width:130px;accent-color:#7dffc4}#sheet .filters b{min-width:44px}\n#sheet:has(.filters h3){background:transparent!important}#sheet .filters .slots{gap:0}#sheet:has(.filters) button:is(button,[aria-pressed]){border-width:4px 5px 7px!important;border-image-width:4px 5px 7px!important;padding:0 7px!important;margin:1px!important;min-height:0!important;font-size:13px!important;line-height:1.35!important}#sheet:has(.filters) .shop{gap:2px 8px;margin:6px 0;font-size:13px;line-height:1.25}#sheet:has(.filters) .shop small,#sheet .filters small{font-size:11px;line-height:1.25}#sheet .filters{margin:4px 0!important}#sheet .filters .row{flex-wrap:nowrap;margin:6px 0}#sheet .filters .pick{flex:1;text-align:center;font-size:16px;color:#7a2d0c}#sheet:has(.filters) .filters .row button{padding:1px 14px!important;font-size:16px!important}#sheet .filters label{font-size:13px}")
+  const face=el('div',undefined,'faces');""")
+patch("box.append(el('h2','Settings'),face,list,el('h3','Controls')", "box.append(el('h2','Settings'),face,pics,list,el('h3','Controls')")
+patch("#sheet small{opacity:.7}", "#sheet small{opacity:.7}\n#sheet .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px;margin:6px 0}#sheet button.look.look{display:grid!important;justify-items:center;gap:2px;padding:4px 2px!important;background:#3a3038!important;border:2px solid #6b5a4a!important;border-image:none!important;border-radius:8px!important;color:#f4f1de!important;font-size:12px!important}#sheet button.look.look[aria-pressed=true]{border-color:#f6c945!important;background:#57434a!important}#sheet .faces label{display:flex;gap:8px;align-items:center;font-size:13px}#sheet .faces input{width:150px;accent-color:#f6c945}#sheet .faces .row{flex-wrap:wrap;margin:6px 0}\n#sheet .filters{margin:12px 0}#sheet .filters label{display:flex;gap:8px;align-items:center}#sheet .filters input{width:130px;accent-color:#7dffc4}#sheet .filters b{min-width:44px}\n#sheet:has(.filters h3){background:transparent!important}#sheet .filters .slots{gap:0}#sheet:has(.filters) button:is(button,[aria-pressed]){border-width:4px 5px 7px!important;border-image-width:4px 5px 7px!important;padding:0 7px!important;margin:1px!important;min-height:0!important;font-size:13px!important;line-height:1.35!important}#sheet:has(.filters) .shop{gap:2px 8px;margin:6px 0;font-size:13px;line-height:1.25}#sheet:has(.filters) .shop small,#sheet .filters small{font-size:11px;line-height:1.25}#sheet .filters{margin:4px 0!important}#sheet .filters .row{flex-wrap:nowrap;margin:6px 0}#sheet .filters .pick{flex:1;text-align:center;font-size:16px;color:#7a2d0c}#sheet:has(.filters) .filters .row button{padding:1px 14px!important;font-size:16px!important}#sheet .filters label{font-size:13px}")
 # shadows are real in 3D, so keep a copy of the floor without the painted ones
 patch("  q.fill();p.globalAlpha=.62;", "  q.fill();ground.plain=canvas(ground.width,ground.height);ground.plain.getContext('2d').drawImage(ground,0,0);p.globalAlpha=.62;")
 patch("<title>Ruin Runner prototype</title>", "<title>Ruin Runner 2D/3D</title>")

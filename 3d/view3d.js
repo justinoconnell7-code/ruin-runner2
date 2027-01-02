@@ -15,7 +15,7 @@ try{look=clamp(+localStorage.getItem('ruin-runner-look')||0,0,2)}catch(e){}
 
 // ---- canvases: 3D behind, the game's own canvas (HUD) in front ----
 const glc=document.createElement('canvas');glc.id='c3d';glc.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;display:none';
-document.body.prepend(glc,cv);cv.style.position='relative';   // first in the page, so every menu, book and button stays on top and clickable
+document.body.prepend(glc,cv,hudCv);cv.style.position='relative';   // first in the page, so every menu, book and button stays on top and clickable
 let renderer=null;
 try{renderer=new THREE.WebGLRenderer({canvas:glc,antialias:false,powerPreference:'high-performance'})}catch(e){console.warn('3D is not available here, staying in 2D',e)}
 if(renderer){
@@ -449,14 +449,14 @@ function tune(t){if(!AC)return;const S=showNow(t),X=(ROOMS.pub.x+9+M)*T,Y=(ROOMS
 // a hero's face: the real 3D figure with all it wears, drawn once and kept until something changes
 const faces=new Map();let fs_=null;
 function face3(h){const B=Chars3.body(h.c.race,h.c.id,h.c.sex,h.c.tint),gear={hat:isPriest(h)?'halo':'',chest:h.mail?'leather':isPriest(h)?'vestment':'',veil:h.veil?1:0,tat:h.c.race==='barbarian'?h.tat||0:0,note:h.pin?1:0,quiver:h.wp==='bow'||h.wp==='longbow'},key=[h.c.race,h.c.id,h.c.sex,h.c.tint,JSON.stringify(gear)].join();let c=faces.get(key);if(c)return c;
-  const S_=192;if(!fs_){const s=new THREE.Scene(),k=new THREE.DirectionalLight(0xfff2dc,2.5),f=new THREE.DirectionalLight(0xa8c8ff,1.1),r=new THREE.DirectionalLight(0xffd9a0,1.5);k.position.set(-2,3,4);f.position.set(4,1,2);r.position.set(1,3,-4);s.add(k,f,r,new THREE.HemisphereLight(0xffffff,0x8a7a6a,1.25));fs_={s,cam:new THREE.PerspectiveCamera(24,1,1,900),rt:new THREE.WebGLRenderTarget(S_,S_,{samples:4}),mat:new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})}}
+  const S_=384;if(!fs_){const s=new THREE.Scene(),k=new THREE.DirectionalLight(0xfff2dc,2.5),f=new THREE.DirectionalLight(0xa8c8ff,1.1),r=new THREE.DirectionalLight(0xffd9a0,1.5);k.position.set(-2,3,4);f.position.set(4,1,2);r.position.set(1,3,-4);s.add(k,f,r,new THREE.HemisphereLight(0xffffff,0x8a7a6a,1.25));fs_={s,cam:new THREE.PerspectiveCamera(24,1,1,900),rt:new THREE.WebGLRenderTarget(S_,S_,{samples:4}),mat:new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})}}
   const group=new THREE.Group(),add=(k,m)=>{const q=new THREE.Mesh(Kit3.get(k),fs_.mat);q.matrixAutoUpdate=false;q.matrix.copy(m);group.add(q)};Act3.person(add,{},B,{x:0,y:0,z:0,ry:.42,dt:.016,t:0,gear});
   fs_.s.add(group);group.updateMatrixWorld(true);const box=new THREE.Box3();for(const q of group.children){q.geometry.computeBoundingBox();const b=q.geometry.boundingBox.clone().applyMatrix4(q.matrix);if(b.max.x-b.min.x<40)box.union(b)}
   const hgt=box.max.y,look_=hgt*.76;fs_.cam.position.set(0,look_+6,hgt*1.52);fs_.cam.lookAt(0,look_,0);fs_.cam.updateMatrixWorld();
   const was=renderer.getRenderTarget(),au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(fs_.rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(fs_.s,fs_.cam);const px=new Uint8Array(S_*S_*4);renderer.readRenderTargetPixels(fs_.rt,0,0,S_,S_,px);renderer.setRenderTarget(was);renderer.shadowMap.autoUpdate=au;fs_.s.remove(group);
   const raw=canvas(S_,S_),q=raw.getContext('2d'),im=q.createImageData(S_,S_);for(let y=0;y<S_;y++)im.data.set(px.subarray((S_-1-y)*S_*4,(S_-y)*S_*4),y*S_*4);q.putImageData(im,0,0);
   // a dark outline all round, like everything else in the game
-  c=canvas(S_,S_);const o=c.getContext('2d'),dark=canvas(S_,S_),z=dark.getContext('2d');z.drawImage(raw,0,0);z.globalCompositeOperation='source-in';z.fillStyle='#1a120c';z.fillRect(0,0,S_,S_);for(let i=0;i<12;i++)o.drawImage(dark,Math.cos(i*.5236)*3.2,Math.sin(i*.5236)*3.2);o.drawImage(raw,0,0);if(faces.size>60)faces.clear();faces.set(key,c);return c}
+  c=canvas(S_,S_);const o=c.getContext('2d'),dark=canvas(S_,S_),z=dark.getContext('2d');z.drawImage(raw,0,0);z.globalCompositeOperation='source-in';z.fillStyle='#1a120c';z.fillRect(0,0,S_,S_);for(let i=0;i<12;i++)o.drawImage(dark,Math.cos(i*.5236)*5.6,Math.sin(i*.5236)*5.6);o.drawImage(raw,0,0);if(faces.size>40)faces.clear();faces.set(key,c);return c}
 const PLAIN3=new Set(['vbarrel','vbarrel2','vcrate','vhay','vhaycart','vcart','vwell','vboat','ipew','ialtar','iglass','ibar','ishelf','ibooks','itable','icarpet','iboard']);
 function townProp(d,t,N,lamp,V,view,ease_){const X=d.x,Z=d.y,Y=d.z||0;if(d.type==='pond')return true;if(d.type==='field'){if(view(d,150))prop('crop~'+(d.k||0),X,0,Z);return true}
   if(d.type==='bed'||d.type==='flower'||d.type==='mstall'||d.type==='bench'){if(view(d,50)){prop(d.type==='bench'?'bench':d.type+'~'+(d.k||0),X,0,Z,d.type==='flower'?hash(X|0,Z|0)*6:d.ry||0);if(d.type==='mstall'){const a=d.ry||0;if(d.race)person(d.race==='human'?'elf':'fox',d.race,d.sex,X-Math.sin(a)*24,8,Z-Math.cos(a)*24,t)}if(d.type==='mstall')lamp(X,40,Z+16,120,'#ffc46a',.1+.6*N)}return true}
@@ -656,7 +656,7 @@ function frame(t){
   if(floorMesh&&!forest&&!inside&&fancy&&talkK<.05){floorMesh.visible=false;flats.mesh.visible=false;Object.assign(camM,{left:-hw,right:hw,top:hh,bottom:-hh});camM.updateProjectionMatrix();camM.position.set(sx+dir[0]*2600,-sy-dir[1]*2600,sz+dir[2]*2600);camM.up.set(-ux,cp,-uz);camM.lookAt(sx,-sy,sz);
     renderer.setRenderTarget(mirror);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,camM);floorMesh.visible=flats.mesh.visible=true;renderer.shadowMap.autoUpdate=false}
   renderer.setRenderTarget(rt);renderer.setClearColor(inside?0x0a0705:forest?0x0b141c:0x0a1a18,1);renderer.clear();renderer.render(scene,cam3);post.uniforms.tS.value=sun.shadow.map.texture;post.uniforms.mS.value.copy(sun.shadow.matrix);renderer.setRenderTarget(null);renderer.render(postScene,postCam);
-  g.clearRect(0,0,VW,VH);weather(sky,t,V);drawLabels();{const k=1-(performance.now()-doorFade)/500;if(k>0)Rplain('rgba(0,0,0,'+Math.min(1,k*1.4)+')',0,0,VW,VH)}
+  g.clearRect(0,0,VW,VH);weather(sky,t,V);hudPen();drawLabels();{const k=1-(performance.now()-doorFade)/500;if(k>0)Rplain('rgba(0,0,0,'+Math.min(1,k*1.4)+')',0,0,VW,VH)}
   if(t<noteT&&talkK<.1&&!inside){text(typeof note==='function'?note():note,VW/2,VH-20,16,'#f6c945','center')}
 }
 // falling rain, snow, fog and whiteout, drawn on the front canvas

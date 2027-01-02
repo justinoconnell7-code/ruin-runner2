@@ -5,6 +5,10 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 117 | Jan 2 | Essence art: 12 animated designs in any colour, in essences/ (not in the game yet, rules still open) |
+| 116 | Jan 2 | Every screen piece can be dragged, resized or hidden (Settings: Move and resize pieces), plus one size slider for everything. Saved in the browser. Messages are now centred and full size |
+| 115 | Jan 2 | Six new portrait designs (Crest, Banner, Plate, Gem, Potion, Ring) next to the old medal, picked from pictures in Settings. Your own portrait is big, the others smaller, in a row or a column |
+| 114 | Jan 2 | Interface drawn on its own canvas at the screen's real sharpness: portraits, words, name tags and maps are no longer blurry |
 | 113 | Jan 2 | The town is built while the title screen is up and kept between visits, so Play starts in about 0.2 seconds (was 2.4) with a soft fade. Names, speech and signs over heads are drawn sharp on top and never go dark | `warmUp`, `townW`, `townG`, `label` |
 | 112 | Jan 2 | Every people's leader has a camp beside the road: yurts, flower shrine, forge, bone tents. Two wells in every ward, mailboxes, two postmen, sellers of flowers and bread, a town crier. Shops and stalls have silly names. Portal is slimmer and much taller. Mage tower moved off the ring road, nothing decorative may stand on a street. Townsfolk keep out of each other. Benches can be sat on | `outfit`, `HELP`, `JOBS`, `outdoorSeats` |
 | 111 | Jan 2 | The guild hall is 63 x 18 tiles: 16 long tables, bar, stage, kitchen, quest boards, hire corner, queue at the desk. Players and their party can sit; a waiter comes and takes orders (water free, ale 20, wine 40, bread 30, stew 50, chicken 90, pie 45 souls). Food has no effect on fighting. A band plays music and three short plays are acted in turn. Full temple, priests, choir; more mages in the tower | `peopleRooms`, `TABLES`, `MENU`, `tavernTick`, `PLAYS`, `tune` in 3d/view3d.js |

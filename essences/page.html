@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ruin Runner essences</title>
+<style>
+:root{--ink:#0c0a12;--card:#16131f;--line:#2b2638;--text:#efe9dc;--dim:#a9a1b6;--gold:#f2c84a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#211a33,#0c0a12 70%);color:var(--text);font:16px/1.5 ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}h1{font-size:34px;margin:0 0 4px;letter-spacing:.01em}p{margin:0 0 14px;max-width:68ch}.dim{color:var(--dim)}
+.top{display:grid;grid-template-columns:minmax(280px,440px) 1fr;gap:28px;align-items:center;margin:18px 0 26px}.stage{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:16px;background:radial-gradient(circle at 50% 55%,#1c172b,#0d0b14 75%);overflow:hidden}
+canvas{width:100%;height:100%;display:block}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block}.card:hover{border-color:#5a4f78}.card:focus-visible{outline:3px solid var(--gold)}.card[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.pic{aspect-ratio:1;background:radial-gradient(circle at 50% 55%,#1a1628,#0e0c15 75%)}.cap{padding:8px 12px 12px;display:flex;gap:10px;align-items:baseline}.num{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}.cap b{font-size:17px}
+h2{font-size:23px;margin:0 0 6px}.ctl{display:grid;gap:14px;margin-top:18px;max-width:460px}.ctl label{display:grid;gap:6px;font-size:14px;color:var(--dim)}input[type=range]{width:100%;accent-color:var(--gold)}#hue{appearance:none;height:14px;border-radius:9px;background:linear-gradient(90deg,#f33,#fc3,#3f6,#3cf,#63f,#f3c,#f33)}#hue::-webkit-slider-thumb{appearance:none;width:22px;height:26px;border-radius:7px;background:#fff;border:3px solid #16131f}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{font:inherit;font-size:14px;color:var(--text);background:#211c30;border:1px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer;min-height:40px}.seg button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1408;font-weight:700}
+section{margin-top:40px}ol{padding-left:22px;max-width:74ch}li{margin-bottom:8px}#none{display:none;padding:12px;border:1px solid #a33;border-radius:10px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.top{grid-template-columns:1fr}}@media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}h1{font-size:27px}}
+</style></head><body><main>
+<h1>Essences</h1><p class="dim">Twelve souls, all moving. Click one to see it big, then slide the colour. Shape and colour are separate, so any of them can be any colour.</p><p id="none">This browser does not give the page 3D graphics, so the essences cannot move here.</p>
+<div class="top"><div class="stage"><canvas id="big"></canvas></div><div><h2 id="name"></h2><p id="about"></p>
+<div class="ctl"><label>Colour of every essence <input id="hue" type="range" min="0" max="360" value="0" aria-label="Turn the colour of every essence"></label>
+<div class="seg" id="look"><button data-p="0" aria-pressed="true">Clean</button><button data-p="1" aria-pressed="false">Game pixels</button></div><div class="seg"><button id="own">Back to their own colours</button></div></div></div></div>
+<div class="grid" id="grid"></div>
+<section><h2>How one is made</h2><ol><li><b>Glow.</b> A soft halo that breathes slowly, so it lights up whatever it floats over.</li><li><b>Far wisps.</b> The back half of each ribbon, the flame on top and the tail, drawn behind the orb.</li><li><b>The orb.</b> A real ball that turns. The light inside is folded smoke, brightest low down, with one clean highlight.</li><li><b>Near wisps.</b> The front half of each ribbon, so they truly pass round the orb. Each has a head and a tail. The tail flutters and tears, the head stays smooth.</li><li><b>Ink edge.</b> A thin dark line round every shape, like the art in your picture and like the heroes in the game.</li><li><b>Torn bits and stars.</b> Small flames that come loose, and four-pointed glints.</li></ol>
+<h2>What sets them apart</h2><p>Each essence is the same recipe with its own numbers: how many ribbons, how thick, how fast they twirl, how ragged, how tall the flame is, what the heart is made of, and five tones of one colour (ink, deep, main, light, near white).</p></section>
+</main><script>
+const GLSL=/*GLSL*/,V=/*VARIANTS*/;
+const gc=document.createElement('canvas'),gl=gc.getContext('webgl',{premultipliedAlpha:true,alpha:true,preserveDrawingBuffer:true});
+const grid=document.getElementById('grid'),big=document.getElementById('big'),hueIn=document.getElementById('hue');let sel=0,shift=0,pix=0;
+const tiles=V.map((v,i)=>{const b=document.createElement('button');b.className='card';b.innerHTML='<div class="pic"><canvas></canvas></div><div class="cap"><span class="num">'+(i+1)+'</span><b>'+v[0]+'</b></div>';b.onclick=()=>pick(i);grid.append(b);return b});
+function pick(i){sel=i;document.getElementById('name').textContent=(i+1)+'. '+V[i][0];document.getElementById('about').textContent=V[i][1];tiles.forEach((t,j)=>t.setAttribute('aria-pressed',j===i))}pick(0);
+hueIn.oninput=()=>shift=+hueIn.value;document.getElementById('own').onclick=()=>{shift=0;hueIn.value=0};document.querySelectorAll('#look button').forEach(b=>b.onclick=()=>{pix=+b.dataset.p;document.querySelectorAll('#look button').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+const hsl=(h,s,l)=>{h=((h%360)+360)%360;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0),f(8),f(4)]};
+if(!gl)document.getElementById('none').style.display='block';else{
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,GLSL));gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(pr,'a'),2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n),u={};for(const n of['uR','uT','uSeed','uPix','uDeep','uMid','uLite','uWisp','uInk','uA','uB','uC'])u[n]=U(n);
+function paint(i,cv,t,cap){const d=Math.min(cap,devicePixelRatio||1),s=Math.max(32,Math.round(cv.clientWidth*d));if(!s)return;if(cv.width!==s){cv.width=cv.height=s}if(gc.width<s||gc.height<s){gc.width=gc.height=s}
+  const v=V[i],h=v[2]+shift,k=v[3]+shift,S=v[4],D=v[5];gl.viewport(0,0,s,s);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(u.uR,s,s);gl.uniform1f(u.uT,t+i*3.1);gl.uniform1f(u.uSeed,i*1.37+.5);gl.uniform1f(u.uPix,pix?Math.max(2,s/96):0);
+  gl.uniform3fv(u.uDeep,hsl(h+8,S*.95,D?.16:.27));gl.uniform3fv(u.uMid,hsl(h,S,D?.45:.53));gl.uniform3fv(u.uLite,hsl(k,S,.76));gl.uniform3fv(u.uWisp,hsl(k,S*.9,.95));gl.uniform3fv(u.uInk,hsl(h+12,S*.8,.13));gl.uniform4fv(u.uA,v[6]);gl.uniform4fv(u.uB,v[7]);gl.uniform4fv(u.uC,v[8]);
+  gl.drawArrays(gl.TRIANGLES,0,3);const c=cv.getContext('2d');c.clearRect(0,0,s,s);c.drawImage(gc,0,gc.height-s,s,s,0,0,s,s)}
+const seen=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>{const i=tiles.indexOf(e.target);e.isIntersecting?seen.add(i):seen.delete(i)}));tiles.forEach(t=>io.observe(t));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let n=0;window.shot=t=>{paint(sel,big,t,2);tiles.forEach((b,i)=>paint(i,b.querySelector('canvas'),t,1.5))};
+(function loop(ms){const t=still?4:ms/1000;n++;paint(sel,big,t,2);for(const i of seen)if((i+n)%2===0||n<4)paint(i,tiles[i].querySelector('canvas'),t,1.5);if(!still||n<4||true)requestAnimationFrame(loop)})(0)}
+</script></body></html>
