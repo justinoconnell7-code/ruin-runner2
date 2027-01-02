@@ -155,13 +155,14 @@ var Chars3=(()=>{const V=Kit3.V,G_=Kit3.GLOW;
   const made=new Set(),part=(key,draw)=>{if(!made.has(key)){made.add(key);Kit3.add(key,k=>{k.ink=pen(k,'bevel');draw(k);for(let i=0;i<k.c.length;i++)k.c[i]=Math.min(1,k.c[i]*1.02)})}return key};
   // gear: {mail, veil, hook, tat, quiver, hat, chest}
   const PART={
-    leg:(B,g)=>part(['c~leg',B.id,g.chest].join('~'),k=>{const{b,d}=k.ink,A=CHEST[g.chest],low=A?A.low:B.r.low,bare=B.race==='goblin'||B.race==='ghoul',boot=A?A.boot:B.race==='goblin'?INK:B.race==='ghoul'?W:BOOT,y=-B.leg,lw=B.lw;
-      b(0,y+B.leg*.34,0,lw-.3,B.leg*.72,lw,low);b(0,y,.5,lw+.2,bare?1.5:1.9,lw+1.3,boot);if(!bare)b(0,y+1.2,0,lw,B.leg*.34,lw+.3,boot);if(B.race==='barbarian'&&!A)d(0,y+B.leg*.42,0,lw+.3,1.1,lw+.5,'#d9c9a0')}),
-    torso:(B,g)=>part(['c~torso',B.id,g.chest,g.veil,g.hook,g.tat,g.quiver,g.note].join('~'),k=>{const{b,d}=k.ink,A=CHEST[g.chest],{w,h}=B;
+    leg:(B,g)=>part(['c~leg',B.id,g.chest,g.boots].join('~'),k=>{const{b,d}=k.ink,A=CHEST[g.chest],low=A?A.low:B.r.low,bare=B.race==='goblin'||B.race==='ghoul',boot=A?A.boot:B.race==='goblin'?INK:B.race==='ghoul'?W:BOOT,y=-B.leg,lw=B.lw;
+      b(0,y+B.leg*.34,0,lw-.3,B.leg*.72,lw,low);b(0,y,.5,lw+.2,bare?1.5:1.9,lw+1.3,boot);if(!bare)b(0,y+1.2,0,lw,B.leg*.34,lw+.3,boot);if(B.race==='barbarian'&&!A)d(0,y+B.leg*.42,0,lw+.3,1.1,lw+.5,'#d9c9a0');if(g.boots){b(0,y+.2,.5,lw+.5,2.1,lw+1.6,'#7a4a26');b(0,y+B.leg*.36,0,lw+.5,1,lw+.7,'#e0ab3e');for(const q of[-.9,.9])d(q,y+.2,lw*.5+1.5,.6,.9,1,'#dfe6ee')}}),
+    torso:(B,g)=>part(['c~torso',B.id,g.chest,g.veil,g.hook,g.picks,g.tat,g.quiver,g.note].join('~'),k=>{const{b,d}=k.ink,A=CHEST[g.chest],{w,h}=B;
       (A||{draw:OUT[OUT[B.race]&&['goblin','ghoul','zombie'].includes(B.race)?B.race:B.cls]}).draw(k,w,h,B.leg,B.r,B.f);
       if(g.veil){d(0,h-1.6,3,2.2,2.2,.6,GOLD);d(0,h-1.2,3.3,1.1,1.1,.5,'#9ff4ff',G_)}
       if(g.note){k.push(-w*.3,1.2,3.3,0,.06,.16);d(0,-.6,0,2.8,3.6,.4,'#f4ead0');for(let i=0;i<3;i++)d(0,.3+i*.9,.2,1.9,.35,.3,'#8a6a42');k.pop()}
       if(g.hook){k.push(w*.52,.4,-.6,0,0,Math.PI/2);for(const q of[0,.8])k.tube(0,q,0,2.2-q*.5,2.2-q*.5,.7,'#d9b57a',{sides:8});k.pop();for(const s of[-1,0,1])pole(k,[w*.56,-.8,-.6],[w*.62+Math.abs(s)*.2,-3,-.6+s*1.6],.35,S3,{sides:4})}
+      if(g.picks)for(const s of[-1,1]){k.push(s*w*.2,2.6,-3.3,0,0,s*.7);b(0,-3,0,.9,8,.9,BOOT);b(0,4.6,0,5,1,1,'#c9d2da');k.pop()}
       if(g.tat)for(const s of[-1,1]){const c=g.tat&1?'#ff6a4a':g.tat&2?'#8fd0ff':'#9dff9a';for(let i=0;i<3;i++)d(s*(1.2+i*1.1),h-2.6-i*.9,2.95,1.1,.7,.3,c,G_*.7)}
       if(g.quiver){k.push(1.6,1.4,-3.3,0,0,-.35);b(0,0,0,2.6,7,2.2,BOOT);d(0,5.6,0,2.9,1,2.5,GOLD);for(const x of[-.7,0,.7]){d(x,6.8,0,.4,2.2,.4,'#c99a5b');d(x,8.2,0,.9,1.4,.3,'#8fe07a')}k.pop()}}),
     head:(B,g)=>part(['c~head',B.id,g.hat].join('~'),k=>{const H=HEAD[g.hat];k.push(0,0,0,0,0,0,P.head*(B.race==='goblin'||B.race==='ghoul'?1.12:1));if(!['fox','goblin','ghoul'].includes(B.race))face.base(k,B.r);if(!['fox','goblin','ghoul','zombie'].includes(B.race))face.eyes(k);face[B.race](k,B.r,H?H.cover:0,B.f);if(H)H.draw(k);k.pop()}),

@@ -222,6 +222,9 @@ html,body{margin:0;height:100%;background:#0d1512;overflow:hidden;touch-action:n
 #sheet .hero h3{margin:4px 0 3px;font-size:11px}
 #sheet .hero .head{margin:0 0 4px;gap:10px}
 #sheet .slot.full{opacity:1!important;border-image:none!important;border:2px solid #c9952e!important;background:radial-gradient(circle,#2a2238,#120e1a)!important;overflow:hidden;box-sizing:border-box}#sheet canvas.ess{width:135%;height:auto;flex:none;image-rendering:auto}#sheet .slot.full canvas.ess{width:52px!important;height:52px!important}#sheet .esst{margin:3px 0;font-size:12px;line-height:1.25}#bag .cell:has(canvas.ess){background:radial-gradient(circle,#2a2238,#120e1a)!important;border-image:none!important;border:2px solid #c9952e!important;overflow:hidden;opacity:1!important}#bag canvas.ess{width:100%;height:100%;display:block;image-rendering:auto;transform:scale(1.3)}
+#bag{width:min(860px,calc(100% - 96px),calc((100vh - 130px) * 1.9))!important;opacity:.97!important}#bag button.cell.cell{position:relative;min-width:0!important;min-height:0!important;width:100%;aspect-ratio:1;padding:0!important;margin:0!important;border:2px solid #8a5f38!important;border-image:none!important;border-radius:6px!important;background:#d9b47c!important;box-shadow:inset 0 2px 5px rgba(60,30,8,.45);opacity:1!important;cursor:grab;touch-action:none;transform:none!important}#bag button.cell.empty{background:rgba(160,112,62,.28)!important;border-color:rgba(138,95,56,.5)!important;cursor:default}#bag button.cell:not(.empty):hover{border-color:#f6c945!important}#bag .cell.over{border-color:#3f8f3a!important;box-shadow:0 0 0 3px rgba(80,190,70,.55)!important}#bag .cell.bad{border-color:#b8332a!important;box-shadow:0 0 0 3px rgba(200,50,40,.5)!important}#bag .cell.fits{box-shadow:0 0 0 3px rgba(246,201,69,.8)!important}#bag .cell.away .it{opacity:.25}#bag .it{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}#bag .it img{width:68%!important;height:68%!important}#bag .it canvas.ess{width:118%;height:118%;transform:none}#bag .it:has(canvas.ess){background:radial-gradient(circle,#2a2238,#120e1a);overflow:hidden;border-radius:4px}#bag .it b{position:absolute;right:3px;bottom:1px;font-size:13px!important;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}.ghost{position:fixed;z-index:60;width:54px;height:54px;transform:translate(-50%,-50%) scale(1.1);pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 6px 6px rgba(0,0,0,.55))}.ghost img{width:42px;height:42px;image-rendering:pixelated}.ghost canvas{width:64px;height:64px}.ghost.out::after{content:'Drop';position:absolute;top:100%;background:#b8332a;color:#fff;font:12px Runestone,monospace;padding:1px 7px;border-radius:5px}
+#bag .wear{display:grid;grid-template-columns:minmax(44px,1fr) minmax(0,3.4fr) minmax(44px,1fr);gap:8px;align-items:center}#bag .wcol{display:grid;gap:6px}#bag .worn small{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:9px;line-height:1.1;color:#5f3d22;padding:2px;overflow-wrap:anywhere}#bag .doll{position:relative;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,rgba(246,201,69,.35),rgba(90,54,24,.42) 62%,rgba(60,34,14,.5));box-shadow:inset 0 0 16px rgba(50,24,6,.5)}#bag canvas.hero{display:block;width:100%;aspect-ratio:1/1.05;object-fit:cover;cursor:ew-resize;touch-action:none}#bag .turn{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:0 4px 4px;color:#ffe9a0;text-shadow:0 1px 2px #000}#bag .turn button{min-width:34px!important;min-height:30px!important;padding:0 6px!important;margin:0!important}#bag .nums b{white-space:nowrap}#bag .page.left{display:flex;flex-direction:column;justify-content:center}#bag .chead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:16px}#bag .page.right>small{display:block;margin-top:8px;text-align:center}#bag .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}#bag .nums small,#bag .ebox small{display:block;font-size:11px;color:#7a5230}#bag .nums b{font-size:14px;color:#3b2314}#bag .ebox{margin-top:8px}#bag .ebox .slots{display:flex!important;flex-wrap:wrap;gap:5px!important}#bag .ebox .slot{width:36px;height:36px;box-sizing:border-box;border:2px solid rgba(138,95,56,.5);border-radius:6px;font-size:0;background:rgba(160,112,62,.28);overflow:hidden;display:grid;place-items:center}#bag .ebox .slot.full{border-color:#c9952e;background:#120e1a}#bag .ebox canvas.ess{width:46px;height:46px;transform:none}
+@media (max-width:640px){#bag .page+.page{order:-1}#bag .pages{display:flex!important;flex-direction:column}#bag{width:calc(100% - 40px)!important}}
 #sheet .hero .slots{margin:3px 0;gap:4px}
 #sheet .hero .slot{width:38px;height:34px;font-size:8px;border-width:5px!important;border-image-width:5px!important}
 #sheet .hero p{margin:5px 0;font-size:11px}
@@ -336,7 +339,7 @@ try{Object.assign(SETTINGS,JSON.parse(localStorage.getItem('ruin-runner-settings
 // Stat page. Starting numbers are a first draft to tune. Rows with a number 0-4 are the ones that
 // already change gameplay (they are the attributes points are spent on); the rest only display for now.
 const STAT_PAGE={
-  'Core & Physical':[['Strength',0],['Agility',1],['Endurance',2],['Dexterity',4],['Flexibility'],['Height','ft'],['Weight','lb'],['Bone Density'],['Bone Strength'],['Cutting Force'],['Leg Power'],['Leaping Power']],
+  'Core & Physical':[['Strength',0],['Agility',1],['Endurance',2],['Dexterity',4],['Accuracy','acc'],['Flexibility'],['Height','ft'],['Weight','lb'],['Bone Density'],['Bone Strength'],['Cutting Force'],['Leg Power'],['Leaping Power']],
   'Resistances & Tolerances':[['Physical Resistance',3],['Magic Resistance'],['Mana Resistance'],['Cold Resistance'],['Dark Resistance'],['Ground Resistance'],['Solar Resistance']]};
 const DRAFT={ // Flexibility, Height (inches), Weight (lb), Bone Density, Bone Strength, Cutting Force, Leg Power, Leaping Power
   elf:[8,71,137,3,3,4,6,7],barbarian:[3,78,276,7,8,8,7,4],dwarf:[2,53,187,9,9,6,5,2],fox:[9,55,84,2,3,3,6,8],
@@ -402,6 +405,8 @@ const rngOf=h=>reachOf(h)*(1+.05*h.add[4])*(hasEss(h,'archer')?ESS_RANGE:1);
 // mages start weak and grow into their power: 45% at level 1, full strength at level 6
 const magePow=h=>Math.min(1,.45+.11*(h.lv-1)),mageArea=h=>.6+.4*magePow(h);
 const dmgOf=h=>(h.wp==='staff'?magePow(h):1)*wpn(h).dmg*(1+.1*h.add[0])*(h.whet?1.2:1)*(h.tat&1?1.25:1);
+// Accuracy comes from Dexterity: bow and crossbow shots stray by up to this share of a wide miss. Spells and blows are not affected
+const ACCURACY={base:70,dex:3,top:99,miss:.34,longbow:4,crossbow:6},accuracy=h=>Math.min(ACCURACY.top,ACCURACY.base+ACCURACY.dex*(SHEET[h.c.race].base[4]+h.add[4])+(ACCURACY[h.wp]||0));
 const armor=h=>Math.max(.35,1-.05*h.add[3]-(h.mail?.15:0)-(h.tat&2?.15:0));
 const spent=a=>a.reduce((x,y)=>x+y,0);
 const foeHp=()=>10+(floor-1)*4;
@@ -1023,8 +1028,8 @@ const SHOPS=[{v:'armour',sign:'ARMOUR',name:'PLATE EXPECTATIONS',at:[61,46],col:
   {v:'gear',sign:'GEAR',name:'STUFF AND THINGS',at:[71,46],col:'#4f7d3a',race:'human',cls:'elf',sex:'m'},
   {v:'potion',sign:'POTIONS',name:'GULP!',at:[75,47],col:'#7a4f96',race:'elf',cls:'fox',sex:'f'},
   // the same wares again on the guild's side of the square
-  {v:'armour',sign:'ARMOUR',name:'PLATE EXPECTATIONS',at:[60,68],col:'#3f6fa8',race:'human',cls:'dwarf',sex:'f'},
-  {v:'gear',sign:'GEAR',name:'STUFF AND THINGS',at:[72,68],col:'#4f7d3a',race:'fox',cls:'elf',sex:'m'}];
+  {v:'armour',sign:'ARMOUR',name:'PLATE EXPECTATIONS',at:[60,68],ry:Math.PI,col:'#3f6fa8',race:'human',cls:'dwarf',sex:'f'},
+  {v:'gear',sign:'GEAR',name:'STUFF AND THINGS',at:[72,68],ry:Math.PI,col:'#4f7d3a',race:'fox',cls:'elf',sex:'m'}];
 let shops=[];
 const shopNear=h=>shops.find(o=>dst(o,h)<52);
 let portal=null,floorLeft=0,buildings=[],npcs=[],npcOpen=null,shopVendor='merchant',loot=[0,0,0],quests=[],cnt=[0,0,0,0,0,0,0,0];
@@ -1068,17 +1073,32 @@ const CANAL={rx:36,ry:27,w:2.7};   // inner edge, and how wide the water is
 // fixed buildings: [people, middle x, middle y, width of the front, depth, which way the front looks (0 south, 1 east, 2 north, 3 west), floors, shade, sign]
 const HOUSES=[['shop',48,40.5,5,5,0,3,0,"DOUGH YOU LOAF ME"],['shop',53,40.5,5,5,0,2,3,"SEW WHAT"],['shop',58,40.5,5,5,0,3,2,"BOOK IT, BORIS"],['shop',74,40.5,5,5,0,3,1,"BLING IT ON"],['shop',79,40.5,5,5,0,2,0,"GRATE EXPECTATIONS"],['shop',84,40.5,5,5,0,3,3,"WENDY'S WIND-UPS"],
   ['shop',42.5,55.5,6,5,1,3,2,"BANG BANG BROCK'S"],['shop',88.5,59.5,6,5,3,3,1,"MIKEY'S MEATS"],['shop',50.5,72,5,5,1,3,3,"PANTS BY PAULINE"],['shop',50.5,77,5,5,1,2,0,"SOLE MATES"],['shop',81.5,72,5,5,3,3,1,"TONY'S FISHIES"],['shop',81.5,77,5,5,3,2,2,"LETTUCE EAT"]];
-const ROOMS={church:{x:4,y:116,w:16,h:15,name:'The temple'},pub:{x:33,y:116,w:63,h:18,view:13,name:'The guild hall'},tower:{x:108,y:116,w:13,h:13,name:"The archmage's study"}};
+const ROOMS={church:{x:4,y:116,w:16,h:15,name:'The temple'},pub:{x:33,y:116,w:63,h:18,view:13,name:'The guild hall'},tower:{x:108,y:116,w:13,h:13,name:"The archmage's study"},home:{x:22,y:116,w:9,h:8,name:'Your home'},inn:{x:98,y:116,w:7,h:6,name:'Your room'}};
 // doors: where you step in from the street (tile), and which room it is
-const DOORS=[{room:'church',at:[66,24.7],hint:'enter the temple'},{room:'pub',at:[66,70.3],hint:'enter the guild hall',out:-1},{room:'pub',at:[66,79.8],hint:'enter the guild hall'},{room:'tower',at:[36.5,88.7],hint:"enter the archmage's tower"}];
+const DOORS=[{room:'church',at:[66,24.7],hint:'enter the temple'},{room:'pub',at:[66,70.3],hint:'enter the guild hall',out:-1},{room:'pub',at:[66,79.8],hint:'enter the guild hall'},{room:'tower',at:[36.5,88.7],hint:"enter the archmage's tower"},{room:'inn',at:[68.5,119.3],hint:'go up to your room'},{room:'home',at:[0,0],hint:'go in',dir:[0,1]}];
 const roomOf=o=>{if(floor||!o)return null;const x=o.x/T-M,y=o.y/T-M;if(y<TOWN.h)return null;for(const k in ROOMS){const q=ROOMS[k];if(x>=q.x-1&&x<=q.x+q.w+1&&y>=q.y-1&&y<=q.y+q.h+2)return k}return null};
 const TABLES=[9,14].flatMap(y=>[2,9,16,23,35,42,49,56].map(x=>[x,y]));   // long tables in the guild hall: left end, middle row
 const tpx=([x,y])=>({x:(x+M)*T,y:(y+M)*T}),exitOf=k=>({x:(ROOMS[k].x+ROOMS[k].w/2+M)*T,y:(ROOMS[k].y+ROOMS[k].h-.35+M)*T});
 // the door next to somebody: {to:'church'} going in, {out:'church'} coming out
-const doorNear=h=>{if(floor||!h)return null;const k=roomOf(h);if(k)return dst(exitOf(k),h)<40?{out:k,hint:'go outside'}:null;const d=DOORS.find(d=>dst(tpx(d.at),h)<46);return d?{to:d.room,hint:d.hint}:null};
-function useDoor(h,k){const inn=k[0]==='>',room=k.slice(1),q=ROOMS[room];if(!q)return;const d=DOORS.find(d=>d.room===room),way=inn?1:-(d.out||1),at=inn?{x:exitOf(room).x,y:exitOf(room).y-34}:{x:tpx(d.at).x,y:tpx(d.at).y+22*(d.out||1)};
+const doorNear=h=>{if(floor||!h)return null;const k=roomOf(h),d=DOORS.find(d=>dst(tpx(d.at),h)<(k?34:46)&&roomOf(tpx(d.at))===k);if(d)return{to:d.room,hint:locked(d.room)?d.room==='home'?'look at the house for sale':G.inn?'pay the rent for your room':'ask about a room upstairs':d.room==='home'?'go into your home':d.hint};return k&&dst(exitOf(k),h)<40?{out:k,hint:k==='inn'?'go downstairs':'go outside'}:null};
+// ---- A place of your own (single player): a house by the bakery you can buy, or a room over the tavern you rent. Both have a bed and a chest ----
+const HOME_PRICE=60000,RENT=500,STORE={home:42,inn:18};
+const locked=k=>k==='home'?!G.home:k==='inn'?!G.inn||G.inn.due>0:false;
+const THINGS={home:{bed:[1.7,3.4],chest:[7.4,2.1]},inn:{bed:[1.6,3.2],chest:[5.6,2.1]}};
+const thingNear=h=>{const k=roomOf(h),q=THINGS[k];if(!q)return null;const d=n=>dst(tpx([ROOMS[k].x+q[n][0],ROOMS[k].y+q[n][1]]),h);return d('chest')<44?{k,what:'chest',hint:'open your chest'}:d('bed')<52?{k,what:'bed',hint:k==='inn'?'sleep, or give up the room':'sleep'}:null};
+function useThing(q){if(q.what==='chest'){bagStore=q.k;toggleBag(true)}else openNpc('bed')}
+function sleep(){const h=(13+envT/DAY*24)%24;envT+=((7-h+24)%24)/24*DAY;for(const o of party)if(o.hp>0){o.hp=maxHp(o);o.mp=maxMp(o);o.poison=0}doorFade=performance.now()+500;toggleSheet(false);saveGuild();say('You slept until morning. Everybody is at full health')}
+function payRent(){if(!G.inn)return;G.inn.due+=RENT;if(souls>=G.inn.due){souls-=G.inn.due;G.news.push('Rent for your room: '+G.inn.due+' souls');G.inn.due=0}else G.news.push('You could not pay '+G.inn.due+' souls of rent. Your room stays shut until you do')}
+function renderDeed(){const box=$('box'),k=npcOpen;box.className='';box.textContent='';sheetSig=npcSig(party[lead]);const list=el('div',undefined,'shop'),row=(a,b,c,f,off)=>{const w=el('div');w.append(el('b',a),el('br'),el('small',b));list.append(w,button(c,f,off))};let title,text_;
+  if(net.on){title='Not in the online world';text_='Homes and rooms are for single player for now.'}
+  else if(k==='home'){title='House for sale';text_='Good timber, flowers in the windows, next door to the bakery and a short walk from the portal.';row('Buy the house','Yours for good. A bed, a hearth and a chest with '+STORE.home+' squares. You come back here after every trip.',HOME_PRICE.toLocaleString('en-US')+' souls',()=>{if(souls<HOME_PRICE||G.home)return;souls-=HOME_PRICE;G.home={items:[],cells:[]};toggleSheet(false);saveGuild();say('The house is yours. Welcome home')},souls<HOME_PRICE)}
+  else if(k==='inn'){title='A room upstairs';if(G.inn){text_='Bram holds your room, with everything in it, until the rent is paid.';row('Rent owed','Nothing of yours is lost.','Pay '+G.inn.due,()=>{if(souls<G.inn.due)return;souls-=G.inn.due;G.inn.due=0;toggleSheet(false);saveGuild();say('The room is open again')},souls<G.inn.due)}
+    else{text_='Small, warm, and right over the tavern. The music comes through the floor.';row('Rent the room','A bed and a chest with '+STORE.inn+' squares. '+RENT+' souls now, and '+RENT+' again each time you come home from a trip.',RENT+' souls',()=>{if(souls<RENT||G.inn)return;souls-=RENT;G.inn={items:[],cells:[],due:0};toggleSheet(false);saveGuild();say('The room is yours. Up the stairs')},souls<RENT)}}
+  else{const room=roomOf(P);title='Your bed';text_='';row('Sleep','Wake at seven in the morning with everybody at full health.','Sleep',sleep);if(room==='inn'&&G.inn){const n=G.inn.items.length;row('Give up the room',n?'Empty your chest first.':'No more rent. You can always ask again.','Give up',()=>{if(G.inn.items.length)return;toggleSheet(false);useDoor(P,'<inn');G.inn=null;saveGuild();say('You gave the key back')},n>0)}}
+  box.append(el('h2',title),el('p',text_),list,button('Close (Esc)',()=>toggleSheet(false)))}
+function useDoor(h,k){const inn=k[0]==='>',room=k.slice(1),q=ROOMS[room];if(!q)return;const d=DOORS.find(d=>d.room===room),way=inn?1:-(d.out||1),at=!inn&&d.dir?{x:tpx(d.at).x+d.dir[0]*30,y:tpx(d.at).y+d.dir[1]*30}:inn?{x:exitOf(room).x,y:exitOf(room).y-34}:{x:tpx(d.at).x,y:tpx(d.at).y+22*(d.out||1)};
   const who=net.on?[h]:party;who.forEach((o,i)=>{if(o.hp<=0)return;const a=o===h?0:(i+1)*1.3,rr=o===h?0:24;o.x=at.x+Math.cos(a)*rr;o.y=at.y-Math.abs(Math.sin(a))*rr*way;if(hits(o.x,o.y,9)){o.x=at.x;o.y=at.y}o.ai=null;if(net.on)o.kn=(o.kn+1)%1000});
-  doorFade=performance.now();if(!net.on||h===P)say(inn?q.name:'Back outside')}
+  doorFade=performance.now();if(!net.on||h===P)say(inn?q.name:room==='inn'?'The guild hall':'Back outside')}
 let doorFade=-1e9;
 // ---- life indoors: who sits where, seats for players, waiters, food and the stage ----
 let INN=[],SEATS=[],TAV=null;
@@ -1094,10 +1114,10 @@ function peopleRooms(){INN=[];SEATS=[];let sd=4711;const r=()=>(sd=(sd*16807)%21
   // the long tables: most seats taken, four tables near the door left open for you
   TABLES.forEach(([a,b],i)=>{const open=[3,4,11,12].includes(i)?.3:.8;for(const side of[0,1])for(let n=0;n<4;n++){const x=a+.72+n*1.19,q=seat('pub',x,b+(side?1.42:-.42),side?Math.PI:0,x,b+(side?2.45:-1.5));if(r()<open){const act=pk(['drink','drink','eat','eat','talk','talk','cheer','laugh',r()<.25?'sleep':'drink']);q.by=add('pub',x,b+(side?1.42:-.42),{ry:side?Math.PI:0,z:10,sit:1,act,say:'table'})}}});
   // the bar: stools, barkeepers, one regular who sings along
-  for(let i=0;i<9;i++){const x=16.9+i*1.28,q=seat('pub',x,3.75,Math.PI,x,4.85,{z:13,bar:1});if(r()<.66)q.by=add('pub',x,3.75,{ry:Math.PI,z:13,sit:1,act:pk(['drink','drink','talk','sleep']),say:'bar'})}
+  for(let i=0;i<15;i++){const x=18+(i/5|0)*4+(-51+i%5*25.6)/32,q=seat('pub',x,3.86,Math.PI,x,4.95,{z:19,bar:1});if(r()<(i%3?.5:.35))q.by=add('pub',x,3.86,{ry:Math.PI,z:19,sit:1,act:pk(['drink','drink','talk','sleep']),say:'bar'})}
   for(const [x,sex] of[[18.6,'f'],[22.3,'m'],[26,'f']])add('pub',x,1.75,{ry:0,race:pk(['human','dwarf','human']),cls:'dwarf',sex,gear:{chest:'apron'},act:'pour',keep:1});
   // the queue at the guildmaster's desk and a clerk beside him
-  for(let i=0;i<7;i++)add('pub',34.3+i*1.15,5.05+(i%2)*.18,{ry:-Math.PI/2,act:i===2?'wave':i%3===1?'talk':'stand',say:'queue'});add('pub',33,1.7,{race:'elf',cls:'elf',sex:'f',gear:{chest:'vestment'},main:'quill',act:'write',ry:.1});
+  for(let i=0;i<5;i++)add('pub',33.6+i*1.15,6.2+(i%2)*.18,{ry:-Math.PI/2,act:i===2?'wave':i%3===1?'talk':'stand',say:'queue'});add('pub',33,1.7,{race:'elf',cls:'elf',sex:'f',gear:{chest:'vestment'},main:'quill',act:'write',ry:.1});
   // the hire corner: everybody shouts
   ['LFP','','LF HEALER','','LFP'].forEach((tag,i)=>add('pub',42+i*2.25,4.15,{z:12,tag,act:'shout',say:'hire',gear:i===1?{hat:'wolf',chest:'wolf'}:i===3?{hat:'knight',chest:'knight'}:{},main:['spear',0,'stick','sword',0][i],race:i===1?'barbarian':pk(RACES)}));
   for(const [x,y] of[[37,7],[38.1,7.25],[43.5,7.1],[45.2,6.9],[50.4,6.8]])add('pub',x,y,{ry:Math.PI,act:'stand',say:'table'});
@@ -1118,7 +1138,7 @@ function peopleRooms(){INN=[];SEATS=[];let sd=4711;const r=()=>(sd=(sd*16807)%21
   const q=seat('tower',10.4,11.1,Math.PI,9.4,12.1,{z:6});q.by=null;
   TAV={server:null,state:'',t:0,meal:null,tipsy:0,say:null,next:0,show:0};if(party)for(const h of party)if(h)h.seat=0}
 // benches and logs out of doors: two places each
-function outdoorSeats(){let n=0;for(const d of decor){if(d.room||d.type!=='bench'&&d.type!=='seat')continue;const a=(d.ry||0)+(d.type==='seat'?0:0),f=[Math.sin(a),Math.cos(a)],s=[Math.cos(a),-Math.sin(a)];for(const u of[-10,10]){const x=d.x+s[0]*u,y=d.y+s[1]*u,taken=ADV.some(o=>Math.hypot(o.x-x,o.y-y)<26);if(taken)continue;const q={room:null,x,y,ry:a,ex:x+f[0]*26,ey:y+f[1]*26,z:d.type==='seat'?9:7,by:null};if(hits(q.ex,q.ey,7))continue;SEATS.push(q);if(d.type==='bench'&&(n++*7)%5<2){q.by=1;const race=pick1(RACES);ADV.push({help:'sit',watch:1,set:Math.random()<.3?'leather':'-',race,cls:race==='barbarian'?'barbarian':pick1(['elf','dwarf','fox']),sex:pick1(['m','f']),main:'',off:0,x,y,ry:a,k:n*2.7,i:n%3})}}}}
+function outdoorSeats(){let n=0;for(const d of decor){if(d.type==='treering'||d.type==='swordring')for(let i=0;i<8;i++){const a=i*Math.PI/4+.39,f=[Math.sin(a),Math.cos(a)],x=d.x+f[0]*31,y=d.y+f[1]*31,q={room:null,x,y,ry:a,ex:d.x+f[0]*56,ey:d.y+f[1]*56,z:7,by:null};if(hits(q.ex,q.ey,7))continue;SEATS.push(q);if(i*3%8<3){q.by=1;const race=pick1(RACES);ADV.push({help:'sit',watch:1,set:i%2?'leather':'-',race,cls:race==='barbarian'?'barbarian':pick1(['elf','dwarf','fox']),sex:pick1(['m','f']),main:'',off:0,x,y,ry:a,k:i*2.7,i:i%3})}}if(d.room||d.type!=='bench'&&d.type!=='seat')continue;const a=(d.ry||0)+(d.type==='seat'?0:0),f=[Math.sin(a),Math.cos(a)],s=[Math.cos(a),-Math.sin(a)];for(const u of[-10,10]){const x=d.x+s[0]*u,y=d.y+s[1]*u,taken=ADV.some(o=>Math.hypot(o.x-x,o.y-y)<26);if(taken)continue;const q={room:null,x,y,ry:a,ex:x+f[0]*26,ey:y+f[1]*26,z:d.type==='seat'?9:7,by:null};if(hits(q.ex,q.ey,7))continue;SEATS.push(q);if(d.type==='bench'&&(n++*7)%5<2){q.by=1;const race=pick1(RACES);ADV.push({help:'sit',watch:1,set:Math.random()<.3?'leather':'-',race,cls:race==='barbarian'?'barbarian':pick1(['elf','dwarf','fox']),sex:pick1(['m','f']),main:'',off:0,x,y,ry:a,k:n*2.7,i:n%3})}}}}
 // ---- what is on stage: a band, then the curtain, then one of three short plays ----
 const PLAYS=[{name:'The Dragon Who Hated Mondays',back:1,cast:[['barbarian','barbarian','m',{hat:'dragon',chest:'dragon'},0],['human','dwarf','m',{hat:'knight',chest:'knight'},'sword'],['fox','fox','f',{chest:'gown'},0]],
     lines:[[1,'Foul beast! Release the princess!'],[0,'Is it Monday?'],[1,'It... yes. It is Monday.'],[0,'Then come back tomorrow.'],[2,'He is not well on Mondays.'],[1,'But I polished my sword!'],[0,'It is a very nice sword.'],[1,'Thank you. Nobody ever says so.'],[2,'Will you stay for soup?'],[1,'...What kind of soup?'],[0,'Monday soup.'],[1,'THE END!']]},
@@ -1164,8 +1184,8 @@ const CAMPS=[{at:[56.6,50.6],prop:'maptable',say:['Floor two has a castle. We go
     who:[['knight','human','dwarf','m','sword','shield',-44,-6],['arcane','elf','fox','f','staff',0,0,-34],['shadow','fox','elf','f','daggers',0,46,-2],['sun','dwarf','dwarf','f','hammer','shield',4,34]]},
   {at:[76,50.6],prop:'brazier',say:['Warm up now. It is cold down there.','My pelt is warm enough.','Last run I ate nothing but bat.','Count the potions again.'],
     who:[['wolf','barbarian','barbarian','m','axe',0,-42,2],['dragon','barbarian','barbarian','f','greatsword',0,34,-20],['wild','elf','elf','m','longbow',0,38,22],['arcane','human','fox','m','staff',0,-16,38]]},
-  {at:[55.6,62.6],prop:'lfg',say:['Need one healer, then we go!','Looking for carry. Will pay in bread.','Level 2 mage here. I know one spell.','Is this the line?'],
-    who:[['wild','fox','elf','f','bow',0,-34,34],['','human','elf','m','stick',0,2,40],['shadow','elf','elf','m','daggers',0,36,32]]},
+  {at:[55.6,62.2],prop:'lfgfire',say:['Need one healer, then we go!','Looking for carry. Will pay in bread.','Level 2 mage here. I know one spell.','Is this the line?'],
+    who:[['wild','fox','elf','f','bow',0,-34,-40],['','human','elf','m','stick',0,4,-52],['shadow','elf','elf','m','daggers',0,40,-38]]},
   {at:[76.6,62.6],prop:'mule',say:['She carries more loot than all of you.','The mule stays up here. The mule is smart.','Ready? Check your straps.','One more trip and I buy a house.'],
     who:[['sun','human','dwarf','f','hammer','shield',-46,10],['knight','dwarf','dwarf','m','axe',0,-30,44],['wolf','fox','elf','m','spear',0,40,20],['vest','human','fox','f','holy',0,8,50]]}];
 const WATCH=[[62.6,70.5,2],[69.4,70.5,2],[62.6,80.4,0],[69.4,80.4,0],[63.4,25.4,0],[68.6,25.4,0],[62.4,105.6,0],[69.6,105.6,0],[34.3,88.9,0],[38.7,88.9,0]];
@@ -1176,11 +1196,11 @@ const HELP=[['human','human','elf','f','leather','','sit',-1,-3.3,1.57],['human'
 let ADV=[],SPOT=[];
 // where visitors to the square like to stand: before a stall, by a fountain, near a camp, or just somewhere for a chat
 function peopleTown(quarter){streetNear(0,0);folkTown=[];beasts=[];SPOT=[];ADV=[];const sexes=['m','f'];
-  for(const c of CAMPS)c.who.forEach(([set,race,cls,sex,main,off,dx,dy],i)=>{const [x,y]=c.at,X=(x+M)*T+dx,Y=(y+M)*T+dy;ADV.push({c,i,set,race,cls,sex,main,off,x:X,y:Y,ry:Math.atan2(-dx,-dy-(c.prop==='lfg'?30:0)),k:Math.random()*9})});
-  for(const [race,who,cls,sex,set,main,act,dx,dy,ry] of HELP){const n=NPCS.find(n=>n.camp===race);ADV.push({help:act,watch:1,set:set||'-',race:who,cls,sex,main,off:0,x:(n.at[0]+.5+dx+M)*T,y:(n.at[1]+dy+M)*T,ry,k:Math.random()*9})}
+  for(const c of CAMPS)c.who.forEach(([set,race,cls,sex,main,off,dx,dy],i)=>{const [x,y]=c.at,X=(x+M)*T+dx,Y=(y+M)*T+dy;ADV.push({c,i,set,race,cls,sex,main,off,x:X,y:Y,ry:Math.atan2(-dx,-dy),k:Math.random()*9})});
+  for(const [race,who,cls,sex,set,main,act,dx,dy,ry] of HELP){const n=NPCS.find(n=>n.camp===race),mv=(act==='smith'||act==='drum')&&CAMP_AT[race]||[0,0];let X=n.at[0]+.5+dx+mv[0],Y=n.at[1]+dy+mv[1];if(act==='stand'||act==='train'||act==='cast'){let bd=99;const X0=X,Y0=Y;for(let b=-5;b<=5;b+=.5)for(let a=-8;a<=8;a+=.5){const d=Math.hypot(a,b);if(d<bd&&streetNear(X0+a,Y0+b,true)>1.5&&!hits((X0+a+M)*T,(Y0+b+M)*T,12)&&decor.every(q=>Math.hypot(q.x/T-M-X0-a,q.y/T-M-Y0-b)>1)){bd=d;X=X0+a;Y=Y0+b}}}ADV.push({help:act,watch:1,set:set||'-',race:who,cls,sex,main,off:0,x:(X+M)*T,y:(Y+M)*T,ry,k:Math.random()*9})}
   for(const [x,y,r] of WATCH)ADV.push({watch:1,set:'watch',race:'human',cls:'dwarf',sex:Math.random()<.5?'m':'f',main:'spear',off:'shield',x:(x+M)*T,y:(y+M)*T,ry:r*Math.PI/2,k:Math.random()*9});
   for(const d of decor){if((d.type==='mstall'||d.type==='shop')&&Math.hypot(d.x/T-M-66,d.y/T-M-57)<22){const a=d.ry||0;for(const u of[-20,20]){const o=d.type==='shop'?44:36;SPOT.push({x:d.x+Math.cos(a)*u+Math.sin(a)*o,y:d.y-Math.sin(a)*u+Math.cos(a)*o,fx:-Math.sin(a),fy:-Math.cos(a),long:1})}}
-    if(d.type==='fountain')for(let a=.4;a<6.2;a+=1.25)SPOT.push({x:d.x+Math.cos(a)*52,y:d.y+Math.sin(a)*46,fx:-Math.cos(a),fy:-Math.sin(a)});
+    if(d.type==='treering'||d.type==='swordring')for(let a=.4;a<6.2;a+=1.25)SPOT.push({x:d.x+Math.cos(a)*72,y:d.y+Math.sin(a)*66,fx:-Math.cos(a),fy:-Math.sin(a)});
     if(d.type==='planter'&&Math.hypot(d.x/T-M-66,(d.y/T-M-57)*1.3)<19)SPOT.push({x:d.x+Math.sign(portal?66-d.x/T+M:1)*26,y:d.y+14,fx:0,fy:-1})}
   for(let t=0;t<400&&SPOT.length<96;t++){const a=Math.random()*6.283,r=.38+Math.random()*.6,x=(66+M+Math.cos(a)*18*r)*T,y=(57+M+Math.sin(a)*13.5*r)*T,b=Math.random()*6.283;if(Math.hypot(x-(66+M)*T,y-(57+M)*T)<170)continue;SPOT.push({x:x-Math.cos(b)*21,y:y-Math.sin(b)*21,fx:Math.cos(b),fy:Math.sin(b),chat:1},{x:x+Math.cos(b)*21,y:y+Math.sin(b)*21,fx:-Math.cos(b),fy:-Math.sin(b),chat:1})}
   SPOT=SPOT.filter((s,i)=>!hits(s.x,s.y,9)&&ADV.every(a=>Math.hypot(a.x-s.x,a.y-s.y)>52)&&CAMPS.every(c=>Math.hypot((c.at[0]+M)*T-s.x,(c.at[1]+M)*T-s.y)>96)&&SPOT.every((o,j)=>j>=i||s.chat&&o.chat&&j===i-1||Math.hypot(o.x-s.x,o.y-s.y)>40));
@@ -1214,9 +1234,17 @@ function strollTown(dt){for(const f of folkTown){if(!(f.wait>0&&f.there)){const 
     if(b.go){const v=b.kind==='hen'?34:46,x=b.x+b.dx*v*dt,y=b.y+b.dy*v*dt;if(!hits(x,y,6)){b.x=x;b.y=y}else b.t=0}}}
 // a camp for the leader of every people: a stand to talk over, a fire with seats behind it, tents and the things they live by. All of it beside the road
 const CAMP_KEEP=[];
-function outfit(race,tx,ty,decor,fill){const put=(type,x,y,o={})=>{decor.push({...tpx([x,y]),type,...o});if(o.w)fill(Math.round(x-o.w/2),Math.round(y)-1,o.w,1)},H_=race==='human';
+// anything that would stand on a road, in a house or on top of something else slides to the nearest clear bit of grass
+let CAMP_USED=[],CAMP_AT={};
+function campSpot(x,y,w,h,pad=.25){const ok=(x,y)=>{const a=[x-w/2,y-h,x+w/2,y];if(CAMP_USED.some(b=>a[0]<b[2]+pad&&a[2]>b[0]-pad&&a[1]<b[3]+pad&&a[3]>b[1]-pad))return false;
+    for(let j=a[1];j<=a[3]+.01;j+=Math.max(.5,h/4))for(let i=a[0];i<=a[2]+.01;i+=w/Math.max(2,Math.ceil(w)))if(streetNear(i,j)<1.65||canalK(i,j)>-1.5&&canalK(i,j)<2.5||(map[Math.floor(j)+M]||[])[Math.floor(i)+M]!==0)return false;return true};
+  let best=null,bd=1e9;for(let dy=-7;dy<=5;dy+=.5)for(let dx=-9;dx<=9;dx+=.5){const d=Math.hypot(dx,dy*1.15)+(dy>0?.6:0);if(d<bd&&ok(x+dx,y+dy)){bd=d;best=[x+dx,y+dy]}}
+  if(!best)return null;CAMP_USED.push([best[0]-w/2,best[1]-h,best[0]+w/2,best[1]]);return best}
+const PROP_SIZE={qtent:[4.4,3.2],ctent:[4.4,3.2],cforge:[2.4,2.2],canvil:[1.2,1],ccart:[2.2,1.4],cmoon:[2.2,1.4],cbones:[2.4,1.6],cdry:[2,1],cdrum:[1.2,1],ccrystal:[1,1],cjars:[1.2,.9],cingots:[1.2,.8],ctotem:[.8,.8],wbarrel:[.8,.8],astand:[.8,.8],grind:[1.2,1],dummy:[1,1],vcrate:[1,.9],vbarrel2:[.8,.8],packs:[2,1.2]};
+function outfit(race,tx,ty,decor,fill){const H_=race==='human',n_=NPCS.find(n=>n.camp===race),orb=n_.orb||[-30,4];CAMP_USED=[[tx-2.2,ty-.6,tx+3.2,ty+3.4],[tx-1.9,ty-5.3,tx+2.9,ty-2.2],[tx+.5+orb[0]/T-.6,ty+.5+orb[1]/T-.8,tx+.5+orb[0]/T+.6,ty+.5+orb[1]/T+.6]];
+  const put=(type,x,y,o={})=>{const z=PROP_SIZE[type];if(z){const q=campSpot(x,y,z[0],z[1]);if(!q)return;if(type==='canvil'||type==='cdrum')CAMP_AT[race]=CAMP_AT[race]||[q[0]-x,q[1]-y];[x,y]=q}decor.push({...tpx([x,y]),type,...o});if(o.w)fill(Math.round(x-o.w/2),Math.round(y)-1,o.w,1)};
   put(H_?'qstand':'cstand',tx+.5,ty+1.35,{k:race});fill(tx-2,ty+1,5,1);
-  const tent=H_?'qtent':'ctent';put(tent,tx-4.6,ty-.4,{w:4,k:H_?0:race});put(tent,tx+5.6,ty-.4,{w:4,k:H_?1:race});
+  const tent=H_?'qtent':'ctent';put(tent,tx-4.6,ty-.4,{w:4,k:H_?0:race,s:.86});put(tent,tx+5.6,ty-.4,{w:4,k:H_?1:race,s:.86});
   put('camppot',tx+.5,ty-3.6,{k:0});put('fire',tx+.5,ty-3.6);for(const [a,b] of[[-1.5,.2],[1.5,.2],[0,-1.2]])put('seat',tx+.5+a,ty-3.6+b,{ry:a?0:Math.PI/2});
   if(H_){put('wbarrel',tx-2.6,ty+1.2,{k:0});put('wbarrel',tx+3.6,ty+1.2,{k:1});put('wbarrel',tx-3.3,ty+.5,{k:2});put('wbarrel',tx+4.3,ty+.6,{k:0});put('astand',tx-2.2,ty-.6,{k:0});put('astand',tx+3.3,ty-.6,{k:1});put('astand',tx-5.4,ty+1.1,{k:2});put('srack',tx+.5,ty-.9);put('vcrate',tx+5.2,ty+1.1);put('vbarrel2',tx+5.9,ty+.6);put('grind',tx+4.3,ty-2.6);put('dummy',tx-4.6,ty-3.4);put('dummy',tx-3.2,ty-4.6,{k:1})}
   else{const W={fox:[['ctotem',-2.5,.9],['ctotem',3.6,.9],['cdry',-3.6,-3],['cdry',4.4,-3.2],['cjars',4.9,1],['cjars',-3.3,.4],['crug',.5,-2.1]],elf:[['ctotem',-2.5,.9],['ctotem',3.6,.9],['cmoon',-4,-3.4],['ccrystal',4.8,-3],['cjars',4.9,1],['cjars',-3.3,.4],['ccrystal',-5.6,1.1]],
@@ -1246,12 +1274,15 @@ function buildTown(){
   house('pub',66,75,18,8,0,5,0,'','ghall');house('shop',36.5,84,8,8,0,13,0,'','vtower');for(let y=79;y<90;y++)for(let x=31;x<43;x++)if(Math.hypot(x+.5-36.5,y+.5-84)>4.45&&Math.abs(x-36)<5&&Math.abs(y-83.5)<5&&map[y+M][x+M]===4&&canalK(x+.5,y+.5)>1.1)map[y+M][x+M]=0;fill(56,11,20,13);decor.push({...tpx([66,24]),type:'temple'});
   for(const o of HOUSES)house(...o);
   NPCS.forEach((n,i)=>{const [tx,ty]=n.at;npcs.push({...at(tx,ty),i,room:n.room||null});if(n.camp)outfit(n.camp,tx,ty,decor,fill);else if(!n.room){decor.push({...tpx([tx+2.4,ty+1.4]),type:'fire'},{...tpx([tx-2,ty+.9]),type:'banner',col:n.roof},{...tpx([tx+3.6,ty+.9]),type:'banner',col:n.roof})}});
-  for(const o of SHOPS){const [tx,ty]=o.at,q=at(tx,ty);decor.push({...q,type:'shop',shop:o});fill(tx-1,ty,3,1);shops.push({x:q.x,y:q.y+26,v:o.v,sign:o.sign})}
+  for(const o of SHOPS){const [tx,ty]=o.at,q=at(tx,ty);decor.push({...q,type:'shop',shop:o,ry:o.ry||0});fill(tx-1,ty,3,1);shops.push({x:q.x,y:q.y+(o.ry?-30:26),v:o.v,sign:o.sign,turn:!!o.ry})}
   // market stalls on all four sides of the square
-  for(const [x,y,k,r,sign] of[[57.2,47.4,0,0,"CRUMBY DEALS"],[78.4,48.6,7,0,"SUGAR RUSH"],[49.6,54.4,1,1,"CLOTH ENCOUNTERS"],[49.6,57.2,5,1,"PETAL PUSHERS"],[52.6,48.6,9,0,"USED SPELLS"],[82.4,57,2,3,"SOMETHING FISHY"],[82.4,60,3,3,"PEAR PRESSURE"],[79,65.6,8,0,"MIKEY'S OTHER MEATS"],[53,65.6,6,0,"CRACKED POTS"],[56.8,67.4,4,0,"NACHO CHEESE"]]){const v=r%2,a=Math.round(x-(v?.5:1)),b=Math.round(y-(v?1:.5));fill(a,b,v?1:2,v?2:1);decor.push({x:(a+(v?.5:1)+M)*T,y:(b+(v?1:.9)+M)*T,type:'mstall',k,ry:r*Math.PI/2,sign,race:['human','dwarf','elf','fox','human'][k%5],sex:k%2?'f':'m'})}
+  for(const [x,y,k,r,sign] of[[57.2,47.4,0,0,"CRUMBY DEALS"],[78.4,48.6,7,0,"SUGAR RUSH"],[49.6,54.4,1,1,"CLOTH ENCOUNTERS"],[49.6,57.2,5,1,"PETAL PUSHERS"],[52.6,48.6,9,0,"USED SPELLS"],[82.4,57,2,3,"SOMETHING FISHY"],[82.4,60,3,3,"PEAR PRESSURE"],[79,65.6,8,2,"MIKEY'S OTHER MEATS"],[53,65.6,6,2,"CRACKED POTS"],[56.8,67.4,4,2,"NACHO CHEESE"]]){const v=r%2,a=Math.round(x-(v?.5:1)),b=Math.round(y-(v?1:.5));fill(a,b,v?1:2,v?2:1);decor.push({x:(a+(v?.5:1)+M)*T,y:(b+(v?1:r===2?.1:.9)+M)*T,type:'mstall',k,ry:r*Math.PI/2,sign,race:['human','dwarf','elf','fox','human'][k%5],sex:k%2?'f':'m'})}
   for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;fill(Math.floor(cx+Math.cos(a)*2.95),Math.floor(cy+Math.sin(a)*2.95),1,1)}   // the eight stones round the portal
-  for(const c of CAMPS){const [x,y]=c.at;decor.push({...tpx([x,y]),type:c.prop,k:0});fill(Math.floor(x-(c.prop==='brazier'?.5:1)),Math.floor(y-.5),c.prop==='brazier'?1:2,1);const i=CAMPS.indexOf(c),s=x<66?-1:1;decor.push({...tpx([x+s*2.3,y-1.1]),type:'pennon',k:i},{...tpx([x+s*2.1,y+.9]),type:'packs'})}
-  for(const [x,y] of[[59,57],[74,57]]){fill(Math.round(x-1),Math.round(y-1),2,2);decor.push({...tpx([Math.round(x),Math.round(y)]),type:'fountain'})}
+  for(const c of CAMPS){const [x,y]=c.at;decor.push({...tpx([x,y]),type:c.prop,k:0});fill(Math.floor(x-(/brazier|lfgfire/.test(c.prop)?.5:1)),Math.floor(y-.5),/brazier|lfgfire/.test(c.prop)?1:2,1);const i=CAMPS.indexOf(c),s=x<66?-1:1;decor.push({...tpx([x+s*2.3,y-1.1]),type:'pennon',k:i},{...tpx([x+s*2.1,y+.9]),type:'packs'})}
+  // where the two fountains stood: an old blossom tree and the founder's sword, both with a round bench to sit on
+  for(const [x,y,k] of[[59,57,'treering'],[74,57,'swordring']]){fill(x-1,y-1,2,2);decor.push({...tpx([x,y]),type:k})}
+  // looking for party: a fire bowl with benches spread round it
+  for(const [dx,dy] of[[-2.5,-.5],[-1.5,1.9],[1.5,1.9],[2.5,-.5]])decor.push({...tpx([55.6+dx,62.2+dy]),type:'bench',ry:Math.atan2(-dx,-dy-.3)});
   for(const [x,y,r] of[[62,44,0],[70,44,0],[62,27.8,0],[70,27.8,0],[61,82,0],[71,82,0]])decor.push({...tpx([x,y]),type:'statue',ry:r});
   // gates at the far side of the bridges name each ward
   for(const [x,y,ry_,hw,race,sign] of[[...EL(.68,.60,-15),Math.PI/2-.2,2.2,'fox','BEASTMAN WARD'],[...EL(.68,.62,30),1.1,2.2,'elf','ELF WARD'],[...EL(.68,.62,164),-1.35,2.2,'dwarf','DWARF WARD'],[...EL(.68,.60,205),-Math.PI/2-.36,2.2,'barbarian','BARBARIAN WARD'],[66,91,0,2.6,'shop','SHOP WARD'],[66,108.4,0,2.6,'human','CITY GATE']]){decor.push({...tpx([x,y]),type:'gate',ry:ry_,hw,race,sign});
@@ -1306,6 +1337,7 @@ function buildTown(){
   {const onRoad=(x,y,e)=>STREETS.slice(1).some(w=>{for(let i=1;i<w.length;i++){const [ax,ay]=w[i-1],[bx,by]=w[i],dx=bx-ax,dy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(x-ax-dx*k,y-ay-dy*k)<w.hw-e)return true}return false}),yard=(x,y)=>SQUARES.some(([a,b,r])=>Math.hypot(x-a,y-b)<r-.2)||PAVED.some(([a,b,w,h])=>Math.abs(x-a)<w-.3&&Math.abs(y-b)<h-.3);
     decor=decor.filter(d=>{if(!['planter','bench','lamp','flower','garland','vbarrel','vcrate','vhay','vbarrel2','bed','washing','gtable'].includes(d.type)||d.room)return true;const x=d.x/T-M,y=d.y/T-M;if(d.type==='garland'){const c=Math.cos(d.ry)*d.l/2,q=-Math.sin(d.ry)*d.l/2;return[-1,1].every(s=>!onRoad(x+c*s,y+q*s,.35)&&!yard(x+c*s,y+q*s))}if(NPCS.some(n=>n.camp&&Math.abs(x-n.at[0]-.5)<7.4&&y>n.at[1]-5.4&&y<n.at[1]+3.4))return false;return!onRoad(x,y,d.type==='lamp'?.3:-.25)&&!(d.type==='lamp'&&yard(x,y))})}
   peopleTown(quarter);
+  {const b=buildings.filter(b=>b.folk==='barbarian'&&!b.sign&&!b.kind).sort((a,c)=>Math.hypot(a.x/T-M-44,a.y/T-M-44)-Math.hypot(c.x/T-M-44,c.y/T-M-44))[0],d=DOORS.find(d=>d.room==='home'),th=b.rot*Math.PI/2;b.home=1;d.dir=[Math.round(Math.sin(th)),Math.round(Math.cos(th))];d.at=[b.dx/T-M+d.dir[0]*.55,b.dy/T-M+d.dir[1]*.55]}
   for(const k in ROOMS)buildRoom(k);peopleRooms();outdoorSeats();
   portal={x:(cx+M)*T,y:(cy+M)*T};court={x:M+cx-5,y:M+cy-4,w:10,h:8};townPic=null;
 }
@@ -1316,19 +1348,22 @@ function buildRoom(k){const {x,y,w,h}=ROOMS[k],put=(type,tx,ty,o={})=>decor.push
   if(k==='pub'){
     // west: the stage. middle: the long bar, then the guildmaster's desk between two rows of quest boards. east: the hire corner and the kitchen
     put('tstage',9,5);block(3,0,12,5);for(const x of[17.5,21.5,25.5])put('tbar',x+.5,3);block(16,2,12,1);for(let i=0;i<5;i++)put('twall',17+i*2.5,.35,{k:i,z:34});for(const [x,q] of[[16,0],[28.3,1]])put('tkegs',x,1.1,{k:q});block(15,0,2,2);block(28,0,1,2);
-    put('tdesk',31.5,3);block(30,2,3,1);put('tbanner',29.9,.3,{z:52,k:0});put('tbanner',33.1,.3,{z:52,k:1});put('ttrophy',31.5,.3,{z:96,k:0});for(const x of[35.2,37.8,40.4,43.2,46])put('iboard',x,.3,{z:4});put('tnotice',29.2,6.1);put('tnotice',33.9,6.1,{k:1});
+    put('tdesk',31.5,3);block(30,2,3,1);put('tbanner',29.9,.3,{z:52,k:0});put('tbanner',33.1,.3,{z:52,k:1});put('ttrophy',31.5,.3,{z:96,k:0});put('tstairs',35.5,2.5);block(34,0,3,2);for(const x of[38.2,40.6,43.2,46])put('iboard',x,.3,{z:4});put('tnotice',29.2,6.1);put('tnotice',33.9,6.1,{k:1});
     for(let i=0;i<5;i++)put('tbox',42+i*2.25,4.1,{k:i%2});put('tpaint',48.4,.3,{z:62,k:3});put('ihearth',51.5,.9);block(50,0,3,1);put('tkitchen',57.5,1.3);block(54,0,8,2);put('tbuffet',58,4.6);block(56,4,4,1);put('tkegs',61.9,1.1,{k:0});
     for(const [x,q] of[[2.2,0],[29,1],[34.2,2]])put('tpaint',x,.3,{z:x<5?66:200,k:q});for(const [x,z] of[[.9,1],[.8,17],[28.9,17],[34.1,17],[62.2,17],[49.4,1],[53.6,1],[.9,11.8],[62.2,11.8]])put('tplant',x,z,{k:x*3%3|0});
     for(const x of[17.7,22.7,27.4,36.5,39.1,44.6])put('thang',x,.9,{z:104});for(const [z,q] of[[4,0],[9,3],[14,2]])put('tpaint',.15,z,{z:66,k:q,ry:Math.PI/2});for(const [z,q] of[[5.5,1],[14.5,4]])put('tpaint',62.85,z,{z:66,k:q,ry:-Math.PI/2});put('ttrophy',62.85,10,{z:80,k:1,ry:-Math.PI/2});put('twindow',.15,11.6,{z:54,ry:Math.PI/2});put('twindow',62.85,7.8,{z:54,ry:-Math.PI/2});
     TABLES.forEach(([a,b],i)=>{put('ttable',a+2.5,b+.5,{k:i%4});block(a,b-1,5,3)});for(const x of[8,15.5,24,31.5,39,47.5,55.5])put('ichandelier',x,12,{z:168});for(const x of[20,31.5,46])put('ichandelier',x,6.4,{z:172});put('icarpet',31.5,11.6)}
+  if(k==='home'){put('tbed',1.7,2.9,{k:0});block(0,1,3,2);put('ihearth',4.6,.9);block(3,0,4,1);put('tchest',7.5,1.1);block(7,0,2,1);put('crug',4.5,4.6,{k:'fox'});put('itable',7.3,5.2);block(7,4,1,1);put('tplant',.6,.9,{k:1});put('tplant',8.4,7.2,{k:0});put('vbarrel2',.7,7.1);put('tpaint',8.85,3.2,{z:66,k:1,ry:-Math.PI/2});put('twindow',.15,3.9,{z:54,ry:Math.PI/2});put('ichandelier',4.5,4.4,{z:150})}
+  if(k==='inn'){put('tbed',1.6,2.7,{k:1});block(0,1,3,2);put('tchest',5.7,1.1);block(5,0,2,1);put('twindow',3.6,.15,{z:56});put('crug',3.6,4.1,{k:'fox'});put('tplant',6.4,5.2,{k:2});put('icandle',3.6,.9);put('tpaint',6.85,3.4,{z:66,k:3,ry:-Math.PI/2})}
   if(k==='tower'){put('irune',6.5,7.4);for(const a of[2.2,10.8])put('ibooks',a,.5);put('ibooks',5.2,.5);put('ibooks',7.9,.5);put('iorb',2,5);put('iorb',11,5);block(1,4,2,1);block(10,4,2,1);put('itable',10.4,10.4);block(10,9,1,1);put('ichandelier',6.5,9,{z:150});for(const a of[1,12])put('icandle',a,12);put('tplant',.8,7.6,{k:1});put('tplant',12.3,7.6,{k:2});for(let i=0;i<5;i++)put('tbook',3+i*1.8,6+(i%2)*3,{k:i})}}
 function placeParty(s){
   const keep=!!party;if(keep&&net.on&&!floor)party.forEach((o,i)=>{if(o.hp<=0&&!o.gone)party[i]=null});
   const mine=i=>i===lead||(net.on&&others().some(p=>p.presence.g.pick===i));
-  const spot=i=>{const n=NPCS.find(n=>n.race===roster[mine(i)?i:lead].race);return{x:(n.at[0]+M)*T+16+(mine(i)?0:(i-1.5)*24),y:(n.at[1]+M+2)*T+6}};
+  const own=!floor&&!net.on&&G.on&&(G.home?(d=>({x:tpx(d.at).x+d.dir[0]*46,y:tpx(d.at).y+d.dir[1]*46}))(DOORS.find(d=>d.room==='home')):G.inn&&!G.inn.due?{x:(66+M)*T,y:(68.6+M)*T}:null);
+  const spot=i=>{if(own){for(const a of[0,1.2,-1.2,2.4,-2.4,3.1])if(i===lead||a){const R_=i===lead?0:26+10*(i%2),q={x:own.x+Math.cos(a+i)*R_,y:own.y+Math.sin(a+i)*R_};if(!hits(q.x,q.y,9))return q}return{x:own.x,y:own.y}}const n=NPCS.find(n=>n.race===roster[mine(i)?i:lead].race);return{x:(n.at[0]+M)*T+16+(mine(i)?0:(i-1.5)*24),y:(n.at[1]+M+2)*T+6}};
   party=roster.map((c,i)=>{const o=keep&&party[i],q=floor?{x:s.x+(i-(roster.length-1)/2)*26,y:s.y+(i%2)*14}:spot(i);return{c,gone:!!(o&&o.gone),joined:!!(o&&o.joined),x:q.x,y:q.y,sh:o?o.sh:0,bag:o?o.bag.slice():[newPaper()],pin:o?o.pin:'',div:o?o.div||0:mine(i)?0:1,pots:o?o.pots:0,stocked:!!(o&&o.stocked),soak:0,who:o&&o.who||{name:newName(c.race),kind:'founder'},fell:!!(o&&o.hp<=0),rest:o&&o.rest,job:o&&o.job,geared:o?o.geared:!mine(i),mana:c.race==='barbarian'?1:o?o.mana:mine(i)?0:c.id==='fox'?2:1,
     hp:o&&o.hp<=0?0:o&&floor?Math.min(maxHp(o),Math.max(0,o.hp)+maxHp(o)*.35):c.hp+(o?10*o.add[2]:0),dx:0,dy:1,cool:0,anim:0,hurt:0,revive:0,up:false,act:null,grip:0,kn:0,
-    add:o?o.add.slice():[0,0,0,0,0],ess:o?o.ess.slice():[],veil:o&&o.veil,hook:o&&o.hook,longbow:o&&o.longbow,tome:o&&o.tome,elem:o?o.elem:undefined,whet:o&&o.whet,mail:o&&o.mail,iron:o&&o.iron,lv:o?o.lv:1,xp:o?o.xp:0,feats:o?o.feats.slice():[],
+    add:o?o.add.slice():[0,0,0,0,0],ess:o?o.ess.slice():[],veil:o&&o.veil,hook:o&&o.hook,boots:o&&o.boots,picks:o&&o.picks,longbow:o&&o.longbow,tome:o&&o.tome,elem:o?o.elem:undefined,whet:o&&o.whet,mail:o&&o.mail,iron:o&&o.iron,lv:o?o.lv:1,xp:o?o.xp:0,feats:o?o.feats.slice():[],
     atk:null,sk:[0,0,0],duck:false,block:false,tat:o?o.tat:0,own:o?o.own:0,icd:o?o.icd.slice():[0,0],spare:o?o.spare:0,pcd:0,pet:null,
     contract:o&&o.contract,sealed:o&&o.sealed,kind:c.race==='fox'?o&&o.kind||kinds[i]||(kinds[i]=1+(Math.random()*3|0)):0,wp:o?o.wp:startWeapon(c)}});
   P=party[lead];swings=[];
@@ -1349,7 +1384,7 @@ const classOf=h=>{const k=wpn(h).kind;return isPriest(h)?'Priest':isMage(h)?MAGE
 // any record (new, resting or loaded) turned into a hero that can walk about
 function live(o,x,y){const h={gone:false,joined:false,sh:0,bag:[],pin:'',div:1,pots:0,geared:true,mana:1,add:[0,0,0,0,0],ess:[],lv:1,xp:0,feats:[],tat:0,own:0,icd:[0,0],spare:0,kind:0,wp:startWeapon(o.c),...o,
     x,y,dx:0,dy:1,cool:0,anim:0,hurt:0,revive:0,up:false,act:null,grip:0,kn:0,atk:null,sk:[0,0,0],duck:false,block:false,pcd:0,pet:null,ai:null,soak:0,poison:0,chan:0,stocked:false,fell:false,mp:undefined};h.hp=maxHp(h);return h}
-const KEEP=['sh','bag','pin','div','pots','geared','mana','add','ess','veil','hook','longbow','tome','elem','whet','mail','iron','lv','xp','feats','tat','own','spare','contract','sealed','kind','wp','who','rest','job'];
+const KEEP=['sh','bag','pin','div','pots','geared','mana','add','ess','veil','hook','boots','picks','cells','longbow','tome','elem','whet','mail','iron','lv','xp','feats','tat','own','spare','contract','sealed','kind','wp','who','rest','job'];
 const packHero=h=>{const o={k:h.c.id,r:h.c.race,s:h.c.sex,t:h.c.tint};for(const k of KEEP)if(h[k]!==undefined)o[k]=h[k];return o};
 const openHero=o=>{const h={c:hero(IDS.includes(o.k)?o.k:'elf',RACES.includes(o.r)?o.r:'human',o.s==='f'?'f':'m',o.t|0)};for(const k of KEEP)if(o[k]!==undefined)h[k]=o[k];h.who=h.who||{name:h.c.name,kind:'founder'};return h};
 function saveGuild(){if(!G.on||!G.proved||floor||net.on||!party)return;try{const{bench,offers,...rest}=G;localStorage.setItem(SAVE,JSON.stringify({v:1,G:rest,bench:bench.map(packHero),offers:offers.map(packHero),party:party.filter(h=>h.hp>0).map(packHero),lead,souls,loot,quests,cnt}))}catch(e){}}
@@ -1427,7 +1462,7 @@ function goHome(why){const won=!!why;const minutes=G.clock/60;if(won){floorClear
   const first=!G.proved;G.proved=true;floor=0;seed=newSeed();build();for(const h of G.bench)settle(h);
   for(const h of everyone().slice()){const w=h.who;if(w.owed>0){const pay=Math.min(w.owed,souls);souls-=pay;w.owed-=pay;if(w.owed>.5&&removeMember(h))G.news.push(w.name+' left: you still owed '+Math.ceil(w.owed)+' souls');else w.owed=0}
     if(w.kind==='party'&&party.includes(h)&&--w.trips<=0&&removeMember(h))G.news.push(w.name+' moved on. It was a good run')}
-  if(G.paid)G.news.push('Wages paid this trip: '+Math.round(G.paid)+' souls');restock();G.news=G.news.slice(-6);saveGuild();
+  payRent();if(G.paid)G.news.push('Wages paid this trip: '+Math.round(G.paid)+' souls');restock();G.news=G.news.slice(-6);saveGuild();
   say(first?'You made it back. The guild hall will see you now':why||'Time is up. The portal pulls you back to town')}
 // everybody down there died, but somebody was left at home
 function carryOn(){for(const h of party)G.lost.push(nick(h));G.news.push('A whole party was lost on floor '+floor);G.bench=G.bench.filter(h=>h.hp>0);const next=G.bench.shift();party=[next];roster=[next.c];lead=0;P=next;floor=0;G.proved=true;envT=0;seed=newSeed();build();for(const h of G.bench)settle(h);restock();mode='play';saveGuild();say(nick(P)+' picks up where the others fell')}
@@ -1451,7 +1486,7 @@ function memberCard(h,acts){const w=h.who,b=el('div',undefined,'member'),head=el
   const list=el('div',undefined,'stats');const base=SHEET[h.c.race].base;[['Health',maxHp(h)],['Strength',base[0]+h.add[0]],['Agility',base[1]+h.add[1]],['Endurance',base[2]+h.add[2]],['Resistance',base[4]+h.add[4]]].forEach(([a,v])=>list.append(el('span',a),el('b',''+v)));
   const ess=el('div');ess.append(essSlots(h),...essList(h));
   const runs=Object.entries(w.clears||{}).map(([f,n])=>'floor '+f+' ×'+n).join(', ');
-  b.append(head,el('div',dealOf(h),'deal'),el('div',limitOf(h)+(runs?' · cleared '+runs:'')),list,el('h3','Essences '+h.ess.length+' / '+essenceSlots(h)),essenceSlots(h)?ess:el('small','Mages cannot use essences.'),acts);return b}
+  b.append(head,el('div',dealOf(h),'deal'),el('div',limitOf(h)+(runs?' · cleared '+runs:'')),list,el('h3','Essences '+h.ess.length+' / '+essenceSlots(h)),essenceSlots(h)?ess:el('small',isMage(h)?'Mages cannot use essences.':'The first two slots open at level 2.'),acts);return b}
 function renderGuild(){
   const box=$('box'),h=party[lead];box.className='';box.textContent='';sheetSig=npcSig(h);
   if(net.on||!G.on){box.append(el('h2','Guildmaster Bram'),el('p','Online you are one adventurer, alone with your name. Hiring is for single player.'),button('Close (Esc)',()=>toggleSheet(false)));return}
@@ -1491,8 +1526,8 @@ function resetRun(){G=newGuild();guildSel=null;gearAsked=false;souls=0;score=0;f
 function toTown(){if(G.on&&!net.on){goHome();return}floor=0;seed=newSeed();build();say('Time is up. The portal pulls you back to town')}
 const npcNear=h=>npcs.find(n=>dst(n,h)<(NPCS[n.i].reach||(n.room?80:56)));
 // who the camera should look at while a conversation is open (3D view only)
-function talkFocus(){if(!sheetOpen||floor||!V3_()||pauseOpen||settingsOpen||gearOpen)return null;if(shopOpen){const q=shops.find(o=>o.v===shopVendor);if(q)return{x:q.x,y:q.y-42,z:8,stall:true};const n=npcs.find(n=>NPCS[n.i].vendor===shopVendor);return n&&dst(n,P)<300?n:null}
-  if(npcOpen===null||npcOpen==='portal')return null;if(npcOpen==='waiter')return TAV&&TAV.server;if(npcOpen===GUILD&&guildSel&&!party.includes(guildSel)&&roomOf(guildSel)===roomOf(P)&&dst(guildSel,P)<700)return guildSel;const n=npcs.find(n=>n.i===npcOpen);return n&&dst(n,P)<300?n:null}
+function talkFocus(){if(!sheetOpen||floor||!V3_()||pauseOpen||settingsOpen||gearOpen)return null;if(shopOpen){const q=shops.find(o=>o.v===shopVendor);if(q)return{x:q.x,y:q.y+(q.turn?46:-42),z:8,stall:true,turn:q.turn};const n=npcs.find(n=>NPCS[n.i].vendor===shopVendor);return n&&dst(n,P)<300?n:null}
+  if(npcOpen===null||typeof npcOpen==='string'&&npcOpen!=='waiter'&&npcOpen!==GUILD)return null;if(npcOpen==='waiter')return TAV&&TAV.server;if(npcOpen===GUILD&&guildSel&&!party.includes(guildSel)&&roomOf(guildSel)===roomOf(P)&&dst(guildSel,P)<700)return guildSel;const n=npcs.find(n=>n.i===npcOpen);return n&&dst(n,P)<300?n:null}
 const questDone=i=>quests[i][0]===1&&cnt[COUNTER[questOf(i)[2]]]-quests[i][1]>=questOf(i)[3];
 // town actions, run by the host: accept or claim a quest, sell finds
 function ordain(h){if(h.geared&&h.wp!=='holy')h.bag.push('w:'+h.wp);h.div=2;h.mana=1;gearUp(h,'holy');h.mp=maxMp(h)}   // the temple hands over the blessed staff
@@ -1721,7 +1756,7 @@ function paintTown2(){for(const d of decor)if(d.type==='field')for(let j=0;j<d.d
   for(let y=M;y<MH-M;y++)for(let x=M;x<MW-M;x++){const tx=x-M+.5-TOWN.cx,ty=y-M+.5-TOWN.cy;if(Math.hypot(tx/TOWN.rx,ty/TOWN.ry)>=1.045||y-M>=TOWN.h){F('#14301f',x*T,y*T,T,T);if(hash(x,y)>.6)F('#1b3d27',x*T+6,y*T+8,14,10)}}
   for(const d of decor)if(d.type==='pond')for(const [q,c] of[[1.14,'#8f8a78'],[1.05,'#6f6b5c'],[.95,'#2f7fb0'],[.7,'#3a94c6']]){p.fillStyle=c;for(let j=-d.b*T*q;j<d.b*T*q;j+=4){const w=Math.round(Math.sqrt(Math.max(0,1-(j/(d.b*T*q))**2))*d.a*T*q/4)*4;p.fillRect(d.x-w,d.y+j,w*2,4)}}
   for(const k in ROOMS){const q=ROOMS[k],X=(q.x+M)*T,Y=(q.y+M)*T,W=q.w*T,Hh=q.h*T;F('#000',X-T,Y-T*2,W+T*2,Hh+T*4);
-    if(k==='pub')for(let j=0;j<Hh;j+=16){F(j/16%2?'#7d5736':'#875f3c',X,Y+j,W,16);F('rgba(0,0,0,.3)',X,Y+j,W,2);for(let i=(j/16%3)*50;i<W;i+=150)F('rgba(0,0,0,.35)',X+i,Y+j,2,16)}
+    if(k==='pub'||k==='home'||k==='inn')for(let j=0;j<Hh;j+=16){F(j/16%2?'#7d5736':'#875f3c',X,Y+j,W,16);F('rgba(0,0,0,.3)',X,Y+j,W,2);for(let i=(j/16%3)*50;i<W;i+=150)F('rgba(0,0,0,.35)',X+i,Y+j,2,16)}
     else for(let j=0;j<Hh;j+=32)for(let i=0;i<W;i+=32){const o=(i+j)/32%2,c=k==='church'?['#d8ccae','#c6b895']:['#3b4266','#343a5a'];F(c[o],X+i,Y+j,32,32);F('rgba(255,255,255,.12)',X+i,Y+j,32,2);F('rgba(0,0,0,.2)',X+i,Y+j+30,32,2)}
     F('#2a1c10',X+W/2-44,Y+Hh-6,88,26);F('#6b452a',X+W/2-40,Y+Hh-4,80,22)}}
 function paintTown(){
@@ -1860,7 +1895,7 @@ function drawTemple(d){const x=Math.round(d.x),y=Math.round(d.y),B=(c,a,b,w,h)=>
   for(let i=0;i<8;i++){const a=-196+i*52+(i>3?4:0);B('#c9bfa2',a,150,24,126);B('#f3ecd8',a,150,9,126);B('#9c927a',a+18,150,6,126);B('#f3ecd8',a-4,154,32,8);B('#f3ecd8',a-4,32,32,8)}
   B('#f3ecd8',-212,172,424,20);B('#f2c21a',-212,156,424,4);tri('#b07d10',x-222,y-172,x,y-246,x+222,y-172);tri('#e8e0cc',x-196,y-175,x,y-238,x+196,y-175);g.fillStyle='#f2c21a';g.beginPath();g.arc(x,y-196,15,0,7);g.fill();
   g.fillStyle='#b07d10';g.beginPath();g.arc(x,y-244,66,Math.PI,0);g.fill();g.fillStyle='#f2c21a';g.beginPath();g.arc(x-5,y-244,58,Math.PI,0);g.fill();g.fillStyle='#ffec7a';g.beginPath();g.arc(x-20,y-256,26,Math.PI,0);g.fill();B('#f3ecd8',-70,248,140,10);B('#f2c21a',-3,338,6,34);B('#ffec7a',-12,328,24,6)}
-const FLAT={mailbox:['#a8332c',10,28],cstand:['#8a5f38',140,40],ctent:['#a8804f',90,60],ctotem:['#6b431f',16,70],cdry:['#6b431f',50,40],cjars:['#a8553a',30,24],cmoon:['#a39d8f',50,24],ccrystal:['#6fe6ff',20,40],cforge:['#7b776c',60,70],canvil:['#4a4f54',26,22],ccart:['#6b431f',50,30],cingots:['#c9963a',30,20],cdrum:['#8a3a2a',30,30],cbones:['#e8dfc6',60,60],tstage:['#7a5230',384,40],tbar:['#7a5230',128,34],tdesk:['#8a5f38',100,34],ttable:['#9a6b3c',160,30],tkitchen:['#7b776c',250,60],tbuffet:['#a8743f',130,34],tplant:['#4f8a3c',20,40],twall:['#5f3d22',80,70],tkegs:['#8b5a2b',60,50],tnotice:['#a8804f',50,50],maptable:['#8a5f38',60,24],brazier:['#4a4f54',30,34],lfg:['#a8804f',72,64],mule:['#8a7460',60,50],packs:['#8a5a34',50,20],pennon:['#b8332a',26,84],planter:['#a39d8f',20,16],qstand:['#8a5f38',140,40],qtent:['#a8804f',90,60],wbarrel:['#8b5a2b',20,26],astand:['#8f969e',18,44],srack:['#6b452a',60,40],dummy:['#c9a26a',20,44],grind:['#8f8a78',24,20],seat:['#6b452a',24,10],gtable:['#9a6b3c',30,18],statue:['#a5a397',22,70],gate:['#8f8a78',60,110],wtower:['#8f8a78',60,130],bed:['#4f8a3c',26,10],bench:['#8a5f38',40,16],mstall:['#c94b3d',66,54],flower:['#f0a6c8',6,6],vbarrel:['#8b5a2b',22,26],vbarrel2:['#8b5a2b',22,28],vcrate:['#a8743f',26,26],vhay:['#e1c886',30,18],vhaycart:['#a8743f',50,34],vcart:['#a8743f',50,34],vwell:['#8f8d82',40,40],vboat:['#7a5230',36,16],vwheel:['#6b452a',16,80],ipew:['#734c2b',84,24],ialtar:['#f3ecd8',150,60],isun:['#f2c21a',48,48],iglass:['#8fd0ff',28,60],ibar:['#7a5230',170,36],ishelf:['#5f3d22',96,78],ibooks:['#4a3a5e',96,90],itable:['#9a6b3c',50,28],ihearth:['#7b776c',104,80],iorb:['#6fd6ff',26,46],iboard:['#8a5f38',60,44],icandle:['#ffe17a',8,40],vmill:['#e9c48c',92,150],vtower:['#6f7a9c',100,260]};
+const FLAT={tbed:['#a8332c',60,50],tchest:['#8a5f38',50,34],tstairs:['#8a5f38',76,70],treering:['#9a6b3c',70,90],swordring:['#8f969e',70,90],lfgfire:['#7b776c',30,20],mailbox:['#a8332c',10,28],cstand:['#8a5f38',140,40],ctent:['#a8804f',90,60],ctotem:['#6b431f',16,70],cdry:['#6b431f',50,40],cjars:['#a8553a',30,24],cmoon:['#a39d8f',50,24],ccrystal:['#6fe6ff',20,40],cforge:['#7b776c',60,70],canvil:['#4a4f54',26,22],ccart:['#6b431f',50,30],cingots:['#c9963a',30,20],cdrum:['#8a3a2a',30,30],cbones:['#e8dfc6',60,60],tstage:['#7a5230',384,40],tbar:['#7a5230',128,34],tdesk:['#8a5f38',100,34],ttable:['#9a6b3c',160,30],tkitchen:['#7b776c',250,60],tbuffet:['#a8743f',130,34],tplant:['#4f8a3c',20,40],twall:['#5f3d22',80,70],tkegs:['#8b5a2b',60,50],tnotice:['#a8804f',50,50],maptable:['#8a5f38',60,24],brazier:['#4a4f54',30,34],lfg:['#a8804f',72,64],mule:['#8a7460',60,50],packs:['#8a5a34',50,20],pennon:['#b8332a',26,84],planter:['#a39d8f',20,16],qstand:['#8a5f38',140,40],qtent:['#a8804f',90,60],wbarrel:['#8b5a2b',20,26],astand:['#8f969e',18,44],srack:['#6b452a',60,40],dummy:['#c9a26a',20,44],grind:['#8f8a78',24,20],seat:['#6b452a',24,10],gtable:['#9a6b3c',30,18],statue:['#a5a397',22,70],gate:['#8f8a78',60,110],wtower:['#8f8a78',60,130],bed:['#4f8a3c',26,10],bench:['#8a5f38',40,16],mstall:['#c94b3d',66,54],flower:['#f0a6c8',6,6],vbarrel:['#8b5a2b',22,26],vbarrel2:['#8b5a2b',22,28],vcrate:['#a8743f',26,26],vhay:['#e1c886',30,18],vhaycart:['#a8743f',50,34],vcart:['#a8743f',50,34],vwell:['#8f8d82',40,40],vboat:['#7a5230',36,16],vwheel:['#6b452a',16,80],ipew:['#734c2b',84,24],ialtar:['#f3ecd8',150,60],isun:['#f2c21a',48,48],iglass:['#8fd0ff',28,60],ibar:['#7a5230',170,36],ishelf:['#5f3d22',96,78],ibooks:['#4a3a5e',96,90],itable:['#9a6b3c',50,28],ihearth:['#7b776c',104,80],iorb:['#6fd6ff',26,46],iboard:['#8a5f38',60,44],icandle:['#ffe17a',8,40],vmill:['#e9c48c',92,150],vtower:['#6f7a9c',100,260]};
 function drawFlat(d){const q=FLAT[d.type],x=Math.round(d.x),y=Math.round(d.y)-(d.z||0);if(d.type==='ttree'){const c={green:'#47803a',pink:'#eb9cc2',gold:'#e6ac3e',pine:'#2b6049'}[d.k];R('#6b4a30',x-6,y-44,12,44);for(const [a,b,w] of[[-34,-84,68],[-26,-104,52],[-14,-118,28]])R(c,x+a,y+b,w,40);return}if(!q)return;const [c,w,h]=q;R('rgba(0,0,0,.3)',x-w/2,y-4,w+6,8);R('#1c1a17',x-w/2-2,y-h-2,w+4,h+4);R(c,x-w/2,y-h,w,h);R('rgba(255,255,255,.2)',x-w/2,y-h,w,3);if(d.type==='vtower')tri('#2f4f9c',x-62,y-h,x,y-h-92,x+62,y-h);if(d.type==='vmill')tri('#a8661c',x-54,y-h,x,y-h-44,x+54,y-h)}
 function drawDecor(d,t){if(FLAT[d.type]||d.type==='ttree')return drawFlat(d);if(['canal','bridge','garland','washing','camppot','tpaint','thang','crug','ttrophy','tbanner','twindow','tbox','tbook','pond','icarpet','irune','ichandelier'].includes(d.type))return;if(d.type==='temple')return drawTemple(d);if(d.type==='guild')return drawGuild(d,t);if(d.type==='vox'||d.type==='tower')return drawVox(d,t);if(d.type==='tree')return drawTree(d);if(d.type==='bush2'){const j=d.shake>0?Math.round(Math.sin(d.shake*55)*d.shake*7):0;g.drawImage(d.img,Math.round(d.x)-44+j,Math.round(d.y)-64);return}
   if(d.type==='shroom'){const X=Math.round(d.x),Y=Math.round(d.y),q=g.createRadialGradient(X,Y-12,0,X,Y-12,46);q.addColorStop(0,'rgba('+d.col+','+(.36+.07*Math.sin(t*2+X))+')');q.addColorStop(1,'rgba('+d.col+',0)');R(q,X-46,Y-58,92,92);g.drawImage(d.img,X-28,Y-36);return}
@@ -1999,7 +2034,7 @@ function press(code,repeat){if(uiEdit)return;
   if(is('weather'))skipWeather();
   if(is('climb')&&P){const o=dropNear(P),n=floor?null:npcNear(P);if(o&&!(n&&dst(n,P)<dst(o,P))){if(o.it.startsWith('ess:')){if(soulBox&&soulBox.soul===o.id){if(soulBox.can){askBag('soul',o.id);closeSoul()}}else openSoul(o)}else askBag('get',o.id);return}}
   if(is('climb')&&P&&!floor){if(P.seat){if(TAV.state==='ask'&&TAV.server)openNpc('waiter');else standUp();return}const q=seatNear(P),n_=npcNear(P);if(q&&!n_&&!doorNear(P)&&!idlerNear(P)){sitDown(P,q);return}}
-  if(is('climb')&&P){if(floor)climb(P);else{const n=npcNear(P),o=shopNear(P),m=idlerNear(P),d=doorNear(P);if(d&&!n){const q='in:'+(d.to?'>'+d.to:'<'+d.out);if(net.role==='client')buyReq=[++buySeq+Math.random(),q];else useDoor(P,q.slice(3));return}if(m&&!(n&&dst(n,P)<dst(m,P))){openMember(m);return}if(n){openNpc(n.i);return}if(o){shopVendor=o.v;toggleSheet(true,true);return}}}
+  if(is('climb')&&P){if(floor)climb(P);else{const n=npcNear(P),o=shopNear(P),m=idlerNear(P),d=doorNear(P);const z=!n&&thingNear(P);if(z&&!(d&&d.out&&dst(exitOf(d.out),P)<20)){useThing(z);return}if(d&&!n&&d.to&&locked(d.to)){openNpc(d.to);return}if(d&&!n){const q='in:'+(d.to?'>'+d.to:'<'+d.out);if(net.role==='client')buyReq=[++buySeq+Math.random(),q];else useDoor(P,q.slice(3));return}if(m&&!(n&&dst(n,P)<dst(m,P))){openMember(m);return}if(n){openNpc(n.i);return}if(o){shopVendor=o.v;toggleSheet(true,true);return}}}
   ['power','item1','item2','drink'].forEach((a,i)=>{if(!is(a)||!P)return;if(net.role==='client')pwReq=[++buySeq+Math.random(),i];else i===3?drink(P):i?useItem(P,i-1):usePower(P)});
   ['spell1','spell2','spell3'].forEach((a,i)=>{if(is(a))useSkill(i)});
 }
@@ -2252,6 +2287,7 @@ function drawPet(q,t){const x=Math.round(q.x),y=Math.round(q.y),col=ELEMENT_COL[
   if(q.el){const b=Math.sin(t*5)*3;g.fillStyle=col;g.globalAlpha=.25;g.beginPath();g.arc(x,y-16+b,13,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(x,y-16+b,6,0,7);g.fill();
     R('#fff',x-2,y-19+b,4,4);for(let i=0;i<3;i++)R(col,x+Math.cos(t*4+i*2.1)*11-1,y-16+b+Math.sin(t*4+i*2.1)*6-1,3,3)}
   else{R('rgba(4,14,12,.4)',x-10,y+5,20,5);blit(FOXLING,x,y,q.zx<x&&q.zt>0)}}
+const ownsTool=(h,k)=>!!h[k]||h.bag.includes(k),getTool=(h,k)=>{if(CLIMBERS.some(q=>h[q]))h.bag.push(k);else h[k]=true;return h.c.name+' bought '+FLAGS[k][1]};
 const SHOP=[
   {id:'contract',vendor:'keeper',race:'elf',numbered:true,name:'No. 1204 Spirit Contract Stone',cost:10000,what:'10% chance a spirit accepts and unlocks the elf race power. The stone is used up either way.',ok:h=>h.c.race==='elf'&&!h.contract,buy:h=>{if(Math.random()<CFG.spiritOdds){h.contract=true;return'A spirit accepted '+h.c.name+'!'}return'No spirit answered. The stone crumbles.'}},
   ...TATTOOS.map(([bit,name,what,cost])=>({id:'tat'+bit,race:'barbarian',name,what:what+' (engraved on the soul)',cost,vendor:'shaman',ok:h=>h.c.race==='barbarian'&&!(h.tat&bit),buy:h=>h.tat|=bit})),
@@ -2263,8 +2299,10 @@ const SHOP=[
   {id:'mail',stall:'armour',name:'Leather Armor',cost:3000,what:'-15% damage taken',ok:h=>!h.mail,buy:h=>h.mail=true},
   {id:'veil',vendor:'smith',numbered:true,name:'No. 3340 Ghost Charm',cost:5000,what:'Seen through walls',ok:h=>!h.veil,buy:h=>h.veil=true},
   {id:'iron',stall:'armour',name:'Iron Shield',cost:5000,what:'For shield users. Blocks stronger arrows (+3 block power).',ok:h=>shieldBearer(h)&&!h.iron,buy:h=>h.iron=true},
+  {id:'boots',stall:'gear',name:'Climbing Boots',cost:8000,what:'Spiked soles. Climb a wall you stand against. Needs Agility 6. Barbarians are too heavy.',ok:h=>!ownsTool(h,'boots')&&!noClimb(h),buy:h=>getTool(h,'boots')},
+  {id:'picks',stall:'gear',name:'Climbing Picks',cost:12000,what:'A pair of picks that bite into stone. Climb a wall you stand against. Needs Agility 7. Barbarians are too heavy.',ok:h=>!ownsTool(h,'picks')&&!noClimb(h),buy:h=>getTool(h,'picks')},
   {id:'vial',vendor:'archmage',name:'Essence Collector',cost:8000,what:'A warded glass that holds one essence. Without it an essence can only be absorbed where it lies. Breaks when the essence comes out.',ok:h=>h.bag.length<BAG_MAX,buy:h=>h.bag.push('vial')&&'Bought an Essence Collector'},
-  {id:'hook',stall:'gear',name:'Grappling Hook',cost:30000,what:'Climb walls from 3 tiles away. Needs Agility 7. Too light a rope for the barbarian.',ok:h=>!h.hook&&!noClimb(h),buy:h=>h.hook=true}
+  {id:'hook',stall:'gear',name:'Grappling Hook',cost:30000,what:'Climb walls from 3 tiles away. Needs Agility 7. Too light a rope for the barbarian.',ok:h=>!ownsTool(h,'hook')&&!noClimb(h),buy:h=>getTool(h,'hook')}
 ];
 // ---- Essences: a soul left behind by a strong monster. Absorbed for good, one for every level, never for mages ----
 // add: Strength, Agility, Endurance, Physical Resistance, Dexterity. Each also has one passive. DRAFT numbers, tune here.
@@ -2285,7 +2323,7 @@ const ESS_FLOOR=2,essOf=type=>['dagger','club','shield'].includes(type)?'goblin'
 const hasEss=(h,k)=>!!(h&&h.ess&&h.ess.includes(k)),essAdd=l=>l.reduce((a,k)=>a.map((v,i)=>v+ESSENCES[k].add[i]),[0,0,0,0,0]);
 const ADD_NAMES=['Strength','Agility','Endurance','Physical Resistance','Dexterity'],essWhat=k=>ESSENCES[k].add.map((v,i)=>v?'+'+v+' '+ADD_NAMES[i]:'').filter(Boolean).join(', ')+'. '+ESSENCES[k].passive;
 const essNo=(h,k)=>isMage(h)?'Mages cannot use essences.':h.lv<ESS_LEVEL?'You need to be level '+ESS_LEVEL+' first.':hasEss(h,k)?'Essences do not stack: you already carry this one.':h.ess.length>=essenceSlots(h)?'No free slot. Every level gives one more.':'';
-function takeEss(h,k){h.ess.push(k);setAdd(h,essAdd(h.ess));rings.push({x:h.x,y:h.y,t:.65,fire:1});for(let i=0;i<5;i++)burst(h.x+(i-2)*7,h.y-10-i%2*12,ESSENCES[k].col);say((G.on?nick(h):h.c.name)+' absorbed the '+ESSENCES[k].name)}
+function takeEss(h,k){h.ess.push(k);setAdd(h,h.add.map((v,i)=>v+ESSENCES[k].add[i]));rings.push({x:h.x,y:h.y,t:.65,fire:1});for(let i=0;i<5;i++)burst(h.x+(i-2)*7,h.y-10-i%2*12,ESSENCES[k].col);say((G.on?nick(h):h.c.name)+' absorbed the '+ESSENCES[k].name)}
 // Standing at a soul: absorb it there and then, or put it in an Essence Collector from the mage tower. Nothing else can carry one
 let soulBox=null;const emptyVials=h=>h.bag.filter(k=>k==='vial').length;
 function closeSoul(){if(soulBox)soulBox.remove();soulBox=null}
@@ -2321,7 +2359,7 @@ const NOTES=['Day 9. The goblins have started using forks. I do not like it.','I
 const BAG_MAX=60,GROUND_MAX=60;let dropNo=-1e6;
 const newPaper=()=>'paper:'+(Math.random()*NOTES.length|0);
 const FLAGS={mail:['armor','Leather Armor','You take 15% less damage.'],whet:['special','Whetstone','You deal 20% more damage.'],veil:['charm','No. 3340 Ghost Charm','Your hero stays visible behind walls.'],
-  iron:['shield','Iron Shield','Blocks stronger arrows (+3 block power).'],hook:['tool','Grappling Hook','Climbs walls from 3 tiles away.']};
+  iron:['shield','Iron Shield','Blocks stronger arrows (+3 block power).'],hook:['tool','Grappling Hook','Climbs walls from 3 tiles away. Needs Agility 7.'],boots:['boots','Climbing Boots','Climbs a wall you stand against. Needs Agility 6.'],picks:['picks','Climbing Picks','Climbs a wall you stand against. Needs Agility 7.']};
 function itemInfo(id){if(typeof id!=='string')return null;const [k,v]=id.split(':'),n=+v;
   if(FLAGS[id]&&Object.hasOwn(FLAGS,id)){const [icon,name,about]=FLAGS[id];return{id,k:'flag',icon,name,about}}
   if(k==='paper'&&NOTES[n])return{id,k,n,icon:'paper',name:'Scrap of paper',about:'Somebody wrote something on it.'};
@@ -2358,7 +2396,7 @@ function bagAct(h,op,id,src){
     else if(i.k==='sh'){{const no=shieldNo(h,i.n);if(no){say(no);return}}if(!shieldBearer(h)||wpn(h).small){say('Equip a weapon that uses a shield first');return}const old=h.sh?'sh:'+h.sh:'';h.sh=i.n;old?h.bag[at]=old:h.bag.splice(at,1)}
     else if(i.k==='ess'){const no=essNo(h,i.v);if(no){say(no);return}h.bag.splice(at,1);takeEss(h,i.v);return}
     else if(i.k==='paper'){const old=h.pin;h.pin=id;old?h.bag[at]=old:h.bag.splice(at,1)}
-    else{if(wearing(h,i)){say('Already wearing one');return}if(id==='iron'&&!shieldBearer(h)){say('Needs a weapon that uses a shield');return}if(id==='hook'&&noClimb(h)){say('Barbarians are too heavy to climb');return}if(i.k==='own')h.own|=i.n;else h[id]=true;h.bag.splice(at,1)}
+    else{if(wearing(h,i)){say('Already wearing one');return}if(id==='iron'&&!shieldBearer(h)){say('Needs a weapon that uses a shield');return}if(CLIMBERS.includes(id)){if(noClimb(h)){say('Barbarians are too heavy to climb');return}if(h.up||h.act){say('Not while climbing');return}const old=CLIMBERS.find(k=>h[k]);if(old){h[old]=false;h[id]=true;h.bag[at]=old;say(who+' equipped '+i.name);return}}if(i.k==='own')h.own|=i.n;else h[id]=true;h.bag.splice(at,1)}
     say(who+(i.k==='paper'?' tucked a paper in their belt':' equipped '+i.name));return}
   if(op==='off'){if(fromBag||stuckOn(h,i)||i.k==='potion'||i.k==='loot')return;if(h.bag.length>=BAG_MAX){say('The bag is full');return}letGo(h,i,false);h.bag.push(id);return}
   if(op!=='drop'&&op!=='del')return;
@@ -2402,6 +2440,7 @@ function release(h,ax,ay){
     const tgt=nearestFoe(h,rngOf(h)*MISSILE.range);if(tgt){const d=dst(h,tgt)||1;ax=(tgt.x-h.x)/d;ay=(tgt.y-h.y)/d;h.atk&&(h.atk.a=Math.atan2(ay,ax))}
     const a0=Math.atan2(ay,ax),n=MISSILE.count;   // the cast's damage is shared between the missiles
     for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.45;shots.push({x:h.x,y:h.y,vx:Math.cos(a)*MISSILE.speed,vy:Math.sin(a)*MISSILE.speed,t:MISSILE.life,fan:.08,dmg:dmg/n,power:power/n,type:'missile',tgt,high:h.up,own:h,hit:new Set()})}return}
+  if(a==='arrow'){const q=(Math.random()+Math.random()-1)*(1-accuracy(h)/100)*ACCURACY.miss,c=Math.cos(q),n=Math.sin(q);[ax,ay]=[ax*c-ay*n,ax*n+ay*c]}
   const v=wpn(h).speed||(a==='arrow'?460:a==='hammer'?310:270);
   shots.push({x:h.x,y:h.y,vx:ax*v,vy:ay*v,t:rngOf(h)/v+.15,dmg,power,blast:52*(1+.05*h.add[4])*(a==='orb'?mageArea(h):1),type:a,heavy:wpn(h).heavy,high:h.up,own:h,hit:new Set()});
 }
@@ -2472,8 +2511,8 @@ function useSkill(i){if(mode!=='play'||!P||!canCast(P,i))return;
 // climbing needs gear: a grappling hook reaches further, boots only work right against the wall
 const TOOLS={hook:{id:'hook',name:'Grappling Hook',short:'HOOK',reach:3},boots:{id:'boots',name:'Climbing Boots',short:'BOOTS',reach:1},
   picks:{id:'picks',name:'Climbing Picks',short:'PICKS',reach:1}};
-const OWN={fox:'boots',dwarf:'picks'};   // the hook is found or bought; the barbarian never climbs
-const toolFor=h=>noClimb(h)?undefined:h.hook?TOOLS.hook:TOOLS[OWN[h.c.race]];
+const CLIMBERS=['hook','boots','picks'];   // all of it is bought or found, one worn at a time; the barbarian never climbs
+const toolFor=h=>noClimb(h)?undefined:TOOLS[CLIMBERS.find(k=>h[k])];
 const agility=h=>SHEET[h.c.race].base[1]+h.add[1]+(h.kind===3?3:0);
 const needAgi=h=>CFG.climbAgility[toolFor(h).id];
 const gearOf=h=>toolFor(h)&&agility(h)>=needAgi(h)?[toolFor(h)]:[];
@@ -2518,7 +2557,7 @@ function around(h,reach){const f=Math.abs(h.dx)>Math.abs(h.dy)?[Math.sign(h.dx),
 function climb(h){
   if(h.hp<=0||h.act)return;
   const gear=gearOf(h)[0];
-  if(!gear){const t=toolFor(h);say(t?h.c.name+' needs Agility '+needAgi(h)+' to use '+t.name:noClimb(h)?'Barbarians are too heavy to climb':h.c.name+' needs a Grappling Hook (find one, or press '+tag('shop')+')');return}
+  if(!gear){const t=toolFor(h);say(t?h.c.name+' needs Agility '+needAgi(h)+' to use '+t.name:noClimb(h)?'Barbarians are too heavy to climb':h.c.name+' has no climbing gear. The gear stall in town sells it');return}
   if(h.grip>0){say('Still dazed, cannot climb yet');return}
   let t;
   if(!h.up){
@@ -2767,7 +2806,7 @@ function update(dt){
     if(h.hp<=0){ // death is permanent for the run
       h.act=null;h.up=false;h.atk=null;h.duck=false;h.block=false;if(map[h.y/T|0][h.x/T|0]===1){const t=around(h,2).find(([x,y])=>map[y]&&map[y][x]===0);if(t){h.x=t[0]*T+16;h.y=t[1]*T+16}}
       return}
-    soakTick(h,dt);h.cool-=dt*actRate(h);h.hurt-=dt;h.grip-=dt;h.sk=h.sk.map(v=>v-dt);stepAtk(h,dt*actRate(h));h.hp-=CFG.drain*(hasEss(h,'zombie')?.5:1)*dt;wake(h);
+    soakTick(h,dt);h.cool-=dt*actRate(h);h.hurt-=dt;h.grip-=dt;h.sk=h.sk.map(v=>v-dt);stepAtk(h,dt*actRate(h));if(floor)h.hp-=CFG.drain*(hasEss(h,'zombie')?.5:1)*dt;else{h.poison=0;h.hp=Math.min(maxHp(h),h.hp+maxHp(h)*dt/12)}wake(h);
     if(isMage(h))h.mp=Math.min(maxMp(h),mpOf(h)+MANA.regen*dt);else channel(h,dt);poisonTick(h,dt);
     if(h.seat&&!floor){h.atk=null;if(i!==lead&&!(net.on&&remote[i]))return}
     if(h.act&&!(net.on&&remote[i])){stepAct(h,dt);return}
@@ -2809,7 +2848,7 @@ function update(dt){
   ageFallen(dt);updatePowers(dt);
   for(const w of swings)w.t-=dt;swings=swings.filter(w=>w.t>0);
   foes=foes.filter(f=>!f.dead);nests=nests.filter(n=>n.hp>0);shots=shots.filter(s=>s.t>0);
-  for(const i of items)if(i.type==='drop')continue;else if(i.type==='hook'){const h=party.find((h,k)=>h.hp>0&&!h.up&&!h.act&&!h.hook&&!noClimb(h)&&human(k)&&dst(i,h)<22);if(h){i.got=true;h.hook=true;say(h.c.name+' found Grappling Hook!')}}
+  for(const i of items)if(i.type==='drop')continue;else if(i.type==='hook'){const h=party.find((h,k)=>h.hp>0&&!h.up&&!h.act&&!CLIMBERS.some(q=>h[q])&&!noClimb(h)&&human(k)&&dst(i,h)<22);if(h){i.got=true;h.hook=true;say(h.c.name+' found Grappling Hook!')}}
   else if(i.type==='veil'){const h=party.find((h,k)=>h.hp>0&&!h.up&&!h.act&&!h.veil&&human(k)&&dst(i,h)<22);if(h){i.got=true;h.veil=true;say(h.c.name+' took No. 3340 Ghost Charm')}}
   else if(party.some((h,k)=>h.hp>0&&!h.up&&!h.act&&human(k)&&dst(i,h)<22)){i.got=true;
     if(i.type==='chest'){openChest(i)}else
@@ -3676,7 +3715,7 @@ function drawAll(t){
   hudPen();drawPings(t);
   const W=VW/2,Hv=VH/2;g.save();g.scale(2,2);const mid=(W,w)=>(W-w)/2,hintAt=(s,row,col,size=9)=>hintL.push([s,row,col,size]),hintL=[];
   piece('clock',150,13,mid,()=>4,()=>text(floor?'FLOOR '+floor+'  TIME '+clock_(Math.max(0,floorLeft)):'TOWN',75,9,9,floor&&floorLeft<60?'#e0503f':'#f4f1de','center'));
-  if(!floor){const n=npcNear(P),o=shopNear(P),m=idlerNear(P),dn=doorNear(P),say_to=P.seat?TAV.state==='ask'?tag('climb')+': order    walk away: stand up':TAV.meal?tag('attack')+': '+(MENU[TAV.meal.id][4]||!TAV.meal.id?'drink':'eat')+'    walk away: stand up':'walk away to stand up':dn&&!n?dn.hint:m?'talk to '+nick(m)+(G.offers.includes(m)?' (for hire)':' (resting)'):n?'talk to '+NPCS[n.i].name:o?'open the '+o.sign.toLowerCase()+' shop':seatNear(P)?'sit down':'';{const b=!say_to&&!sheetOpen&&!roomOf(P)&&buildings.find(b=>b.sign&&Math.hypot(b.dx-P.x,b.dy-P.y)<56);if(b)hintAt(b.sign[0]+b.sign.slice(1).toLowerCase()+': opening soon',2,'#f6c945',8)}if(say_to&&!sheetOpen)hintAt(say_to[0].toUpperCase()+say_to.slice(1),1,'#d8fbf6')}{const n=(''+souls).length*6+18;piece('souls',n,12,(W,w)=>W-w-5,()=>5,()=>{g.drawImage(CRYSTAL,1,1,10,10);text(''+souls,n-1,10,10,'#ff8a92','right')})}if(touch){text('SHOP',W-6,40,8,'#cfd6c4','right');text('MENU',W-6,52,8,'#cfd6c4','right')}
+  if(!floor){const n=npcNear(P),o=shopNear(P),m=idlerNear(P),dn=doorNear(P),say_to=P.seat?TAV.state==='ask'?tag('climb')+': order    walk away: stand up':TAV.meal?tag('attack')+': '+(MENU[TAV.meal.id][4]||!TAV.meal.id?'drink':'eat')+'    walk away: stand up':'walk away to stand up':!n&&thingNear(P)?thingNear(P).hint:dn&&!n?dn.hint:m?'talk to '+nick(m)+(G.offers.includes(m)?' (for hire)':' (resting)'):n?'talk to '+NPCS[n.i].name:o?'open the '+o.sign.toLowerCase()+' shop':seatNear(P)?'sit down':'';{const b=!say_to&&!sheetOpen&&!roomOf(P)&&buildings.find(b=>b.sign&&Math.hypot(b.dx-P.x,b.dy-P.y)<56);if(b)hintAt(b.sign[0]+b.sign.slice(1).toLowerCase()+': opening soon',2,'#f6c945',8)}if(say_to&&!sheetOpen)hintAt(say_to[0].toUpperCase()+say_to.slice(1),1,'#d8fbf6')}{const n=(''+souls).length*6+18;piece('souls',n,12,(W,w)=>W-w-5,()=>5,()=>{g.drawImage(CRYSTAL,1,1,10,10);text(''+souls,n-1,10,10,'#ff8a92','right')})}if(touch){text('SHOP',W-6,40,8,'#cfd6c4','right');text('MENU',W-6,52,8,'#cfd6c4','right')}
   {const o=dropNear(P),i=o&&itemInfo(o.it);if(i&&!soulBox)hintAt(tag('climb')+(i.k==='ess'?': take the ':': pick up ')+i.name,0,'#f6e7b4')}
   if(uiEdit&&!hintL.length)hintAt('Hints show here',1,'#d8fbf6');
   piece('hints',260,38,mid,(H)=>H-68,()=>hintL.forEach(([s,i,c,z])=>text(s,130,10+i*12,z,c,'center')));
@@ -3797,7 +3836,7 @@ function gatherRemote(){remote={};seatPlayers();
       remote[k]={f:r.f,x:num(r.x),y:num(r.y),dx:num(r.dx),dy:num(r.dy,1),a:num(r.a),fire:!!r.fire,auto:!!r.auto,up:!!r.up,kn:num(r.kn),st:r.st,act:r.act,buy:r.buy,du:!!r.du,wp:r.wp,bl:!!r.bl,sk:r.sk,pw:r.pw};h.seat=SEATS[num(r.se)-1]?num(r.se):0}}}
 const n0=v=>Math.round(v),n2=v=>Math.round(v*100)/100;
 const snapshot=()=>({et:n2(envT),seed,f:floor,sc:score,m:mode,k:hasKey?1:0,tl:Math.ceil(floorLeft),qs:quests,ct:cnt.map(Math.floor),lt:loot,
-  h:party.map(h=>[n0(h.x),n0(h.y),Math.ceil(h.hp),n2(h.dx),n2(h.dy),n2(h.anim%2),n2(h.revive),h.up?1:0,n2(h.grip),h.kn,...h.add,h.veil?1:0,h.act&&{...h.act,t:n2(h.act.t)},(h.hook?1:0)|(h.whet?2:0)|(h.mail?4:0)|(h.duck?8:0)|(h.iron?16:0)|(h.block?32:0)|(h.gone?64:0)|(h.longbow?128:0)|(h.tome?256:0),h.atk?[n2(h.atk.t),n2(h.atk.a)]:0,h.c.id==='fox'?h.sk.map(v=>Math.max(0,n2(v))):0,[h.lv,h.xp,h.feats.join()],h.wp,h.c.tint*128+(h.c.sex==='f'?64:0)+IDS.indexOf(h.c.id)*8+RACES.indexOf(h.c.race),[h.kind,h.tat,h.own,Math.ceil(h.icd[0]),Math.ceil(h.icd[1]),h.spare,Math.ceil(h.pcd),h.pet?[n0(h.pet.x),n0(h.pet.y),h.pet.el,n0(h.pet.zx),n0(h.pet.zy),n2(h.pet.zt)]:0,(h.contract?1:0)|(h.sealed?2:0)|(h.geared?4:0)|(h.mana?8:0)|(h.mana===2?16:0),h.elem??-1,h.pots||0,h.sh||0,Math.floor(mpOf(h)),h.cast===undefined?-1:n2(h.cast)],h.soak||0,[h.bag,h.pin,h.div||0,h.poison>0?1:0,h.chan>0?h.healTo>=0?h.healTo+1:9:0,h.seat||0,h.ess]]),
+  h:party.map(h=>[n0(h.x),n0(h.y),Math.ceil(h.hp),n2(h.dx),n2(h.dy),n2(h.anim%2),n2(h.revive),h.up?1:0,n2(h.grip),h.kn,...h.add,h.veil?1:0,h.act&&{...h.act,t:n2(h.act.t)},(h.hook?1:0)|(h.whet?2:0)|(h.mail?4:0)|(h.duck?8:0)|(h.iron?16:0)|(h.block?32:0)|(h.gone?64:0)|(h.longbow?128:0)|(h.tome?256:0)|(h.boots?512:0)|(h.picks?1024:0),h.atk?[n2(h.atk.t),n2(h.atk.a)]:0,h.c.id==='fox'?h.sk.map(v=>Math.max(0,n2(v))):0,[h.lv,h.xp,h.feats.join()],h.wp,h.c.tint*128+(h.c.sex==='f'?64:0)+IDS.indexOf(h.c.id)*8+RACES.indexOf(h.c.race),[h.kind,h.tat,h.own,Math.ceil(h.icd[0]),Math.ceil(h.icd[1]),h.spare,Math.ceil(h.pcd),h.pet?[n0(h.pet.x),n0(h.pet.y),h.pet.el,n0(h.pet.zx),n0(h.pet.zy),n2(h.pet.zt)]:0,(h.contract?1:0)|(h.sealed?2:0)|(h.geared?4:0)|(h.mana?8:0)|(h.mana===2?16:0),h.elem??-1,h.pots||0,h.sh||0,Math.floor(mpOf(h)),h.cast===undefined?-1:n2(h.cast)],h.soak||0,[h.bag,h.pin,h.div||0,h.poison>0?1:0,h.chan>0?h.healTo>=0?h.healTo+1:9:0,h.seat||0,h.ess]]),
   rg:rings.map(r=>[n0(r.x),n0(r.y),n2(r.t),r.fire|0]),
   so:souls,e:foes.map(f=>[Math.min(...party.filter(h=>!h.gone).map(h=>dst(h,f))),f]).filter(a=>a[0]<800).sort((a,b)=>a[0]-b[0]).slice(0,100).map(a=>a[1]).map(f=>[f.id,n0(f.x),n0(f.y),TYPES.indexOf(f.type),f.face,f.frozen>0?2:f.aim>0?1:f.sit?3:0,f.soak||0,f.st||0,n2(f.t||0),n2(Math.atan2(f.ly||0,f.lx||1))]),bo:bolts.slice(-14).map(b=>[n0(b.x),n0(b.y),n0(b.vx),n0(b.vy),b.magic,b.high]),c:soulList.slice(-30).map(c=>[c.id,n0(c.x),n0(c.y)]),hk:items.filter(i=>i.id<0).map(i=>i.type==='drop'?[i.id,n0(i.x),n0(i.y),i.it]:[i.id,n0(i.x),n0(i.y)]),b:bats.map(b=>[b.id,n0(b.x),n0(b.y)]),
   bs:foes.filter(f=>FOES[f.type].bit&&f.st!==9).map(f=>[f.id,n2(f.hp/f.max)]),cd:castle?castle.dead:0,
@@ -3814,7 +3853,7 @@ function applySnap(S){
   floorLeft=num(S.tl);if(Array.isArray(S.qs))quests=S.qs;if(Array.isArray(S.ct))cnt=S.ct;if(Array.isArray(S.lt))loot=S.lt;
   score=num(S.sc);mode=S.m==='dead'?'dead':'play';
   if(!!S.k!==hasKey){hasKey=!!S.k}
-  party.forEach((h,i)=>{{const q=S.h[i][25];if(Array.isArray(q)&&Array.isArray(q[0])){h.bag=q[0].filter(itemInfo).slice(0,BAG_MAX);h.pin=itemInfo(q[1])?q[1]:'';h.div=num(q[2]);h.poison=num(q[3]);h.chan=num(q[4])?1:0;h.healTo=q[4]>0&&q[4]<9?q[4]-1:-1;if(i!==lead)h.seat=num(q[5]);h.ess=(Array.isArray(q[6])?q[6]:[]).filter(k=>Object.hasOwn(ESSENCES,k))}}const [x,y,hp,dx,dy,a,rv,up,grip,kn]=S.h[i].map(v=>num(v));const bumped=kn!==h.kn;{const m=S.h[i][20];if(Array.isArray(m)){h.lv=num(m[0],1);h.xp=num(m[1]);h.feats=String(m[2]||'').split(',').filter(Boolean)}}h.kn=kn;h.grip=grip;{const u=S.h[i][23];if(Array.isArray(u)){h.kind=num(u[0]);h.tat=num(u[1]);h.own=num(u[2]);h.icd=[num(u[3]),num(u[4])];h.spare=num(u[5]);h.pcd=num(u[6]);const q=u[7];h.contract=!!(num(u[8])&1);h.sealed=!!(num(u[8])&2);h.geared=!!(num(u[8])&4);h.mana=num(u[8])&16?2:num(u[8])&8?1:0;h.elem=num(u[9],-1)<0?undefined:num(u[9])%MAGE_ELEMS.length;h.pots=num(u[10]);h.sh=num(u[11]);h.mp=num(u[12],maxMp(h));h.cast=num(u[13],-1)<0?undefined:num(u[13]);h.pet=Array.isArray(q)?{x:num(q[0]),y:num(q[1]),el:num(q[2]),zx:num(q[3]),zy:num(q[4]),zt:num(q[5])}:null}}{const v=num(S.h[i][22],-1),c=v>=0&&IDS[(v>>3)&7]&&RACES[v&7]?hero(IDS[(v>>3)&7],RACES[v&7],v&64?'f':'m',v>>7):h.c;if(c!==h.c){h.c=c;h.wp=startWeapon(c);h.atk=null}}if(WEAPONS[S.h[i][21]]&&h.wp!==S.h[i][21]){h.wp=S.h[i][21];h.atk=null}if(i!==lead||bumped||hp<=0)h.up=!!up;h.hp=hp;h.revive=rv;h.tx=x;h.ty=y;h.veil=!!S.h[i][15];{const b=num(S.h[i][17]);h.longbow=!!(b&128);h.tome=!!(b&256);h.hook=!!(b&1);h.whet=!!(b&2);h.mail=!!(b&4);h.iron=!!(b&16);h.gone=!!(b&64);if(i!==lead){h.duck=!!(b&8);h.block=!!(b&32)}const m=S.h[i][18],k=S.h[i][19];h.atk=Array.isArray(m)?{t:num(m[0]),a:num(m[1]),done:num(m[0])>=REL[wpn(h).kind]}:null;if(Array.isArray(k))h.sk=[0,1,2].map(j=>num(k[j]))}
+  party.forEach((h,i)=>{{const q=S.h[i][25];if(Array.isArray(q)&&Array.isArray(q[0])){h.bag=q[0].filter(itemInfo).slice(0,BAG_MAX);h.pin=itemInfo(q[1])?q[1]:'';h.div=num(q[2]);h.poison=num(q[3]);h.chan=num(q[4])?1:0;h.healTo=q[4]>0&&q[4]<9?q[4]-1:-1;if(i!==lead)h.seat=num(q[5]);h.ess=(Array.isArray(q[6])?q[6]:[]).filter(k=>Object.hasOwn(ESSENCES,k))}}const [x,y,hp,dx,dy,a,rv,up,grip,kn]=S.h[i].map(v=>num(v));const bumped=kn!==h.kn;{const m=S.h[i][20];if(Array.isArray(m)){h.lv=num(m[0],1);h.xp=num(m[1]);h.feats=String(m[2]||'').split(',').filter(Boolean)}}h.kn=kn;h.grip=grip;{const u=S.h[i][23];if(Array.isArray(u)){h.kind=num(u[0]);h.tat=num(u[1]);h.own=num(u[2]);h.icd=[num(u[3]),num(u[4])];h.spare=num(u[5]);h.pcd=num(u[6]);const q=u[7];h.contract=!!(num(u[8])&1);h.sealed=!!(num(u[8])&2);h.geared=!!(num(u[8])&4);h.mana=num(u[8])&16?2:num(u[8])&8?1:0;h.elem=num(u[9],-1)<0?undefined:num(u[9])%MAGE_ELEMS.length;h.pots=num(u[10]);h.sh=num(u[11]);h.mp=num(u[12],maxMp(h));h.cast=num(u[13],-1)<0?undefined:num(u[13]);h.pet=Array.isArray(q)?{x:num(q[0]),y:num(q[1]),el:num(q[2]),zx:num(q[3]),zy:num(q[4]),zt:num(q[5])}:null}}{const v=num(S.h[i][22],-1),c=v>=0&&IDS[(v>>3)&7]&&RACES[v&7]?hero(IDS[(v>>3)&7],RACES[v&7],v&64?'f':'m',v>>7):h.c;if(c!==h.c){h.c=c;h.wp=startWeapon(c);h.atk=null}}if(WEAPONS[S.h[i][21]]&&h.wp!==S.h[i][21]){h.wp=S.h[i][21];h.atk=null}if(i!==lead||bumped||hp<=0)h.up=!!up;h.hp=hp;h.revive=rv;h.tx=x;h.ty=y;h.veil=!!S.h[i][15];{const b=num(S.h[i][17]);h.longbow=!!(b&128);h.tome=!!(b&256);h.hook=!!(b&1);h.boots=!!(b&512);h.picks=!!(b&1024);h.whet=!!(b&2);h.mail=!!(b&4);h.iron=!!(b&16);h.gone=!!(b&64);if(i!==lead){h.duck=!!(b&8);h.block=!!(b&32)}const m=S.h[i][18],k=S.h[i][19];h.atk=Array.isArray(m)?{t:num(m[0]),a:num(m[1]),done:num(m[0])>=REL[wpn(h).kind]}:null;if(Array.isArray(k))h.sk=[0,1,2].map(j=>num(k[j]))}
     if(i!==lead)h.act=validAct(h,S.h[i][16])?S.h[i][16]:null;else if(bumped||hp<=0)h.act=null;
     h.soak=num(S.h[i][24]);h.add=essAdd(h.ess);
     if(i===lead){if(fresh||bumped||hp<=0||Math.hypot(x-h.x,y-h.y)>200){h.x=x;h.y=y}}
@@ -3987,7 +4026,7 @@ const gearSig=h=>['gear',h.sh,h.geared,h.wp,strength(h)].join();
 function openNpc(i){toggleSheet(true);if(!sheetOpen)return;npcOpen=i;renderSheet()}
 const npcSig=h=>['npc',G.on?[guildTab,G.offers.length,G.board.length,G.taken.length,G.bench.length,party.length,G.proved].join():'',h.longbow,npcOpen,h.mana,h.div,h.geared,h.wp,souls,loot,quests,cnt.map(Math.floor),h.sealed,h.contract].join();
 function renderNpc(){
-  if(npcOpen==='portal'){renderPortal();return}if(npcOpen==='waiter'){renderWaiter();return}if(npcOpen===GUILD){renderGuild();return}
+  if(['home','inn','bed'].includes(npcOpen)){renderDeed();return}if(npcOpen==='portal'){renderPortal();return}if(npcOpen==='waiter'){renderWaiter();return}if(npcOpen===GUILD){renderGuild();return}
   const h=party[lead],n=NPCS[npcOpen],box=$('box');box.className='';box.textContent='';sheetSig=npcSig(h);
   const act=id=>{if(net.role==='client')buyReq=[++buySeq+Math.random(),id];else purchase(h,id)};
   const list=el('div',undefined,'shop'),row=(title,sub,label,fn,off)=>{const w=el('div');w.append(el('b',title),el('br'),el('small',sub));list.append(w,button(label,fn,off))};
@@ -4017,6 +4056,8 @@ const BAG_ICONS={stick:[".....nnn","....nHHn","...nHHHn","...nHHn.","..nHnn..","
   armor:["nn....nn","nnn..nnn","nnnnnnnn",".nnyynn.",".nnnnnn.",".nnyynn.",".nnnnnn.",".nnnnnn."],
   potion:["...ww...","...mm...","..kmmk..",".krrrrk.","krwrrrrk","krrrrrrk",".krrrrk.","..kkkk.."],
   tool:["..mmmm..",".m....m.",".m..m.m.","....m...","....n...","...n....","..n.....",".nn....."],
+  boots:[".kkk....",".kNk....",".kNk....",".kyk....",".kNkkk..",".kNNNNk.",".kkkkkk.",".m.m.m.."],
+  picks:["..mmmm..",".mm..mm.","mm.nn.mm","...nn...","...nn...","...nn...","...nn...","...kk..."],
   vial:["...nn...","..kwwk..","...kk...","..kmmk..",".kmzwmk.",".kmzzmk.",".kmmmmk.","..kkkk.."],
   charm:["..yyyy..",".y....y.",".y....y.","..y..y..","...yy...","..kwwk..",".kwmmwk.","..kkkk.."],
   treasure:["........",".kkkkkk.","kyyyyyyk","kyYYYYyk",".kyyyyk.","..kyyk..","...yy...",".kYYYYk."],
@@ -4028,12 +4069,11 @@ function bagList(h){
   const out=[],add=(id,src,n)=>{const i=itemInfo(id);if(i)out.push({...i,src,worn:src==='on'&&i.k!=='potion'&&i.k!=='loot',num:n})};
   if(h.geared)add('w:'+h.wp,'on');
   if(shieldBearer(h)&&!wpn(h).small||h.sh)add('sh:'+(h.sh||0),'on');
-  for(const f of ['mail','iron','hook','veil','whet'])if(h[f])add(f,'on');
+  for(const f of ['mail','iron','hook','boots','picks','veil','whet'])if(h[f])add(f,'on');
   for(const a of ACTIVES)if(h.own&a.bit)add('own:'+a.bit,'on');
   if(h.pin)add(h.pin,'on');
   if(h.pots)add('potion','on',h.pots);
-  const tool=toolFor(h);if(tool&&!h.hook&&gearOf(h).length)out.push({id:'',icon:'tool',name:tool.name,about:'Climbs walls. Press '+tag('climb')+' next to one. Part of your race, so it stays with you.'});
-  if(h.contract)out.push({id:'',icon:'special',name:'Spirit Contract Stone',about:'Bound to you. It cannot be dropped.'});
+  if(h.contract)out.push({id:'',src:'on',icon:'special',name:'Spirit Contract Stone',about:'Bound to you. It cannot be dropped.'});
   loot.forEach((n,i)=>{if(n)add('loot:'+i,'on',n)});
   for(const id of h.bag||[])add(id,'bag');
   return out;
@@ -4055,18 +4095,59 @@ function itemMenu(h,i,x,y){closePop();
   bagBox.append(menu);const box=bagBox.getBoundingClientRect(),m=menu.getBoundingClientRect();
   menu.style.left=Math.max(8,Math.min(innerWidth-m.width-8,x+4))-box.left+'px';menu.style.top=Math.max(8,Math.min(innerHeight-m.height-8,y+4))-box.top+'px'}
 bagBox.addEventListener('pointerdown',e=>{if(bagPop&&!bagPop.contains(e.target))closePop()});
+// Left page: what you carry, each thing in the square you put it. Right page: the hero as they stand, with a slot for everything worn.
+// Drag to move, swap or wear. Double click puts on or takes off. Drag out of the book to drop it. Right-click (or tap) for the menu
+const WEAR=[['weapon','Weapon',i=>i.k==='w'],['shield','Shield',i=>i.k==='sh'],['mail','Armour',i=>i.id==='mail'],['iron','Iron plate',i=>i.id==='iron'],
+  ['climb','Climb',i=>CLIMBERS.includes(i.id)],['veil','Charm',i=>i.id==='veil'],['whet','Stone',i=>i.id==='whet'],['belt','Belt',i=>i.k==='paper'],
+  ['num1','No.',i=>i.k==='own'&&i.n===1],['num2','No.',i=>i.k==='own'&&i.n===2]],CELLS=42;
+const wearSlot=i=>{const w=WEAR.find(w=>w[2](i));return w&&w[0]};
+let bagStore=null,wantStore=-1,dragIt=null,bagTurn=.35,dollT=0,wantCell=-1,bagPick='';
+const keyOf=i=>i.src+'|'+i.id;
+// keep every carried thing in its own square; new things take the first free one
+function bagCells(h,carried,size=0){const old=h.cells||[],left=carried.map(keyOf),out=Array(size||Math.max(CELLS,Math.ceil((carried.length+1)/6)*6)).fill(null),take=k=>{const n=left.indexOf(k);if(n<0)return false;left.splice(n,1);return true};
+  old.forEach((k,n)=>{if(k&&n<out.length&&take(k))out[n]=k});for(const k of left.slice()){const w_=size?wantStore:wantCell,n=w_>=0&&!out[w_]?w_:out.indexOf(null);if(size)wantStore=-1;else wantCell=-1;if(n>=0)out[n]=k}
+  return h.cells=out}
+function itemFace(it){const b=el('div',undefined,'it');if(it.k==='ess')b.append(essPic(it.v));else{const img=el('img');img.src=bagIcon[it.icon];img.alt=it.name;img.draggable=false;b.append(img)}if(it.num>1)b.append(el('b',''+it.num));return b}
+function wearIt(h,it){if(it.k==='ess'||it.k==='vial'||it.k==='loot')return false;if(it.src==='on'&&it.k!=='potion'){const no=stuckOn(h,it);if(no){say(no);return true}askBag('off',it.id,'on')}else{const no=it.k==='w'?whyNot(h,it.v):'';if(no){say(no);return true}askBag('use',it.id,it.src)}return true}
+// the chest at home or in the rented room
+const storeOf=()=>bagStore==='home'?G.home:bagStore==='inn'?G.inn:null;
+function stash(h,it,cell=-1){const st=storeOf();if(!st||!it.id)return false;if(st.items.length>=STORE[bagStore]){say('The chest is full');return false}const no=it.src==='on'&&stuckOn(h,it);if(no){say(no);return false}letGo(h,it,it.src==='bag');if(it.v==='longbow')h.longbow=h.wp==='longbow'||h.bag.includes(it.id);wantStore=cell;st.items.push(it.id);bagSig='';renderBag();saveGuild();return true}
+function unstash(h,it,cell=-1){const st=storeOf(),n=st?st.items.indexOf(it.id):-1;if(n<0)return false;if(it.k==='potion'){if((h.pots||0)>=3){say('You can only carry 3 potions');return false}h.pots=(h.pots||0)+1}else if(it.k==='loot')loot[it.n]++;else{if(h.bag.length>=BAG_MAX){say('The bag is full');return false}h.bag.push(it.id);if(it.v==='longbow')h.longbow=true}st.items.splice(n,1);wantCell=cell;bagSig='';renderBag();saveGuild();return true}
+function dropOn(h,it,to){
+  if(it.src==='store'){if(to.out)return;if(to.store!==undefined){const c=storeOf().cells,from=c.indexOf(keyOf(it));if(from>=0){[c[from],c[to.store]]=[c[to.store],c[from]];bagSig='';renderBag()}return}const free=to.cell!==undefined&&!h.cells[to.cell]?to.cell:-1;if(unstash(h,it,free)&&to.slot&&wearSlot(it)===to.slot)wearIt(h,{...it,src:'bag'});return}
+  if(to.store!==undefined){const c=storeOf().cells;stash(h,it,c[to.store]?-1:to.store);return}   // to: {cell}, {slot} or {out}
+  if(to.out){const no=it.src==='on'&&stuckOn(h,it);if(no)say(no);else if(it.id)askBag('drop',it.id,it.src);return}
+  if(to.slot){if(it.worn)return;if(wearSlot(it)!==to.slot){say('That does not go there');return}wearIt(h,it);return}
+  const c=h.cells,from=c.indexOf(keyOf(it));if(it.worn){const no=stuckOn(h,it),there=c[to.cell];if(there&&there.startsWith('bag|')){const o=itemInfo(there.slice(4));if(o&&wearSlot(o)===wearSlot(it)){wearIt(h,{...o,src:'bag'});return}}if(no){say(no);return}wantCell=there?-1:to.cell;askBag('off',it.id,'on');return}
+  if(from<0)return;[c[from],c[to.cell]]=[c[to.cell],c[from]];bagSig='';renderBag()}
+function hold(node,h,it){   // mouse and finger alike
+  node.onpointerdown=e=>{if(e.button)return;e.preventDefault();node.focus();closePop();const x0=e.clientX,y0=e.clientY;let ghost=null;bagPick=keyOf(it);node.setPointerCapture(e.pointerId);
+    const at=e=>{const q=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.dataset&&(n.dataset.cell||n.dataset.slot||n.dataset.store));return q?q.dataset.store?{store:+q.dataset.store,q}:q.dataset.cell?{cell:+q.dataset.cell,q}:{slot:q.dataset.slot,q}:bagBox.contains(document.elementFromPoint(e.clientX,e.clientY))?null:{out:1}},clear=()=>{for(const n of bagBox.querySelectorAll('.over,.bad,.fits'))n.classList.remove('over','bad','fits')};
+    node.onpointermove=e=>{if(!ghost){if(Math.hypot(e.clientX-x0,e.clientY-y0)<6)return;ghost=itemFace(it);ghost.className='it ghost';document.body.append(ghost);node.classList.add('away');dragIt=it}
+      ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';clear();const fit=!it.worn&&wearSlot(it);if(fit){const n=bagBox.querySelector('[data-slot="'+fit+'"]');if(n)n.classList.add('fits')}const t_=at(e);if(t_&&t_.q)t_.q.classList.add(t_.slot&&!it.worn&&t_.slot!==wearSlot(it)?'bad':'over');ghost.classList.toggle('out',!!(t_&&t_.out))};
+    const end=e=>{node.onpointermove=node.onpointerup=node.onpointercancel=null;if(!ghost){if(e.pointerType!=='mouse'&&e.type==='pointerup'&&bagStore)it.src==='store'?unstash(h,it):stash(h,it);else if(e.pointerType!=='mouse'&&e.type==='pointerup')itemMenu(h,it,e.clientX,e.clientY);return}ghost.remove();clear();node.classList.remove('away');dragIt=null;const t_=e.type==='pointerup'&&at(e);if(t_)dropOn(h,it,t_);bagSig=''};
+    node.onpointerup=node.onpointercancel=end};
+  node.ondblclick=e=>{closePop();if(bagStore){it.src==='store'?unstash(h,it):stash(h,it);return}if(!wearIt(h,it)){const q=node.getBoundingClientRect();itemMenu(h,it,q.right,q.top)}};
+  node.oncontextmenu=e=>{e.preventDefault();if(it.src==='store'){unstash(h,it);return}const q=node.getBoundingClientRect();itemMenu(h,it,e.clientX||q.right,e.clientY||q.top)};
+  node.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(bagStore){it.src==='store'?unstash(h,it):stash(h,it);return}const q=node.getBoundingClientRect();itemMenu(h,it,q.right,q.top)}}}
 function renderBag(){
-  const h=party&&party[lead];if(!h)return;const list=bagList(h),sig=h.c.name+JSON.stringify(list);if(sig===bagSig)return;
-  bagSig=sig;
-  // slots on both pages and nothing else; hover an item for what it is, right-click it for what you can do. Worn things are outlined
-  const slots=Math.max(84,Math.ceil(list.length/12)*12),grids=[0,1].map(()=>el('div',undefined,'slots'));
-  for(let i=0;i<slots;i++){const it=list[i],cell=button('',()=>{},!it);cell.className=it?'cell':'cell empty';
-    if(it){if(it.k==='ess'){cell.append(essPic(it.v));cell.setAttribute('aria-label',it.name)}else{const img=el('img');img.src=bagIcon[it.icon];img.alt=it.name;cell.append(img)}if(it.num>1)cell.append(el('b','x'+it.num));cell.title=it.name+': '+it.about;if(it.worn)cell.setAttribute('aria-pressed','true');
-      const show=e=>{e.preventDefault();const q=cell.getBoundingClientRect();itemMenu(h,it,e.clientX||q.right,e.clientY||q.top)};cell.oncontextmenu=show;cell.onclick=show}grids[i<slots/2?0:1].append(cell)}
-  const pages=spread([grids[0]],[grids[1]]),cover=el('div',undefined,'cover');cover.append(pages);
-  const old=bagBox.querySelector('.cover');old?old.replaceWith(cover):bagBox.append(cover);   // an open menu stays open
-}
-function toggleBag(on=bagBox.hidden){if(on&&(mode!=='play'||menuOpen))return;bagSig='';closePop();bagBox.hidden=!on;if(on)renderBag()}
+  const h=party&&party[lead];if(!h)return;const list=bagList(h),on=list.filter(i=>i.worn&&wearSlot(i)),carried=list.filter(i=>!(i.worn&&wearSlot(i))),sig=h.c.name+h.ess.join()+h.lv+Math.ceil(h.hp)+maxHp(h)+Math.round(dmgOf(h))+JSON.stringify(list)+bagStore+(storeOf()?storeOf().items.join():'');
+  if(dragIt||sig===bagSig)return;const was=document.activeElement&&bagBox.contains(document.activeElement)&&document.activeElement.dataset.key;bagSig=sig;
+  const box=(it,cls)=>{const b=el('button',undefined,cls+(it?'':' empty'));b.type='button';if(it){b.append(itemFace(it));b.title=it.name+': '+it.about;b.setAttribute('aria-label',it.name);b.dataset.key=keyOf(it);hold(b,h,it)}else b.tabIndex=-1;return b};
+  const pool=carried.slice(),grid=el('div',undefined,'slots');bagCells(h,carried).forEach((k,n)=>{const q=k?pool.findIndex(i=>keyOf(i)===k):-1,it=q<0?null:pool.splice(q,1)[0],b=box(it,'cell');b.dataset.cell=n;grid.append(b)});
+  if(bagStore&&storeOf()){const st=storeOf(),have=st.items.map(id=>({...itemInfo(id),src:'store'})).filter(i=>i.id),pool=have.slice(),g2=el('div',undefined,'slots');bagCells(st,have,STORE[bagStore]).forEach((k,n)=>{const q=k?pool.findIndex(i=>keyOf(i)===k):-1,it=q<0?null:pool.splice(q,1)[0],b=box(it,'cell');b.dataset.store=n;g2.append(b)});
+    const head=el('div',undefined,'chead');head.append(el('b',bagStore==='home'?'Chest at home':'Chest in your room'),el('small',have.length+' / '+STORE[bagStore]));const pages=spread([grid],[head,g2,el('small','Drag things across, or double click to move them.')]),cover=el('div',undefined,'cover');cover.append(pages);const old=bagBox.querySelector('.cover');old?old.replaceWith(cover):bagBox.append(cover);return}
+  const slot=([id,name])=>{const it=on.find(i=>wearSlot(i)===id),b=box(it,'cell worn');b.dataset.slot=id;if(!it){b.append(el('small',name));b.title=name+': empty'}return b},col=(a,b)=>{const c=el('div',undefined,'wcol');c.append(...WEAR.slice(a,b).map(slot));return c};
+  const mid=el('div',undefined,'doll'),turn=el('div',undefined,'turn'),old_=bagBox.querySelector('canvas.hero'),pic=old_||el('canvas');pic.className='hero';const spin=(t_,l,d)=>{const b=el('button',t_);b.setAttribute('aria-label',l);b.onclick=()=>{bagTurn+=d;dollT=0};return b};
+  pic.onpointerdown=e=>{let x=e.clientX;pic.setPointerCapture(e.pointerId);pic.onpointermove=e=>{bagTurn+=(e.clientX-x)*.015;x=e.clientX;dollT=0};pic.onpointerup=pic.onpointercancel=()=>pic.onpointermove=null};
+  turn.append(spin('<','Turn left',-.6),el('b',G.on?nick(h):h.c.name),spin('>','Turn right',.6));mid.append(pic,turn);
+  const top=el('div',undefined,'wear');top.append(col(0,5),mid,col(5,10));
+  const num=el('div',undefined,'nums');for(const [a,v] of[['Level',h.lv],['Health',Math.ceil(h.hp)+' / '+maxHp(h)],['Damage',Math.round(dmgOf(h))],['Weight',loadOf(h)+' / '+carryOf(h)]]){const d=el('div');d.append(el('small',a),el('b',''+v));num.append(d)}
+  const right=[top,num];if(essenceSlots(h)){const e=el('div',undefined,'ebox');e.append(el('small','Essences '+h.ess.length+' / '+essenceSlots(h)),essSlots(h));right.push(e)}
+  const pages=spread([grid],right),cover=el('div',undefined,'cover');cover.append(pages);const old=bagBox.querySelector('.cover');old?old.replaceWith(cover):bagBox.append(cover);   // an open menu stays open
+  if(was){const n=[...bagBox.querySelectorAll('[data-key]')].find(n=>n.dataset.key===was);if(n)n.focus({preventScroll:true})}dollT=0}
+function dollTick(t){const h=party&&party[lead],c=bagBox.querySelector('canvas.hero');if(!h||!c||t<dollT&&dollT-t<1)return;dollT=t+.11;if(typeof V3!=='undefined'&&V3&&V3.on&&V3.doll)V3.doll(h,c,bagTurn,t);else{const f=h.c.img[0][0],o=c.getContext('2d');c.width=c.height=360;o.imageSmoothingEnabled=false;o.drawImage(f,180-f.width*4,60,f.width*8,f.height*8)}}
+function toggleBag(on=bagBox.hidden){if(on&&(mode!=='play'||menuOpen))return;dragIt=null;for(const n of document.querySelectorAll('.ghost'))n.remove();if(!on)bagStore=null;else if(!storeOf())bagStore=null;bagSig='';closePop();bagBox.hidden=!on;if(on)renderBag()}
 const RACE_POWER={elf:'Calls elemental spirits.',human:'Trade discount: 20% off in the shop. Better odds of awakening mana.',
   barbarian:'Soul tattoos, bought with souls in the shop.',dwarf:'Crafter: 25% more souls, 25% off numbered items, can skip an item cooldown once.',fox:'One beast gift of three, rolled when you start.'};
 const powerText=h=>h.kind?KINDS[h.kind]:RACE_POWER[h.c.race];
@@ -4076,14 +4157,14 @@ function renderShop(){
   if(party.length>1&&!net.on)party.forEach((o,i)=>{const b=button((i+1)+' '+o.c.name,()=>sheetHero=i);b.setAttribute('aria-pressed',i===sheetHero);top.append(b)});
   const list=el('div',undefined,'shop');
   for(const item of SHOP){if(((item.vendor||'merchant')!==shopVendor&&item.stall!==shopVendor)||(item.race&&item.race!==h.c.race))continue;const owned=item.id!=='potion'&&!item.ok(h),what=el('div');what.append(el('b',item.name),el('br'),el('small',item.what));
-    const label=item.id==='tome'&&!isMage(h)?'Mages only':item.id==='potion'&&!item.ok(h)?'Carrying 3':(item.id==='hook'&&noClimb(h))||(item.id==='iron'&&!shieldBearer(h)&&!h.iron)?'Can\'t use':owned?'Owned':priceOf(h,item)+' souls';
+    const label=item.id==='tome'&&!isMage(h)?'Mages only':item.id==='potion'&&!item.ok(h)?'Carrying 3':(CLIMBERS.includes(item.id)&&noClimb(h))||(item.id==='iron'&&!shieldBearer(h)&&!h.iron)?'Can\'t use':owned?'Owned':priceOf(h,item)+' souls';
     if(item.id==='potion')what.append(el('br'),el('small','You carry '+(h.pots||0)+'.'));
     list.append(what,button(label,()=>{if(net.role==='client')buyReq=[++buySeq+Math.random(),item.id];else purchase(h,item.id)},!item.ok(h)||souls<priceOf(h,item)))}
   const foot=el('div',undefined,'row');foot.append(el('b',souls+' souls (shared by the party)'),button('Close ('+tag('shop')+')',()=>toggleSheet(false)));
   const hint=shopVendor==='shaman'&&h.c.race!=='barbarian'?'Tattoos are for barbarians only.':!list.children.length?'Nothing here for your race.':'';
   box.append(top,el('h2',({merchant:'General goods',armour:'Armour shop',potion:'Potion shop',gear:'Gear shop',smith:'Numbered items',shaman:'Soul tattoos',keeper:'Spirit contracts',archmage:'The archmage\'s glassware'})[shopVendor]),el('p',hint),list,foot);
 }
-const shopSig=h=>['shop',h.tome,h.mana,h.longbow,h.pots,souls,Math.ceil(h.hp)<maxHp(h),h.hook,h.whet,h.mail,h.veil,h.iron,h.wp,h.tat,h.own,h.sealed,h.contract,shopVendor].join();
+const shopSig=h=>['shop',h.tome,h.mana,h.longbow,h.pots,souls,Math.ceil(h.hp)<maxHp(h),h.hook,h.boots,h.picks,h.bag.length,h.whet,h.mail,h.veil,h.iron,h.wp,h.tat,h.own,h.sealed,h.contract,shopVendor].join();
 // every menu is an open book: this lays a screen out over two pages
 let bookKind='';
 function spread(left,right){
@@ -4133,8 +4214,8 @@ function renderPages(){
   const cols=el('div',undefined,'cols');
   for(const [title,rows] of Object.entries(STAT_PAGE)){const col=el('div',undefined,'col');col.append(el('h3',title));
     for(const [name,src] of rows){const live=typeof src==='number',d=DRAFT_ORDER.indexOf(name),
-        val=live?info.base[src]+h.add[src]:(d<0?0:DRAFT[c.race][d]),row=el('div',undefined,live||name==='Leg Power'?'st':'st off');
-      const label=el('div');label.append(el('b',name));if(live)label.append(el('br'),el('small',STATS[src][1]));
+        val=src==='acc'?accuracy(h)+'%':live?info.base[src]+h.add[src]:(d<0?0:DRAFT[c.race][d]),row=el('div',undefined,live||src==='acc'||name==='Leg Power'?'st':'st off');
+      const label=el('div');label.append(el('b',name));if(live)label.append(el('br'),el('small',STATS[src][1]));if(src==='acc')label.append(el('br'),el('small','How straight arrows and bolts fly, from Dexterity'));
       row.append(label,el('span',src==='ft'?feet(val):val+(src==='lb'?' lb':''),'val'),el('span'));col.append(row)}
     cols.append(col)}
   const ess=el('div');
@@ -4145,7 +4226,7 @@ function renderPages(){
 }
 let last=0;
 function loop(ms){
-  if(!bagBox.hidden){if(mode!=='play'||menuOpen)toggleBag(false);else renderBag()}
+  if(!bagBox.hidden){if(mode!=='play'||menuOpen)toggleBag(false);else{renderBag();dollTick(ms/1000)}}
   soulTick();if(soulBox||sheetOpen||!bagBox.hidden)for(const c of document.querySelectorAll('canvas.ess'))paintEss(c.dataset.ess,c,ms/1000);
   if(mode==='play'&&!floor&&P&&!P.geared&&!gearAsked&&!sheetOpen&&(net.role!=='client'||seenSnap)){gearAsked=true;const n=NPCS.find(n=>n.race===P.c.race);say('You wake up. Talk to '+n.name+(n.race==='barbarian'?'':' by the orb'))}
   if(sheetOpen){const h=party&&party[net.on?lead:sheetHero];if(mode==='menu'||(mode!=='play'&&!pauseOpen))toggleSheet(false);else if(!settingsOpen&&!pauseOpen&&npcOpen!=='waiter'&&h&&sheetSig!==(gearOpen?gearSig(h):npcOpen!==null?npcSig(h):shopOpen?shopSig(h):[h.lv,h.xp,Math.ceil(h.hp),h.add,h.veil,h.tat,h.own,h.tome,Math.floor(mpOf(h))].join()))renderSheet()}

@@ -5,6 +5,13 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 127 | Jan 2 | Accuracy on the stat page: 70% + 3% per Dexterity (longbow +4, crossbow +6, at most 99%). Bow and crossbow shots stray a little by what is missing | `accuracy`, `ACCURACY` |
+| 126 | Jan 2 | Fixed: the dungeon's slow health drain also ran in town, so heroes died there after a few minutes. In town wounds now heal in about 12 seconds | `update` |
+| 125 | Jan 2 | A house by the bakery for sale (60,000 souls) and a room over the tavern for rent (500 souls a trip), each with a bed (sleep to morning, full health) and a chest (42 and 18 squares). You return to your own door after a trip. Single player only | `DOORS`, `THINGS`, `renderDeed`, `stash`, `payRent` |
+| 124 | Jan 2 | Guests sit on the bar stools properly | `peopleRooms` |
+| 123 | Jan 2 | Camps of the leaders keep every tent and prop off the roads. Square: south stalls face the portal, blossom tree and sword monument with round benches instead of fountains, fire bowl and benches for looking for party | `campSpot`, `outfit` |
+| 122 | Jan 2 | Climbing gear is never given any more: Climbing Boots 8,000, Climbing Picks 12,000, Grappling Hook 30,000. One worn at a time | `CLIMBERS`, `getTool` |
+| 121 | Jan 2 | New inventory: live 3D hero with a slot for everything worn, drag to move, swap, wear or drop, double click to put on or take off | `renderBag`, `hold`, `dropOn`, `doll3` |
 | 120 | Jan 2 | Essence Collector (8,000 souls) sold by Archmage Orren in the mage tower, to everyone. Without one an essence can only be absorbed where it lies. Holds one, breaks when the essence comes out. No stacking. Slots: none at level 1, two at level 2, then one per level | `openSoul`, `essenceSlots`, `bagAct`, `SHOP` |
 | 119 | Jan 2 | Essences are in the game: 10 kinds, each tied to its own monster, from floor 2 on (very rare, bosses always). Stats plus one passive, absorbed for good, kept online and in the guild save, orbiting the hero. Console: !essence name, !level | `ESSENCES`, `essDrop`, `takeEss`, `paintEss`, `soul3` |
 | 118 | Jan 2 | The coloured stone ring portraits with the drawn faces are back as the standard, all the same size. The other designs stay in Settings | `stoneIcon`, `LOOKS2` |
