@@ -46,6 +46,16 @@ patch("  if(e.code==='Escape'||e.key==='Escape'){e.preventDefault();if(capture){
 patch("  if(menuOpen||sheetOpen||mode!=='play')return;\n  if(e.button)e.preventDefault();", "  if(e.button&&!menuOpen&&BINDS.menu.includes(code)){e.preventDefault();escape_();return}\n  if(menuOpen||sheetOpen||mode!=='play')return;\n  if(e.button)e.preventDefault();")
 patch("' to start a new run  (Esc: menu)'", "' to start a new run  ('+tag('menu')+': menu)'")
 patch("Esc cancels. Esc itself always opens the menu.", "Every key can be changed. If a key is already used, the two controls swap. Esc cancels, and always closes an open window.")
+# Settings: picture filters. Click one to turn it on, click it again to turn it off
+patch("  const binds=el('div',undefined,'shop');", """  const pics=el('div',undefined,'filters');
+  if(V3){const grid=el('div',undefined,'slots'),step=d=>()=>V3.filter((V3.filt+d+V3.FILTERS.length)%V3.FILTERS.length);
+    V3.FILTERS.forEach((name,i)=>{const f=button(name==='None'?'Off':name,()=>V3.filter(V3.filt===i?0:i));f.setAttribute('aria-pressed',V3.filt===i);grid.append(f)});
+    pics.append(el('h3','Picture filters'),el('small',V3.on?'Click one to turn it on, click it again to turn it off. '+keyName(BINDS.filter[0])+' flips through them while you play.':'Filters only work in the 3D view ('+keyName(BINDS.view[0])+').'),grid);
+    const r=el('div',undefined,'row'),lab=el('label','Strength '),s=el('input');s.type='range';s.min=10;s.max=100;s.step=5;s.value=Math.round(V3.strength*100);s.disabled=!V3.filt;s.oninput=()=>{V3.strength=s.value/100;n.textContent=s.value+'%'};
+    const n=el('b',V3.filt?s.value+'%':'');lab.append(s,n);r.append(button('< Previous',step(-1)),button('Next >',step(1)));pics.append(r,lab)}
+  const binds=el('div',undefined,'shop');""")
+patch("box.append(el('h2','Settings'),list,el('h3','Controls')", "box.append(el('h2','Settings'),pics,list,el('h3','Controls')")
+patch("#sheet small{opacity:.7}", "#sheet small{opacity:.7}\n#sheet .filters{margin:12px 0}#sheet .filters label{display:flex;gap:8px;align-items:center}#sheet .filters input{width:130px;accent-color:#7dffc4}#sheet .filters b{min-width:44px}\n#sheet:has(.filters h3){background:transparent!important}#sheet .filters .slots{gap:0}#sheet .filters .slots button{padding:5px 8px 9px!important;min-height:0;font-size:13px}")
 # shadows are real in 3D, so keep a copy of the floor without the painted ones
 patch("  q.fill();p.globalAlpha=.62;", "  q.fill();ground.plain=canvas(ground.width,ground.height);ground.plain.getContext('2d').drawImage(ground,0,0);p.globalAlpha=.62;")
 patch("<title>Ruin Runner prototype</title>", "<title>Ruin Runner 2D/3D</title>")

@@ -68,6 +68,8 @@ html,body{margin:0;height:100%;background:#0d1512;overflow:hidden;touch-action:n
 #sheet .stats{display:grid;grid-template-columns:auto auto 1fr auto;gap:6px 12px;align-items:center}
 #sheet .val{font-size:17px;color:#f6c945;text-align:right}
 #sheet small{opacity:.7}
+#sheet .filters{margin:12px 0}#sheet .filters label{display:flex;gap:8px;align-items:center}#sheet .filters input{width:130px;accent-color:#7dffc4}#sheet .filters b{min-width:44px}
+#sheet:has(.filters h3){background:transparent!important}#sheet .filters .slots{gap:0}#sheet .filters .slots button{padding:5px 8px 9px!important;min-height:0;font-size:13px}
 #sheet .pause{display:grid;gap:8px;margin-top:12px}
 #sheet .pause button{padding:10px}
 #sheet .shop{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:12px 0}
@@ -3589,10 +3591,16 @@ function renderSettings(){
   const what2=el('div');what2.append(el('b','Health numbers on party icons'),el('br'),el('small','Off: the ring shows health. On: also show the exact number.'));
   const b2=button(SETTINGS.partyNumbers?'On':'Off',()=>{SETTINGS.partyNumbers=!SETTINGS.partyNumbers;saveSettings()});
   b2.setAttribute('aria-pressed',SETTINGS.partyNumbers);list.append(what2,b2);
+  const pics=el('div',undefined,'filters');
+  if(V3){const grid=el('div',undefined,'slots'),step=d=>()=>V3.filter((V3.filt+d+V3.FILTERS.length)%V3.FILTERS.length);
+    V3.FILTERS.forEach((name,i)=>{const f=button(name==='None'?'Off':name,()=>V3.filter(V3.filt===i?0:i));f.setAttribute('aria-pressed',V3.filt===i);grid.append(f)});
+    pics.append(el('h3','Picture filters'),el('small',V3.on?'Click one to turn it on, click it again to turn it off. '+keyName(BINDS.filter[0])+' flips through them while you play.':'Filters only work in the 3D view ('+keyName(BINDS.view[0])+').'),grid);
+    const r=el('div',undefined,'row'),lab=el('label','Strength '),s=el('input');s.type='range';s.min=10;s.max=100;s.step=5;s.value=Math.round(V3.strength*100);s.disabled=!V3.filt;s.oninput=()=>{V3.strength=s.value/100;n.textContent=s.value+'%'};
+    const n=el('b',V3.filt?s.value+'%':'');lab.append(s,n);r.append(button('< Previous',step(-1)),button('Next >',step(1)));pics.append(r,lab)}
   const binds=el('div',undefined,'shop');
   for(const [id,name] of ACTIONS){const k=button(capture===id?'Press a key…':BINDS[id].map(keyName).join(' / '),()=>capture=id);k.setAttribute('aria-pressed',capture===id);binds.append(el('div',name),k)}
   const foot=el('div',undefined,'row');foot.append(button('Reset keys',()=>{capture=null;defaultBinds();delete SETTINGS.keys;saveSettings()}),button(pauseOpen?'Back (Esc)':'Close (Esc)',escape_));
-  box.append(el('h2','Settings'),list,el('h3','Controls'),el('small','Click a control, then press a key or mouse button. Every key can be changed. If a key is already used, the two controls swap. Esc cancels, and always closes an open window.'),binds,foot);
+  box.append(el('h2','Settings'),pics,list,el('h3','Controls'),el('small','Click a control, then press a key or mouse button. Every key can be changed. If a key is already used, the two controls swap. Esc cancels, and always closes an open window.'),binds,foot);
 }
 function renderPause(){
   const box=$('box');box.className='';box.textContent='';sheetSig='pause';
@@ -4527,10 +4535,10 @@ function house(b){const c=canvas(256,256),was=g,q=c.getContext('2d',{willReadFre
   s.mesh(toon({map:tex(c),side:THREE.DoubleSide}))}
 
 // ---- final pass: ink outline on silhouettes, bright edge on outward corners, smooth scroll, light grade ----
-const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},res:{value:new THREE.Vector2()},off:{value:new THREE.Vector2()},texel:{value:1},vig:{value:.4},tint:{value:new THREE.Vector3(1,1,1)},flash:{value:0},tS:{value:null},mS:{value:new THREE.Matrix4()},cO:{value:new THREE.Vector3()},cR:{value:new THREE.Vector3()},cU:{value:new THREE.Vector3()},cD:{value:new THREE.Vector3()},beam:{value:new THREE.Vector3()},filt:{value:0},uT:U.uT},
+const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},res:{value:new THREE.Vector2()},off:{value:new THREE.Vector2()},texel:{value:1},vig:{value:.4},tint:{value:new THREE.Vector3(1,1,1)},flash:{value:0},tS:{value:null},mS:{value:new THREE.Matrix4()},cO:{value:new THREE.Vector3()},cR:{value:new THREE.Vector3()},cU:{value:new THREE.Vector3()},cD:{value:new THREE.Vector3()},beam:{value:new THREE.Vector3()},filt:{value:0},amt:{value:1},uT:U.uT},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`#include <packing>
-  uniform float filt;uniform sampler2D tS;uniform mat4 mS;uniform vec3 cO,cR,cU,cD,beam;uniform float uT;uniform sampler2D tC,tD;uniform vec2 res,off;uniform float texel,vig,flash;uniform vec3 tint;varying vec2 vUv;
+  uniform float filt,amt;uniform sampler2D tS;uniform mat4 mS;uniform vec3 cO,cR,cU,cD,beam;uniform float uT;uniform sampler2D tC,tD;uniform vec2 res,off;uniform float texel,vig,flash;uniform vec3 tint;varying vec2 vUv;
   float D(ivec2 p){return texelFetch(tD,clamp(p,ivec2(0),ivec2(res)-1),0).r*5999.;}
   float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   // walk from the surface back towards the eye and count how much of the air is in the light
@@ -4542,7 +4550,8 @@ const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{
       float gap=max(max(a-d,b-d),max(e-d,f-d)),lap=(a+b+e+f-4.*d)/texel;
       if(gap>11.)col*=.42;else if(lap>.9&&min(min(a-d,b-d),min(e-d,f-d))>-9.)col=col*1.32+.03;}
     if(beam.x+beam.y+beam.z>.001){float b_=beams(p,D(p));b_=floor(b_*9.+h2(vec2(p)+.5)*.5)/9.;col+=beam*smoothstep(.12,.8,b_);}
-    // picture filters, off unless V3.filter(n) is called: 1 sunny shaders, 2 toy diorama, 3 storybook, 4 chunky blocks
+    vec3 raw=min(col,vec3(1.));
+    // picture filters, off unless chosen (amt = strength): 1 sunny shaders, 2 toy diorama, 3 storybook, 4 chunky blocks
     if(filt>.5&&filt<2.5){vec3 b=vec3(0.);float n=0.;for(int i=0;i<16;i++){float a=float(i)*2.4,r_=sqrt(float(i)+.5)*(filt>1.5?1.1:2.6)*max(1.,res.y/360.);if(filt>1.5)r_*=smoothstep(.16,.5,abs(vUv.y-.47))*2.6;vec3 x=texelFetch(tC,clamp(p+ivec2(cos(a)*r_,sin(a)*r_),ivec2(0),ivec2(res)-1),0).rgb;if(filt<1.5)x=max(x-.72,0.);b+=x;n+=1.;}b/=n;if(filt<1.5)col=col*.9+b*vec3(1.05,.95,.75);else col=mix(col,b,smoothstep(.2,.42,abs(vUv.y-.47)));}
     if(filt>.5&&filt<1.5){col=min(col,vec3(1.));float l=dot(col,vec3(.3,.59,.11));col=mix(vec3(l),col,1.22);col=mix(col*vec3(.86,.95,1.14),col*vec3(1.07,1.01,.9),smoothstep(.15,.7,l));col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.3)*1.04;}
     if(filt>1.5&&filt<2.5){float l=dot(col,vec3(.3,.59,.11));col=mix(vec3(l),col,1.2)*1.06;}
@@ -4551,12 +4560,13 @@ const post=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{
       vec3 l_=texelFetch(tC,clamp(p-ivec2(1,0),ivec2(0),ivec2(res)-1),0).rgb,r_=texelFetch(tC,clamp(p+ivec2(1,0),ivec2(0),ivec2(res)-1),0).rgb;col=vec3(mix(col.r,l_.r,.55),col.g,mix(col.b,r_.b,.55));col+=max((l_+r_)*.5-.45,0.)*.35;
       float sl=.5+.5*cos(vUv.y*res.y*3.1416);col*=mix(.62,1.12,sl);int m_=int(mod(gl_FragCoord.x,3.));col*=m_==0?vec3(1.22,.88,.88):m_==1?vec3(.88,1.22,.88):vec3(.88,.88,1.22);col*=1.12*(.985+.015*sin(uT*50.));col+=(h2(vec2(p)+fract(uT)*91.)-.5)*.035;col*=1.+.05*smoothstep(.0,.08,fract(vUv.y-uT*.09))*(1.-smoothstep(.08,.2,fract(vUv.y-uT*.09)));}
     if(filt>5.5&&filt<6.5){ // NES: big pixels and only the colours that machine could show
-      vec3 P_[54]=vec3[54](vec3(0.486,0.486,0.486),vec3(0.000,0.000,0.988),vec3(0.000,0.000,0.737),vec3(0.267,0.157,0.737),vec3(0.580,0.000,0.518),vec3(0.659,0.000,0.125),vec3(0.659,0.063,0.000),vec3(0.533,0.078,0.000),vec3(0.314,0.188,0.000),vec3(0.000,0.471,0.000),vec3(0.000,0.408,0.000),vec3(0.000,0.345,0.000),vec3(0.000,0.251,0.345),vec3(0.000,0.000,0.000),vec3(0.737,0.737,0.737),vec3(0.000,0.471,0.973),vec3(0.000,0.345,0.973),vec3(0.408,0.267,0.988),vec3(0.847,0.000,0.800),vec3(0.894,0.000,0.345),vec3(0.973,0.220,0.000),vec3(0.894,0.361,0.063),vec3(0.675,0.486,0.000),vec3(0.000,0.722,0.000),vec3(0.000,0.659,0.000),vec3(0.000,0.659,0.267),vec3(0.000,0.533,0.533),vec3(0.973,0.973,0.973),vec3(0.235,0.737,0.988),vec3(0.408,0.533,0.988),vec3(0.596,0.471,0.973),vec3(0.973,0.471,0.973),vec3(0.973,0.345,0.596),vec3(0.973,0.471,0.345),vec3(0.988,0.627,0.267),vec3(0.973,0.722,0.000),vec3(0.722,0.973,0.094),vec3(0.345,0.847,0.329),vec3(0.345,0.973,0.596),vec3(0.000,0.910,0.847),vec3(0.471,0.471,0.471),vec3(0.988,0.988,0.988),vec3(0.643,0.894,0.988),vec3(0.722,0.722,0.973),vec3(0.847,0.722,0.973),vec3(0.973,0.722,0.973),vec3(0.973,0.643,0.753),vec3(0.941,0.816,0.690),vec3(0.988,0.878,0.659),vec3(0.973,0.847,0.471),vec3(0.847,0.973,0.471),vec3(0.722,0.973,0.722),vec3(0.722,0.973,0.847),vec3(0.000,0.988,0.988));float d_=(mod(float(p.x+p.y),2.)-.5)*.075;vec3 c_=clamp(pow(col,vec3(.9))*1.06+d_,0.,1.);float bd=9.;vec3 bc=c_;for(int i=0;i<54;i++){vec3 e_=(P_[i]-c_)*vec3(.9,1.15,.75);float q_=dot(e_,e_);if(q_<bd){bd=q_;bc=P_[i];}}col=bc;}
+      vec3 P_[54]=vec3[54](vec3(0.486,0.486,0.486),vec3(0.000,0.000,0.988),vec3(0.000,0.000,0.737),vec3(0.267,0.157,0.737),vec3(0.580,0.000,0.518),vec3(0.659,0.000,0.125),vec3(0.659,0.063,0.000),vec3(0.533,0.078,0.000),vec3(0.314,0.188,0.000),vec3(0.000,0.471,0.000),vec3(0.000,0.408,0.000),vec3(0.000,0.345,0.000),vec3(0.000,0.251,0.345),vec3(0.000,0.000,0.000),vec3(0.737,0.737,0.737),vec3(0.000,0.471,0.973),vec3(0.000,0.345,0.973),vec3(0.408,0.267,0.988),vec3(0.847,0.000,0.800),vec3(0.894,0.000,0.345),vec3(0.973,0.220,0.000),vec3(0.894,0.361,0.063),vec3(0.675,0.486,0.000),vec3(0.000,0.722,0.000),vec3(0.000,0.659,0.000),vec3(0.000,0.659,0.267),vec3(0.000,0.533,0.533),vec3(0.973,0.973,0.973),vec3(0.235,0.737,0.988),vec3(0.408,0.533,0.988),vec3(0.596,0.471,0.973),vec3(0.973,0.471,0.973),vec3(0.973,0.345,0.596),vec3(0.973,0.471,0.345),vec3(0.988,0.627,0.267),vec3(0.973,0.722,0.000),vec3(0.722,0.973,0.094),vec3(0.345,0.847,0.329),vec3(0.345,0.973,0.596),vec3(0.000,0.910,0.847),vec3(0.471,0.471,0.471),vec3(0.988,0.988,0.988),vec3(0.643,0.894,0.988),vec3(0.722,0.722,0.973),vec3(0.847,0.722,0.973),vec3(0.973,0.722,0.973),vec3(0.973,0.643,0.753),vec3(0.941,0.816,0.690),vec3(0.988,0.878,0.659),vec3(0.973,0.847,0.471),vec3(0.847,0.973,0.471),vec3(0.722,0.973,0.722),vec3(0.722,0.973,0.847),vec3(0.000,0.988,0.988));float d_=(mod(float(p.x+p.y),2.)-.5)*.03;vec3 c_=clamp(pow(col,vec3(.9))*1.06+d_,0.,1.);float bd=9.;vec3 bc=c_;for(int i=0;i<54;i++){vec3 e_=(P_[i]-c_)*vec3(.9,1.15,.75);float q_=dot(e_,e_);if(q_<bd){bd=q_;bc=P_[i];}}col=bc;}
     if(filt>6.5&&filt<7.5){ // worn VHS tape: colour bleeding sideways, wobble, fuzz and a tracking band
       float ln=floor(vUv.y*res.y/2.),band=smoothstep(.0,.03,fract(vUv.y+uT*.13))*(1.-smoothstep(.03,.09,fract(vUv.y+uT*.13))),wob=(sin(uT*3.+ln*.06)+sin(uT*7.3+ln*.31)*.5)*.9+band*(h2(vec2(ln,floor(uT*24.)))-.5)*26.;ivec2 s_=clamp(p+ivec2(int(wob),0),ivec2(0),ivec2(res)-1);vec3 a_=texelFetch(tC,s_,0).rgb;float y_=dot(a_,vec3(.3,.59,.11));vec3 ch=vec3(0.);for(int i=0;i<7;i++){vec3 x=texelFetch(tC,clamp(s_-ivec2(i*2-3,0),ivec2(0),ivec2(res)-1),0).rgb;ch+=x-dot(x,vec3(.3,.59,.11));}
       col=y_*.92+.05+ch/7.*1.25;float n_=h2(vec2(p)+floor(uT*24.)*vec2(7.1,3.7));col+=(n_-.5)*(.13+band*.5);col*=.94+.06*cos(vUv.y*res.y*3.1416);if(h2(vec2(ln,floor(uT*12.)))>.9965)col+=.35*step(.5,h2(vec2(floor(vUv.x*40.),ln)));col=mix(col,col*vec3(1.05,.98,.94),.7);}
     if(filt>7.5){float l=pow(dot(col,vec3(.3,.59,.11)),.8)+(mod(float(p.x),2.)+mod(float(p.y),2.)*2.-1.5)*.05;col=l<.24?vec3(.06,.22,.06):l<.46?vec3(.19,.38,.19):l<.68?vec3(.55,.67,.06):vec3(.61,.74,.06);}   // Game Boy greens
     if(filt>3.5&&filt<4.5){float k=7.,d_=(h2(vec2(p))-.5)*.0;col=floor(pow(col,vec3(.9))*k+.5+d_)/k;float l=dot(col,vec3(.3,.59,.11));col=mix(vec3(l),col,1.15);}
+    if(filt>.5)col=mix(raw,col,amt);
     vec2 q=vUv-.5;col*=tint*(1.-vig*smoothstep(.12,.62,dot(q,q)*1.5));col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.03);
     gl_FragColor=vec4(col+flash*vec3(.16,.19,.28),1.);}`});
 const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));postScene.children[0].frustumCulled=false;
@@ -4766,12 +4776,14 @@ function stick_(show){glc.style.display=show?'block':'none'}
 // the CRT's lines also run over the icons and words, which sit on a canvas of their own
 const crtLines=document.createElement('div');crtLines.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;display:none;background:repeating-linear-gradient(rgba(0,0,0,.16) 0 1px,rgba(0,0,0,0) 1px 3px),radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.55) 100%)';cv.after(crtLines);
 const FILTERS=['None','Sunny shaders','Toy diorama','Storybook','Chunky blocks','Old CRT TV','NES','Fuzzy VHS tape','Game Boy'];let filt=0;
-function setFilter(n,quiet){filt=n;post.uniforms.filt.value=n;chunky=n===4||n===6||n===8?3:0;crtLines.style.display=n===5?'block':'none';try{localStorage.setItem('ruin-runner-filter',n)}catch(e){}if(!quiet)tell(()=>'Filter: '+FILTERS[filt]+'    '+tag('filter')+' next filter')}
+const power_=[1,1,1,1,1,1,.55,1,1];   // how strong each filter is, 0 to 1 (players change it in Settings)
+try{JSON.parse(localStorage.getItem('ruin-runner-filter-power')).forEach((v,i)=>{if(i<power_.length&&v>=.1&&v<=1)power_[i]=v})}catch(e){}
+function setFilter(n,quiet){filt=n;post.uniforms.filt.value=n;chunky=n===6?2:n===4||n===8?3:0;post.uniforms.amt.value=power_[n];crtLines.style.display=n===5?'block':'none';try{localStorage.setItem('ruin-runner-filter',n)}catch(e){}if(!quiet)tell(()=>'Filter: '+FILTERS[filt]+'    '+tag('filter')+' next filter')}
 try{setFilter(clamp(+localStorage.getItem('ruin-runner-filter')||0,0,FILTERS.length-1)|0,true)}catch(e){}
 const hint=()=>tag('look')+' next look    '+tag('turnL')+' '+tag('turnR')+' turn camera    '+tag('view')+' 2D or 3D    '+tag('filter')+' filters';
 V3={on:true,
   key(a){if(!bagBox.hidden)return;if(a==='view')power(!V3.on);else if(a==='look')setLook(look+1);else if(a==='filter')setFilter((filt+1)%FILTERS.length);else if(V3.on)yawTo+=a==='turnL'?-PI/4:PI/4},
-  fancy:v=>{fancy=v;fixed_=true},filter:n=>setFilter(n,true),LOOKS,setLook,toWorld,info:()=>renderer.info.render,
+  fancy:v=>{fancy=v;fixed_=true},filter:n=>setFilter(n,true),FILTERS,get filt(){return filt},get strength(){return power_[filt]},set strength(v){power_[filt]=clamp(v,.1,1);setFilter(filt,true);try{localStorage.setItem('ruin-runner-filter-power',JSON.stringify(power_))}catch(e){}},LOOKS,setLook,toWorld,info:()=>renderer.info.render,
   turn:d=>{yawTo=yaw=d*PI/180},jump:()=>{yaw=yawTo;pitch=LOOKS[look].pitch*PI/180;zoom=LOOKS[look].zoom},
   // screen position (in game pixels) of a floor spot, and the floor spot under the mouse
   screen(x,y,z){const [vx,vy]=seenBy(x-anchor().x,y-anchor().y);return[VW/2+vx*zoom,VH/2+(vy*sp-(z-LIFT)*cp)*zoom]},
