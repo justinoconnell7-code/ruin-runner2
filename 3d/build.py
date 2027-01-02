@@ -22,6 +22,12 @@ patch("  // HUD (laid out at half size)", "  }\n  // HUD (laid out at half size)
 # mouse aim and walking follow the camera when it is turned
 patch("const mouseAim=h=>{", "const mouseAim=h=>{if(V3&&V3.on)return V3.aim(h);")
 patch("  if(stick){dx=stick.dx;dy=stick.dy}", "  if(stick){dx=stick.dx;dy=stick.dy}\n  if(V3&&V3.on)[dx,dy]=V3.toWorld(dx,dy);")
+# Q and E turn the camera (changeable in Settings like every other key), so what used them moves over
+patch("['climb','Climb / Talk','KeyE']", "['climb','Climb / Talk','KeyF']")
+patch("['spell2','Spell 2 (locked)','KeyF']", "['spell2','Spell 2 (locked)','KeyH']")
+patch("['drink','Drink potion','KeyQ']", "['drink','Drink potion','KeyX'],['turnL','Turn camera left','KeyQ'],['turnR','Turn camera right','KeyE']")
+# players who saved their own keys before this change: free Q and E once, keep the rest
+patch("const saveSettings=()=>", "if(SETTINGS.keys&&!SETTINGS.keys.turnL)for(const [id,from,to] of [['spell2','KeyF','KeyH'],['climb','KeyE','KeyF'],['drink','KeyQ','KeyX']])BINDS[id]=BINDS[id].map(k=>k===from?to:k);\nconst saveSettings=()=>")
 # shadows are real in 3D, so keep a copy of the floor without the painted ones
 patch("  q.fill();p.globalAlpha=.62;", "  q.fill();ground.plain=canvas(MW*T,MH*T);ground.plain.getContext('2d').drawImage(ground,0,0);p.globalAlpha=.62;")
 patch("<title>Ruin Runner prototype</title>", "<title>Ruin Runner 2D/3D</title>")

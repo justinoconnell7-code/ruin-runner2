@@ -94,7 +94,7 @@ See CREDITS.md. The UI pack is CC BY 4.0 (credit required). The watchtower art c
 no license file, and the embedded font's license was not recorded. Confirm both.
 
 ## The 2D/3D version (branch `2d-3d`)
-- Play `index-3d.html`. Keys: `N` next look, `K` / `L` turn the camera, `P` switch 2D or 3D.
+- Play `index-3d.html`. Keys: `N` next look, `Q` / `E` turn the camera (so climb/talk is `F`, drink is `X`, locked spell 2 is `H` in this version), `P` switch 2D or 3D.
 - `index.html` is still the real game: rules, maps, AI, HUD, menus, online. **Never edit `index-3d.html` by hand.**
   Change `index.html`, `3d/models.js` or `3d/view3d.js`, then run `python3 3d/build.py`. If a patch no longer fits, the build stops and says which.
 - `3d/view3d.js` replaces only the world drawing. It asks the game's own sprite code to draw each hero, monster and prop,

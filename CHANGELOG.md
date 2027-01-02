@@ -5,6 +5,7 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 86 | Jan 1 | 2D/3D version: Q and E turn the camera and can be changed in Settings; climb/talk moved to F, drink potion to X, locked spell 2 to H | git revert of this commit on branch 2d-3d |
 | 85 | Jan 1 | 2D/3D version: heroes and monsters no longer float or slide when the camera turns; feet, ring and shadow share one spot, and the camera turns around your hero | git revert of this commit on branch 2d-3d |
 | 84 | Jan 1 | 2D/3D version: flat props are now solid 3D models that turn with the camera (huts, watchtower, torch pillars, fences, forest trees and bushes, mushrooms, stalls, lamps, campfires, fountain, barrels, banners, chests, soul crystals, portal, mana orbs, camp rubble); pools reflect the world; light beams. Heroes and monsters keep their sprites | git revert of this commit on branch 2d-3d |
 | 83 | Jan 1 | 2D/3D version: home screen, hero picking, castle gate, books and pause menu show and click again (the 3D canvas was covering them) | git revert of this commit on branch 2d-3d |
