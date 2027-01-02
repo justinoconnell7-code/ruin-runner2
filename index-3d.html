@@ -69,7 +69,7 @@ html,body{margin:0;height:100%;background:#0d1512;overflow:hidden;touch-action:n
 #sheet .val{font-size:17px;color:#f6c945;text-align:right}
 #sheet small{opacity:.7}
 #sheet .filters{margin:12px 0}#sheet .filters label{display:flex;gap:8px;align-items:center}#sheet .filters input{width:130px;accent-color:#7dffc4}#sheet .filters b{min-width:44px}
-#sheet:has(.filters h3){background:transparent!important}#sheet .filters .slots{gap:0}#sheet .filters .slots button{padding:5px 8px 9px!important;min-height:0;font-size:13px}
+#sheet:has(.filters h3){background:transparent!important}#sheet .filters .slots{gap:0}#sheet:has(.filters) button:is(button,[aria-pressed]){border-width:4px 5px 7px!important;border-image-width:4px 5px 7px!important;padding:0 7px!important;margin:1px!important;min-height:0!important;font-size:13px!important;line-height:1.35!important}#sheet:has(.filters) .shop{gap:2px 8px;margin:6px 0;font-size:13px;line-height:1.25}#sheet:has(.filters) .shop small,#sheet .filters small{font-size:11px;line-height:1.25}#sheet .filters{margin:4px 0!important}#sheet .filters .slots{margin:4px 0}#sheet .filters label{font-size:13px}
 #sheet .pause{display:grid;gap:8px;margin-top:12px}
 #sheet .pause button{padding:10px}
 #sheet .shop{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:12px 0}
@@ -1709,7 +1709,7 @@ const keys={};let stick=null,fireId=null,showMap=false,capture=null,eatClick=fal
 // ---- Key bindings: every control can be changed in Settings. Esc always opens the menu ----
 const ACTIONS=[['up','Move up','KeyW','ArrowUp'],['down','Move down','KeyS','ArrowDown'],['left','Move left','KeyA','ArrowLeft'],['right','Move right','KeyD','ArrowRight'],
   ['attack','Attack','Mouse0','Space','KeyJ'],['crouch','Crouch','Shift'],['block','Block with shield','Mouse2','KeyV'],['climb','Climb / Talk','KeyF'],
-  ['spell1','Element spell','KeyR'],['spell2','Spell 2 (locked)','KeyH'],['spell3','Spell 3 (locked)','KeyG'],['sheet','Character sheet','KeyC'],['bag','Inventory','KeyI'],['shop','Shop','KeyB'],['map','Map','KeyM'],['weather','Skip weather','KeyT'],['settings','Settings','KeyO'],['power','Race power','KeyZ'],['item1','Numbered item: Bell','Digit1'],['item2','Numbered item: Storm Core','Digit2'],['drink','Drink potion','KeyX'],['turnL','Turn camera left','KeyQ'],['turnR','Turn camera right','KeyE'],['look','Next camera look','KeyN'],['filter','Next picture filter','KeyL'],['view','Switch 2D / 3D','KeyP'],['menu','Menu','Escape'],['console','Testing console','Minus','NumpadSubtract'],['ping','Ping wheel (hold)','Mouse1']];
+  ['spell1','Element spell','KeyR'],['spell2','Spell 2 (locked)','KeyH'],['spell3','Spell 3 (locked)','KeyG'],['sheet','Character sheet','KeyC'],['bag','Inventory','KeyI'],['shop','Shop','KeyB'],['map','Map','KeyM'],['weather','Skip weather','KeyT'],['settings','Settings','KeyO'],['power','Race power','KeyZ'],['item1','Numbered item: Bell','Digit1'],['item2','Numbered item: Storm Core','Digit2'],['drink','Drink potion','KeyX'],['turnL','Turn camera left','KeyQ'],['turnR','Turn camera right','KeyE'],['look','Next camera look','KeyN'],['filter','Next picture filter','KeyL'],['menu','Menu','Escape'],['console','Testing console','Minus','NumpadSubtract'],['ping','Ping wheel (hold)','Mouse1']];
 const BINDS={},defaultBinds=()=>{for(const [id,,...k] of ACTIONS)BINDS[id]=k.slice()};
 defaultBinds();
 for(const [id] of ACTIONS){const k=SETTINGS.keys&&SETTINGS.keys[id];if(Array.isArray(k)&&k.length&&k.every(v=>typeof v==='string'))BINDS[id]=k.slice()}
@@ -1815,7 +1815,7 @@ function press(code,repeat){
   if(sheetOpen){keys[code]=false;return}
   if(is('ping')){openWheel(code);return}
   if(is('map'))showMap=!showMap;
-  if(V3)for(const a of ['turnL','turnR','look','view','filter'])if(is(a))V3.key(a);
+  if(V3)for(const a of ['turnL','turnR','look','filter'])if(is(a))V3.key(a);
   if(is('weather'))skipWeather();
   if(is('climb')&&P){const o=dropNear(P),n=floor?null:npcNear(P);if(o&&!(n&&dst(n,P)<dst(o,P))){askBag('get',o.id);return}}
   if(is('climb')&&P){if(floor)climb(P);else{const n=npcNear(P),o=shopNear(P),m=idlerNear(P),d=doorNear(P);if(d&&!n){const q='in:'+(d.to?'>'+d.to:'<'+d.out);if(net.role==='client')buyReq=[++buySeq+Math.random(),q];else useDoor(P,q.slice(3));return}if(m&&!(n&&dst(n,P)<dst(m,P))){openMember(m);return}if(n){openNpc(n.i);return}if(o){shopVendor=o.v;toggleSheet(true,true);return}}}
@@ -3618,9 +3618,11 @@ function renderSettings(){
   const b2=button(SETTINGS.partyNumbers?'On':'Off',()=>{SETTINGS.partyNumbers=!SETTINGS.partyNumbers;saveSettings()});
   b2.setAttribute('aria-pressed',SETTINGS.partyNumbers);list.append(what2,b2);
   const pics=el('div',undefined,'filters');
+  if(!V3)pics.append(el('small','This browser does not give the game 3D graphics, so you see the plain backup view. Turning on hardware acceleration in the browser settings usually fixes it.'));
+  else if(!V3.on)pics.append(el('h3','3D stopped'),el('small','Something went wrong, so you see the plain backup view. Message: '+V3.why),button('Start 3D again',V3.retry));
   if(V3){const grid=el('div',undefined,'slots'),step=d=>()=>V3.filter((V3.filt+d+V3.FILTERS.length)%V3.FILTERS.length);
     V3.FILTERS.forEach((name,i)=>{const f=button(name==='None'?'Off':name,()=>V3.filter(V3.filt===i?0:i));f.setAttribute('aria-pressed',V3.filt===i);grid.append(f)});
-    pics.append(el('h3','Picture filters'),el('small',V3.on?'Click one to turn it on, click it again to turn it off. '+keyName(BINDS.filter[0])+' flips through them while you play.':'Filters only work in the 3D view ('+keyName(BINDS.view[0])+').'),grid);
+    pics.append(el('h3','Picture filters'),el('small','Click to turn on, click again to turn off. '+keyName(BINDS.filter[0])+' flips through them while you play.'),grid);
     const r=el('div',undefined,'row'),lab=el('label','Strength '),s=el('input');s.type='range';s.min=10;s.max=100;s.step=5;s.value=Math.round(V3.strength*100);s.disabled=!V3.filt;s.oninput=()=>{V3.strength=s.value/100;n.textContent=s.value+'%'};
     const n=el('b',V3.filt?s.value+'%':'');lab.append(s,n);r.append(button('< Previous',step(-1)),button('Next >',step(1)));pics.append(r,lab)}
   const binds=el('div',undefined,'shop');
@@ -4849,7 +4851,6 @@ function weather(e,t,V){const p_=e.power,rn=RAIN[e.w];
 
 let note='',noteT=0;const tell=s=>{note=s;noteT=performance.now()/1000+3.5};
 function setLook(i,quiet){look=(i+LOOKS.length)%LOOKS.length;yawTo=LOOKS[look].yaw*PI/180;pxSize=LOOKS[look].px;try{localStorage.setItem('ruin-runner-look',look)}catch(e){}if(!quiet)tell(()=>'Look '+LOOKS[look].name+'    '+hint())}
-function power(on){V3.on=on;if(!on){stick_(false)}tell(on?'3D on':'2D')}
 function stick_(show){glc.style.display=show?'block':'none'}
 // the CRT's lines also run over the icons and words, which sit on a canvas of their own
 const crtLines=document.createElement('div');crtLines.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;display:none;background:repeating-linear-gradient(rgba(0,0,0,.16) 0 1px,rgba(0,0,0,0) 1px 3px),radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.55) 100%)';cv.after(crtLines);
@@ -4858,16 +4859,18 @@ const power_=[1,1,1,1,1,1,.55,1,1];   // how strong each filter is, 0 to 1 (play
 try{JSON.parse(localStorage.getItem('ruin-runner-filter-power')).forEach((v,i)=>{if(i<power_.length&&v>=.1&&v<=1)power_[i]=v})}catch(e){}
 function setFilter(n,quiet){filt=n;post.uniforms.filt.value=n;chunky=n===6?2:n===4||n===8?3:0;post.uniforms.amt.value=power_[n];crtLines.style.display=n===5?'block':'none';try{localStorage.setItem('ruin-runner-filter',n)}catch(e){}if(!quiet)tell(()=>'Filter: '+FILTERS[filt]+'    '+tag('filter')+' next filter')}
 try{setFilter(clamp(+localStorage.getItem('ruin-runner-filter')||0,0,FILTERS.length-1)|0,true)}catch(e){}
-const hint=()=>tag('look')+' next look    '+tag('turnL')+' '+tag('turnR')+' turn camera    '+tag('view')+' 2D or 3D    '+tag('filter')+' filters';
-V3={on:true,
-  key(a){if(!bagBox.hidden)return;if(a==='view')power(!V3.on);else if(a==='look')setLook(look+1);else if(a==='filter')setFilter((filt+1)%FILTERS.length);else if(V3.on)yawTo+=a==='turnL'?-PI/4:PI/4},
+const hint=()=>tag('look')+' next look    '+tag('turnL')+' '+tag('turnR')+' turn camera    '+tag('filter')+' filters';
+let crash=[];
+V3={on:true,why:'',retry(){crash=[];built=null;V3.on=true},
+  key(a){if(!bagBox.hidden)return;if(a==='look')setLook(look+1);else if(a==='filter')setFilter((filt+1)%FILTERS.length);else if(V3.on)yawTo+=a==='turnL'?-PI/4:PI/4},
   tris:()=>{let n=0,d=0;for(const b of props.values())if(b.mesh.count){n+=b.mesh.count*b.mesh.geometry.attributes.position.count/3;d++}return[Math.round(n),d]},fancy:v=>{fancy=v;fixed_=true},filter:n=>setFilter(n,true),FILTERS,get filt(){return filt},get strength(){return power_[filt]},set strength(v){power_[filt]=clamp(v,.1,1);setFilter(filt,true);try{localStorage.setItem('ruin-runner-filter-power',JSON.stringify(power_))}catch(e){}},LOOKS,setLook,toWorld,info:()=>renderer.info.render,
   turn:d=>{yawTo=yaw=d*PI/180},jump:()=>{yaw=yawTo;pitch=LOOKS[look].pitch*PI/180;zoom=LOOKS[look].zoom},
   // screen position (in game pixels) of a floor spot, and the floor spot under the mouse
   screen(x,y,z){const [vx,vy]=seenBy(x-anchor().x,y-anchor().y);return[VW/2+vx*zoom,VH/2+(vy*sp-(z-LIFT)*cp)*zoom]},
   ground(mx,my){const k=VW/innerWidth/zoom,[x,y]=toWorld((mx-innerWidth/2)*k,((my-innerHeight/2)*k-LIFT*cp)/sp);return{x:anchor().x+x,y:anchor().y+y}},
   aim(h){const k=VW/innerWidth/zoom,[vx,vy]=seenBy(h.x-anchor().x,h.y-anchor().y),z=h.up?H:0,sx=(mouse.x-innerWidth/2)*k-vx,sy=((mouse.y-innerHeight/2)*k+(z+14-LIFT)*cp)/sp-vy,[x,y]=toWorld(sx,sy),l=Math.hypot(x,y)||1;return[x/l,y/l]},
-  frame(t){try{if(glc.style.display!=='block')stick_(true);frame(t)}catch(e){console.error(e);errorLog.push('3D: '+e.message);V3.on=false;stick_(false)}}};
+  frame(t){try{if(glc.style.display!=='block')stick_(true);frame(t)}catch(e){console.error(e);errorLog.push('3D: '+e.message);V3.why=e.message;   // build the world afresh and go on; only after three failures in a row of 20 seconds show the plain view
+    crash=crash.filter(a=>performance.now()-a<20000);crash.push(performance.now());built=null;if(crash.length>2){V3.on=false;stick_(false);say('3D stopped. Settings has a button to start it again')}}}};
 setLook(look,true);V3.jump();tell(hint);noteT+=20;
 // the title screen is still the 2D painting
 const drawWas=draw;draw=function(t){if(menuOpen&&glc.style.display==='block')stick_(false);drawWas(t)};

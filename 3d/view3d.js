@@ -531,7 +531,6 @@ function weather(e,t,V){const p_=e.power,rn=RAIN[e.w];
 
 let note='',noteT=0;const tell=s=>{note=s;noteT=performance.now()/1000+3.5};
 function setLook(i,quiet){look=(i+LOOKS.length)%LOOKS.length;yawTo=LOOKS[look].yaw*PI/180;pxSize=LOOKS[look].px;try{localStorage.setItem('ruin-runner-look',look)}catch(e){}if(!quiet)tell(()=>'Look '+LOOKS[look].name+'    '+hint())}
-function power(on){V3.on=on;if(!on){stick_(false)}tell(on?'3D on':'2D')}
 function stick_(show){glc.style.display=show?'block':'none'}
 // the CRT's lines also run over the icons and words, which sit on a canvas of their own
 const crtLines=document.createElement('div');crtLines.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;display:none;background:repeating-linear-gradient(rgba(0,0,0,.16) 0 1px,rgba(0,0,0,0) 1px 3px),radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.55) 100%)';cv.after(crtLines);
@@ -540,16 +539,18 @@ const power_=[1,1,1,1,1,1,.55,1,1];   // how strong each filter is, 0 to 1 (play
 try{JSON.parse(localStorage.getItem('ruin-runner-filter-power')).forEach((v,i)=>{if(i<power_.length&&v>=.1&&v<=1)power_[i]=v})}catch(e){}
 function setFilter(n,quiet){filt=n;post.uniforms.filt.value=n;chunky=n===6?2:n===4||n===8?3:0;post.uniforms.amt.value=power_[n];crtLines.style.display=n===5?'block':'none';try{localStorage.setItem('ruin-runner-filter',n)}catch(e){}if(!quiet)tell(()=>'Filter: '+FILTERS[filt]+'    '+tag('filter')+' next filter')}
 try{setFilter(clamp(+localStorage.getItem('ruin-runner-filter')||0,0,FILTERS.length-1)|0,true)}catch(e){}
-const hint=()=>tag('look')+' next look    '+tag('turnL')+' '+tag('turnR')+' turn camera    '+tag('view')+' 2D or 3D    '+tag('filter')+' filters';
-V3={on:true,
-  key(a){if(!bagBox.hidden)return;if(a==='view')power(!V3.on);else if(a==='look')setLook(look+1);else if(a==='filter')setFilter((filt+1)%FILTERS.length);else if(V3.on)yawTo+=a==='turnL'?-PI/4:PI/4},
+const hint=()=>tag('look')+' next look    '+tag('turnL')+' '+tag('turnR')+' turn camera    '+tag('filter')+' filters';
+let crash=[];
+V3={on:true,why:'',retry(){crash=[];built=null;V3.on=true},
+  key(a){if(!bagBox.hidden)return;if(a==='look')setLook(look+1);else if(a==='filter')setFilter((filt+1)%FILTERS.length);else if(V3.on)yawTo+=a==='turnL'?-PI/4:PI/4},
   tris:()=>{let n=0,d=0;for(const b of props.values())if(b.mesh.count){n+=b.mesh.count*b.mesh.geometry.attributes.position.count/3;d++}return[Math.round(n),d]},fancy:v=>{fancy=v;fixed_=true},filter:n=>setFilter(n,true),FILTERS,get filt(){return filt},get strength(){return power_[filt]},set strength(v){power_[filt]=clamp(v,.1,1);setFilter(filt,true);try{localStorage.setItem('ruin-runner-filter-power',JSON.stringify(power_))}catch(e){}},LOOKS,setLook,toWorld,info:()=>renderer.info.render,
   turn:d=>{yawTo=yaw=d*PI/180},jump:()=>{yaw=yawTo;pitch=LOOKS[look].pitch*PI/180;zoom=LOOKS[look].zoom},
   // screen position (in game pixels) of a floor spot, and the floor spot under the mouse
   screen(x,y,z){const [vx,vy]=seenBy(x-anchor().x,y-anchor().y);return[VW/2+vx*zoom,VH/2+(vy*sp-(z-LIFT)*cp)*zoom]},
   ground(mx,my){const k=VW/innerWidth/zoom,[x,y]=toWorld((mx-innerWidth/2)*k,((my-innerHeight/2)*k-LIFT*cp)/sp);return{x:anchor().x+x,y:anchor().y+y}},
   aim(h){const k=VW/innerWidth/zoom,[vx,vy]=seenBy(h.x-anchor().x,h.y-anchor().y),z=h.up?H:0,sx=(mouse.x-innerWidth/2)*k-vx,sy=((mouse.y-innerHeight/2)*k+(z+14-LIFT)*cp)/sp-vy,[x,y]=toWorld(sx,sy),l=Math.hypot(x,y)||1;return[x/l,y/l]},
-  frame(t){try{if(glc.style.display!=='block')stick_(true);frame(t)}catch(e){console.error(e);errorLog.push('3D: '+e.message);V3.on=false;stick_(false)}}};
+  frame(t){try{if(glc.style.display!=='block')stick_(true);frame(t)}catch(e){console.error(e);errorLog.push('3D: '+e.message);V3.why=e.message;   // build the world afresh and go on; only after three failures in a row of 20 seconds show the plain view
+    crash=crash.filter(a=>performance.now()-a<20000);crash.push(performance.now());built=null;if(crash.length>2){V3.on=false;stick_(false);say('3D stopped. Settings has a button to start it again')}}}};
 setLook(look,true);V3.jump();tell(hint);noteT+=20;
 // the title screen is still the 2D painting
 const drawWas=draw;draw=function(t){if(menuOpen&&glc.style.display==='block')stick_(false);drawWas(t)};

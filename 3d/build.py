@@ -25,7 +25,7 @@ patch("  if(stick){dx=stick.dx;dy=stick.dy}", "  if(stick){dx=stick.dx;dy=stick.
 # Q and E turn the camera (changeable in Settings like every other key), so what used them moves over
 patch("['climb','Climb / Talk','KeyE']", "['climb','Climb / Talk','KeyF']")
 patch("['spell2','Spell 2 (locked)','KeyF']", "['spell2','Spell 2 (locked)','KeyH']")
-patch("['drink','Drink potion','KeyQ']", "['drink','Drink potion','KeyX'],['turnL','Turn camera left','KeyQ'],['turnR','Turn camera right','KeyE'],['look','Next camera look','KeyN'],['filter','Next picture filter','KeyL'],['view','Switch 2D / 3D','KeyP'],['menu','Menu','Escape'],['console','Testing console','Minus','NumpadSubtract']")
+patch("['drink','Drink potion','KeyQ']", "['drink','Drink potion','KeyX'],['turnL','Turn camera left','KeyQ'],['turnR','Turn camera right','KeyE'],['look','Next camera look','KeyN'],['filter','Next picture filter','KeyL'],['menu','Menu','Escape'],['console','Testing console','Minus','NumpadSubtract']")
 # players who saved their own keys before this change: free Q and E once, keep the rest
 patch("const saveSettings=()=>", "if(SETTINGS.keys&&!SETTINGS.keys.turnL)for(const [id,from,to] of [['spell2','KeyF','KeyH'],['climb','KeyE','KeyF'],['drink','KeyQ','KeyX']])BINDS[id]=BINDS[id].map(k=>k===from?to:k);\n"
       "const freeKey=()=>[...'JKLUVY'].map(c=>'Key'+c).concat(['F2','F4','F6','F7','F8','F9']).find(k=>!ACTIONS.some(([o])=>BINDS[o].includes(k)));\n"
@@ -36,7 +36,7 @@ patch("const saveSettings=()=>", "if(SETTINGS.keys&&!SETTINGS.keys.turnL)for(con
 patch("const NAMES={Space:'Space',", "const NAMES={Space:'Space',Escape:'Esc',Minus:'Minus',NumpadSubtract:'Num Minus',")
 patch("if(!BINDS[o].length)BINDS[o]=[old]}", "if(!BINDS[o].length)BINDS[o]=[old==='Escape'||old===code?freeKey():old]}")
 patch("  if(is('sheet')){toggleSheet(shopOpen", "  if(is('menu')){escape_();return}\n  if(is('console')){toggleConsole();return}\n  if(is('sheet')){toggleSheet(shopOpen")
-patch("  if(is('map'))showMap=!showMap;", "  if(is('map'))showMap=!showMap;\n  if(V3)for(const a of ['turnL','turnR','look','view','filter'])if(is(a))V3.key(a);")
+patch("  if(is('map'))showMap=!showMap;", "  if(is('map'))showMap=!showMap;\n  if(V3)for(const a of ['turnL','turnR','look','filter'])if(is(a))V3.key(a);")
 patch("  if((code==='Minus'||code==='NumpadSubtract'||e.key==='-')&&!capture&&!menuOpen){", "  if((BINDS.console.includes(code)||e.key==='-'&&BINDS.console.includes('Minus'))&&!capture&&!menuOpen&&!(conBox.contains(e.target)&&e.key.length===1&&e.key!=='-')){")
 patch("  if(e.code==='Escape'||e.key==='Escape'){e.preventDefault();if(capture){capture=null;renderSheet()}else if(!bagBox.hidden",
       "  const esc=e.code==='Escape'||e.key==='Escape',win=sheetOpen||!bagBox.hidden;\n"
@@ -48,14 +48,16 @@ patch("' to start a new run  (Esc: menu)'", "' to start a new run  ('+tag('menu'
 patch("Esc cancels. Esc itself always opens the menu.", "Every key can be changed. If a key is already used, the two controls swap. Esc cancels, and always closes an open window.")
 # Settings: picture filters. Click one to turn it on, click it again to turn it off
 patch("  const binds=el('div',undefined,'shop');", """  const pics=el('div',undefined,'filters');
+  if(!V3)pics.append(el('small','This browser does not give the game 3D graphics, so you see the plain backup view. Turning on hardware acceleration in the browser settings usually fixes it.'));
+  else if(!V3.on)pics.append(el('h3','3D stopped'),el('small','Something went wrong, so you see the plain backup view. Message: '+V3.why),button('Start 3D again',V3.retry));
   if(V3){const grid=el('div',undefined,'slots'),step=d=>()=>V3.filter((V3.filt+d+V3.FILTERS.length)%V3.FILTERS.length);
     V3.FILTERS.forEach((name,i)=>{const f=button(name==='None'?'Off':name,()=>V3.filter(V3.filt===i?0:i));f.setAttribute('aria-pressed',V3.filt===i);grid.append(f)});
-    pics.append(el('h3','Picture filters'),el('small',V3.on?'Click one to turn it on, click it again to turn it off. '+keyName(BINDS.filter[0])+' flips through them while you play.':'Filters only work in the 3D view ('+keyName(BINDS.view[0])+').'),grid);
+    pics.append(el('h3','Picture filters'),el('small','Click to turn on, click again to turn off. '+keyName(BINDS.filter[0])+' flips through them while you play.'),grid);
     const r=el('div',undefined,'row'),lab=el('label','Strength '),s=el('input');s.type='range';s.min=10;s.max=100;s.step=5;s.value=Math.round(V3.strength*100);s.disabled=!V3.filt;s.oninput=()=>{V3.strength=s.value/100;n.textContent=s.value+'%'};
     const n=el('b',V3.filt?s.value+'%':'');lab.append(s,n);r.append(button('< Previous',step(-1)),button('Next >',step(1)));pics.append(r,lab)}
   const binds=el('div',undefined,'shop');""")
 patch("box.append(el('h2','Settings'),list,el('h3','Controls')", "box.append(el('h2','Settings'),pics,list,el('h3','Controls')")
-patch("#sheet small{opacity:.7}", "#sheet small{opacity:.7}\n#sheet .filters{margin:12px 0}#sheet .filters label{display:flex;gap:8px;align-items:center}#sheet .filters input{width:130px;accent-color:#7dffc4}#sheet .filters b{min-width:44px}\n#sheet:has(.filters h3){background:transparent!important}#sheet .filters .slots{gap:0}#sheet .filters .slots button{padding:5px 8px 9px!important;min-height:0;font-size:13px}")
+patch("#sheet small{opacity:.7}", "#sheet small{opacity:.7}\n#sheet .filters{margin:12px 0}#sheet .filters label{display:flex;gap:8px;align-items:center}#sheet .filters input{width:130px;accent-color:#7dffc4}#sheet .filters b{min-width:44px}\n#sheet:has(.filters h3){background:transparent!important}#sheet .filters .slots{gap:0}#sheet:has(.filters) button:is(button,[aria-pressed]){border-width:4px 5px 7px!important;border-image-width:4px 5px 7px!important;padding:0 7px!important;margin:1px!important;min-height:0!important;font-size:13px!important;line-height:1.35!important}#sheet:has(.filters) .shop{gap:2px 8px;margin:6px 0;font-size:13px;line-height:1.25}#sheet:has(.filters) .shop small,#sheet .filters small{font-size:11px;line-height:1.25}#sheet .filters{margin:4px 0!important}#sheet .filters .slots{margin:4px 0}#sheet .filters label{font-size:13px}")
 # shadows are real in 3D, so keep a copy of the floor without the painted ones
 patch("  q.fill();p.globalAlpha=.62;", "  q.fill();ground.plain=canvas(ground.width,ground.height);ground.plain.getContext('2d').drawImage(ground,0,0);p.globalAlpha=.62;")
 patch("<title>Ruin Runner prototype</title>", "<title>Ruin Runner 2D/3D</title>")
