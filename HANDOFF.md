@@ -127,3 +127,10 @@ See `3d/ISSUES.md`.
 ## Castle and bosses (change 96)
 `placeCastle`, `carveCastle` (layout in tiles), `paintCastle` (floor and rugs), `castleWall` (which stone goes where). Its art is `CASTLE_ART`, one voxel = 2 game pixels; `vox(key)` unpacks it, `standPic` makes the 2D picture, `Kit3.voxels` the 3D model. Use `ri()`/`rand()` for anything about the layout, never `Math.random`, or guests build a different castle.
 Bosses: `FOES.king`, `FOES.princess`, `FOES.echo`; numbers in `BOSS`; fighting in `bossAI`. States: 9 asleep, 7 waking, 1/3/5 winding up (shown by `bossMarks`), 6 charging, 8 resting. The forest ground is kept at half size to save memory.
+
+## Priests (change 98)
+`h.div` 0 untested, 1 no, 2 priest. Numbers in `DIVINE`; `channel` heals, `cure` cures, `ordain` makes one. Testing console: `!priest`. Calling quests are `CALL_QUESTS` (numbers 5 and up in `quests`).
+
+## Guild (change 101, single player only)
+Everything lasting is in `G` (see `newGuild`). `G.bench` = members resting in town, full hero objects. `h.who` = name and deal (`founder`, `hour`, `clear`, `party`, `carry`). `goDeeper` / `goHome` / `carryOn` are the only ways a trip moves on or ends. `recruit()` makes a hireling, `newQuest()` a quest. Save: `saveGuild`, browser storage key `ruin-runner-guild`, only written in town.
+Owner's plans, not built: putting your own character up for hire, essences, more shield stat rules.

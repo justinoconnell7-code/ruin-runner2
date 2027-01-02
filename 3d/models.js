@@ -97,6 +97,20 @@ var Kit3=(()=>{
     bush:k=>{k.clump(-6,7,2,9,GREEN,16);k.clump(6,7,-1,9,GREEN,16);k.clump(0,12,0,10,GREEN,20)},
     fountain:k=>{const r=(y,a,b,h,c,o)=>k.tube(0,y,0,a,b,h,c,{sides:14,...o});r(0,31,31,5,'#6f7560',{skin:STONE,cap:'#8a9070'});r(5,28,28,9,'#8a9070',{skin:STONE,cap:'#c3c79c'});r(14,30,30,3,'#a9ad85',{cap:'#c3c79c'});r(17.1,24,24,.3,'#1d5f78',{cap:'#2f9fb8',skin:GLOW*.5});
       r(14,7,5,16,'#a9ad85',{skin:STONE});r(30,5,13,5,'#8a9070',{cap:'#c3c79c'});r(35.1,10,10,.3,'#3fc3d4',{cap:'#5fdbe6',skin:GLOW*.6});r(35,3,2,7,'#a9ad85')},
+    // the guild hall: stone foot, timber walls, a big red roof, lit windows and a board over the door
+    guild:k=>{const W_='#8a5f38',D='#4a2f1c';k.box(0,0,-60,188,20,118,'#8f8d82',1);k.box(0,20,-60,182,66,112,W_,2);for(const x of[-91,-46,46,91])for(const z of[-4,-116])k.box(x,18,z,8,70,8,D,2);k.box(0,82,-4,190,8,8,D,2);k.roof(0,86,-60,110,70,140,'#8a3426',W_);
+      k.box(0,0,-1,34,48,4,D,0);k.box(0,0,1.5,26,43,3,'#6b452a',2);k.box(8,20,3.5,3,3,2,'#f6c945',.5);k.box(0,0,8,46,5,16,'#a5a397',1);for(const x of[-72,-44,44,72]){k.box(x,38,-3,20,26,4,D,0);k.box(x,41,-1.2,14,20,3,'#ffcf5a',.5);k.box(x,41,.6,2,20,1,D,0)}
+      for(const s of[-1,1]){k.box(s*94,38,-60,4,24,18,'#ffcf5a',.5);k.box(s*30,46,4,4,4,10,D,0);k.box(s*30,34,10,8,12,8,'#ffcf5a',.5)}k.box(62,120,-84,20,62,20,'#8f8d82',1);k.box(62,182,-84,24,6,24,'#6c6a60',1);
+      for(const x of[-112,-100]){k.tube(x,0,6,8,8,20,'#7a5230',{sides:9,skin:2});k.tube(x,6,6,8.6,8.6,2.5,'#6c6a60',{sides:9})}},
+    // the temple: three broad steps, columns all round, a golden gable and dome with the sun on top
+    temple:k=>{const M_='#f3ecd8',N_='#ddd3b6',G='#f2c21a',D='#b07d10';for(let i=0;i<3;i++)k.box(0,i*6,-128,448-i*16,6,262-i*14,i%2?N_:M_,1);
+      k.box(0,18,-134,344,96,176,'#cfc5a8',1);k.box(0,18,-44,70,78,6,D,0);k.box(0,18,-41.5,56,70,4,'#fff0a0',.5);for(const x of[-110,110]){k.box(x,42,-45,34,46,4,D,0);k.box(x,46,-43.5,24,38,4,'#ffe98a',.5)}
+      for(const z of[-22,-232])for(let i=0;i<8;i++){const x=-182+i*52;k.box(x,18,z,26,6,26,N_,0);k.tube(x,24,z,10.5,9,84,M_,{sides:10});k.box(x,108,z,26,7,26,G,0)}
+      for(const x of[-182,182])for(let i=1;i<5;i++){const z=-22-i*42;k.box(x,18,z,26,6,26,N_,0);k.tube(x,24,z,10.5,9,84,M_,{sides:10});k.box(x,108,z,26,7,26,G,0)}
+      k.box(0,115,-127,410,14,246,M_,1);k.box(0,129,-127,418,5,254,G,0);k.roof(0,134,-127,214,62,256,'#e0b030','#efe6cc');
+      k.push(0,160,2.5,0,Math.PI/2);k.tube(0,0,0,15,15,3,G,{sides:16,skin:.5});k.pop();
+      k.tube(0,160,-127,76,76,34,M_,{sides:20,skin:1});k.tube(0,194,-127,80,80,6,G,{sides:20});for(let i=0;i<6;i++){const a=i*.2618,b=a+.2618;k.tube(0,200+Math.sin(a)*72,-127,Math.cos(a)*74,Math.max(.2,Math.cos(b)*74),(Math.sin(b)-Math.sin(a))*72,i%2?'#e0b030':G,{sides:20,cap:false,smooth:false})}
+      k.tube(0,270,-127,5,4,20,M_,{sides:8});k.box(0,290,-127,16,16,16,'#fff3a8',.5);for(let i=0;i<8;i++){const a=i*.785;k.push(0,298,-127,0,0,a);k.pile(0,10,0,4,.4,12,G,0);k.pop()}},
     orb:k=>{k.box(0,0,0,18,4,18,'#6f6d64');k.pile(0,4,0,14,11,14,'#8f8d82');k.box(0,18,0,17,4,17,'#b5b3a6')},
     ball:k=>{k.clump(0,0,0,8,['#2c86b4','#4aa9d6','#8fe0ff','#d8faff'],0,1);for(let i=0;i<k.u.length;i+=3)k.u[i+2]=GLOW},
     chest:k=>{k.box(0,0,0,24,10,16,'#7a4c26',PLANK);k.pile(0,10,0,24,18,6,WOOD,PLANK);k.box(0,8.5,0,25,2.6,17,GOLD);for(const s of[-1,1]){k.box(s*10.5,0,0,2.5,11,17,'#5a3b28')}k.box(0,5,8.6,5,6,1.6,GOLD);k.box(0,6,9.4,1.8,3,1,INKY)},

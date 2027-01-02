@@ -126,7 +126,7 @@ function prop(key,x,y,z,ry=0,s=1,fade=1,sy=s,tx=0,tz=0){let b=props.get(key);if(
   if(b.n>=b.max)return;b.fade.array[b.n]=fade;b.mesh.setMatrixAt(b.n++,x.isMatrix4?x:PM.compose(PV.set(x,y,z),PQ.setFromEuler(PE.set(tx,ry,tz,'YXZ')),PS.set(s,sy,s)))}
 const put=(key,m,fade=1)=>prop(key,m,0,0,0,1,fade);
 // townsfolk stand their ground: they keep facing down the street whichever way you look
-const folk=new Map();function person(cls,race,sex,x,y,z,t){const id=cls+race+sex+(x|0);let e=folk.get(id);if(!e)folk.set(id,e={});Act3.person(put,e,Chars3.body(race,cls,sex,0),{x,y:z,z:y,ry:0,dt:.016,t:t+x})}
+const folk=new Map();function person(cls,race,sex,x,y,z,t,gear){const id=cls+race+sex+(x|0);let e=folk.get(id);if(!e)folk.set(id,e={});Act3.person(put,e,Chars3.body(race,cls,sex,0),{x,y:z,z:y,ry:0,dt:.016,t:t+x,gear})}
 function flushProps(){for(const b of props.values()){b.mesh.count=b.n;b.mesh.visible=b.n>0;b.mesh.instanceMatrix.needsUpdate=true;b.fade.needsUpdate=true;b.n=0}}
 const pal2=(img,list)=>Math.max(0,list.indexOf(img));
 {const was=drawOrb;drawOrb=function(...a){if(!capturing)was(...a)}}                       // the town orbs are models now
@@ -240,6 +240,7 @@ function buildWorld(){
     const lt=tex(lc);lt.wrapS=lt.wrapT=THREE.RepeatWrapping;lt.repeat.set(3,2);
     const I=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2),toon({map:lt}),leaf.length),m4=new THREE.Matrix4(),c=new THREE.Color();leaf.forEach(([x,y,z,r,k],i)=>{I.setMatrixAt(i,m4.makeScale(r,r*.85,r).setPosition(x,y,z));I.setColorAt(i,c.set(k))});I.castShadow=I.receiveShadow=true;I.frustumCulled=false;world3.add(I)}
   for(const b of buildings){house(b);if(b.sign)board(b.sign,b.x,b.tower?136:88,b.y+10,148,20,.78,b.tower?104:50)}
+  for(const d of decor)if(d.type==='guild')board('GUILD HALL',d.x,62,d.y+10,110,20,1,0);
   for(const d of decor)if(d.type==='shop')board(d.shop.sign,d.x,80,d.y-39,72,18,1,0);
 }
 // a wooden name board fixed above a shop or house: words on both sides, held up by two posts
@@ -345,7 +346,7 @@ function frame(t){
   const vw=VW/zoom/2+70,vt=VH/zoom/2/sp+40,vb=VH/zoom/2/sp+90/sp,view=(o,m=0)=>{const [a_,b_]=seenBy(o.x-V.x,o.y-V.y);return Math.abs(a_)<vw+m&&b_>-vt-m&&b_<vb+m},on=o=>view(o);
   for(const c of critters)if(on(c)){const w=seenBy(c.vx,c.vy),k=c.vx;c.vx=w[0];act(c,40,24,20,16,()=>drawCritter(c),{feet:4,cast:false});c.vx=k}
   for(const I of grass3)I.visible=Math.hypot(I.mid[0]-V.x,I.mid[1]-V.y)<720+Math.hypot(vw,vb);
-  for(const d of decor){if(d.type==='tower')continue;if(d.type==='vox'){if(view(d,130))castleProp(d,t,N,lamp,V);continue}if(!(on(d)||d.type==='tree'&&view(d,170)))continue;
+  for(const d of decor){if(d.type==='tower')continue;if(d.type==='guild'){if(view(d,200)){prop('guild',d.x,0,d.y);for(const x of[-34,34]){dot(d.x+x,40,d.y+10,22,'#ffc864',.35);lamp(d.x+x,44,d.y+26,190,'#ffc864',.25+.7*N)}for(let i=0;i<4;i++){const k=(t*.16+i/4)%1;dot(d.x+62+Math.sin(k*6+i)*8,190+k*50,d.y-84,6+k*12,'#9aa09c',(1-k)*.2)}}continue}if(d.type==='temple'){if(view(d,420)){const [dx,dy]=seenBy(d.x-V.x,d.y-128-V.y);prop('temple',d.x,0,d.y);for(const x of[-60,0,60])lamp(d.x+x*2,60,d.y+10,230,'#ffe08a',.12+.7*N);dot(d.x,298,d.y-127,90+Math.sin(t*1.5)*8,'#ffe98a',.35);dot(d.x,50,d.y-36,80,'#ffe98a',.3);for(let i=0;i<10;i++){const k=(t*.12+i/10)%1;dot(d.x+Math.sin(i*4)*190,20+k*150,d.y+20+Math.cos(i*3)*14,2,'#fff0a0',1-k)}}continue}if(d.type==='vox'){if(view(d,130))castleProp(d,t,N,lamp,V);continue}if(!(on(d)||d.type==='tree'&&view(d,170)))continue;
     const spin=hash(d.x|0,d.y|0)*6.283;
     if(d.type==='tree'){const [dx,dy]=seenBy(d.x-V.x,d.y-V.y),hides=dy>4&&dy<(d.img.height-60)/sp&&Math.abs(dx)<d.img.width*.3;d.fade3=mix(d.fade3??1,hides?.3:1,ease_);const dd=treeArt.dead.indexOf(d.img);
       prop(dd>=0?'dead'+dd:'oak'+pal2(d.img,treeArt.oak),d.x,0,d.y,spin,1,d.fade3>.97?1:d.fade3,1.12,Math.sin(t*.8+d.x*.01)*.008,Math.sin(t*.6+d.y*.01)*.008);continue}
@@ -365,8 +366,11 @@ function frame(t){
   {const standing=new Set(nests);for(const n of allNests){if(!on(n))continue;const key=(n.size??2)>1?'H0':'H1',[dx,dy]=seenBy(V.x-n.x,V.y-n.y+14);n.fade3=mix(n.fade3??1,Math.abs(dx)<40&&dy<22&&dy>-70/sp?.4:1,ease_);
     if(standing.has(n)){prop(key,n.x,0,n.y-14,0,1,n.fade3>.97?1:n.fade3);if(n.size)lamp(n.x,30,n.y+20,130,'#ffbe50',.5);if(n.hp<10)act(n,40,10,20,6,()=>{Rplain('#000',n.x-18,n.y-3,36,5);Rplain('#e0503f',n.x-17,n.y-2,34*Math.max(0,n.hp)/10,3)},{z:92,feet:2,dz:0,bias:60,cast:false})}
     else{if(n.gone===undefined)n.gone=t;const k=Math.min(1,(t-n.gone)/FALL);if(k<1){if(n.size)prop(key,n.x+Math.sin(t*60)*3*(1-k),0,n.y-14,0,1+k*.25,1-k*.7,Math.max(.05,1-k*k));for(let i=0;i<12;i++){const a_=i*.524,q=40*(.4+k);dot(n.x+Math.cos(a_)*q,10+k*20,n.y-8+Math.sin(a_)*q,10+k*16,'#beb496',.3*(1-k))}}prop('rub'+(n.size??2),n.x,(1-k*k)*-14,n.y-6,n.id||0,1)}}}
-  for(const n of npcs)if(on(n)){blob(n,15);if(NPCS[n.i].race!=='barbarian'){const X=n.x-30,Z=n.y+4,y=32+Math.sin(t*2+X)*2;prop('orb',X,0,Z);prop('ball',X,y,Z,t,1);dot(X,y,Z,24,'#6fe6ff',.3);lamp(X,y,Z+8,110,'#6fe6ff',.5)}const d=NPCS[n.i],q=quests[n.i];person(d.cls,d.race,d.sex,n.x,0,n.y,t);
-    act(n,190,44,95,36,()=>{text(d.name,n.x,n.y,10,'#d8fbf6','center');if(q[0]!==2)text(questDone(n.i)?'?':q[0]?'…':'!',n.x,n.y-12+Math.sin(t*4)*2,16,'#f6c945','center')},{z:(d.race==='barbarian'?50:42)*Math.min(1.5,1/cp)+5,feet:4,bias:140,cast:false})}
+  for(const n of npcs)if(on(n)){blob(n,15);if(NPCS[n.i].race!=='barbarian'&&!NPCS[n.i].calling){const X=n.x-30,Z=n.y+4,y=32+Math.sin(t*2+X)*2;prop('orb',X,0,Z);prop('ball',X,y,Z,t,1);dot(X,y,Z,24,'#6fe6ff',.3);lamp(X,y,Z+8,110,'#6fe6ff',.5)}const d=NPCS[n.i],q=npcMark(n.i);person(d.cls,d.race,d.sex,n.x,0,n.y,t,d.calling==='priest'?{hat:'halo',chest:'vestment'}:d.guild?{chest:'leather'}:d.calling?{hat:'hat',chest:'robe'}:undefined);
+    act(n,190,44,95,36,()=>{text(d.name,n.x,n.y,10,'#d8fbf6','center');if(q)text(q,n.x,n.y-12+Math.sin(t*4)*2,16,'#f6c945','center')},{z:(d.race==='barbarian'?50:42)*Math.min(1.5,1/cp)+5,feet:4,bias:140,cast:false})}
+  // members resting in town go about in whatever they wear
+  if(G.on&&!floor)for(const h of G.bench)if(on(h)){blob(h,16);Act3.person(put,h,Chars3.body(h.c.race,h.c.id,h.c.sex,h.c.tint),{x:h.x,y:h.y,z:0,ry:Math.atan2(h.dx,h.dy||.001),dt,t,gear:{hat:isPriest(h)?'halo':'',chest:h.mail?'leather':isPriest(h)?'vestment':'',veil:h.veil?1:0,note:h.pin?1:0}});
+    act(h,120,20,60,14,()=>text(nick(h),h.x,h.y,9,'#cfe9d8','center'),{z:50*Math.min(1.5,1/cp)+5,feet:4,bias:140,cast:false})}
   // the portal: glowing broken rings turning inside each other above a stone step
   if(on(portal)){prop('dais',portal.x,0,portal.y);prop('spikes',portal.x,1,portal.y,t*.25);for(let i=0;i<4;i++){const R_=29-i*6,sp_=t*(.9+i*.45)*(i%2?-1:1),c=i%2?'#6fe6ff':'#c9a6ff',n=34-i*5,tl=.25+i*.22;for(let j=0;j<n;j++){const a_=t*(1.6+i*.5)+j/n*4.9,cx=Math.cos(a_)*R_,cy=Math.sin(a_)*R_,X=cx*Math.cos(sp_)+cy*Math.sin(tl)*Math.sin(sp_),Z=-cx*Math.sin(sp_)+cy*Math.sin(tl)*Math.cos(sp_);dot(portal.x+X,38+cy*Math.cos(tl),portal.y+Z,2.4*(.5+j/n),c,.55,2)}}
     dot(portal.x,38,portal.y,9+Math.sin(t*6)*2,'#d8c8ff',.6);if(!floor)act(portal,150,20,75,14,()=>text('DUNGEON PORTAL',portal.x,portal.y,11,'#c9a6ff','center'),{z:84,feet:4,dz:0,bias:60,cast:false})}
@@ -374,18 +378,20 @@ function frame(t){
   for(const c of soulList)if(on(c)){prop('soul',c.x,2+Math.sin(t*4+c.id)*2,c.y,t*2+c.id,1.25);dot(c.x,9,c.y,14,'#e8283c',.35)}
   for(const h of party){if(h.gone)continue;if(h.pet&&on(h.pet))act(h.pet,80,70,40,50,()=>drawPet(h.pet,t),{});
     const q=pose(h),o={x:q.x,y:q.y};blob(o,18,q.z?0:.32);
-    const B=Chars3.body(h.c.race,h.c.id,h.c.sex,h.c.tint),gear={chest:h.mail?'leather':'',veil:h.veil?1:0,hook:h.hook&&!(h.act&&h.act.tool==='hook')?1:0,tat:h.c.race==='barbarian'?h.tat||0:0,note:h.pin?1:0,quiver:floor&&(h.wp==='bow'||h.wp==='longbow')?1:0};
+    const B=Chars3.body(h.c.race,h.c.id,h.c.sex,h.c.tint),gear={hat:isPriest(h)?'halo':'',chest:h.mail?'leather':isPriest(h)?'vestment':'',veil:h.veil?1:0,hook:h.hook&&!(h.act&&h.act.tool==='hook')?1:0,tat:h.c.race==='barbarian'?h.tat||0:0,note:h.pin?1:0,quiver:floor&&(h.wp==='bow'||h.wp==='longbow')?1:0};
     if(h.hp<=0){Act3.person(put,h,B,{x:h.x,y:h.y,ry:.6,dt,t,dead:true,gear,fade:.999});continue}
     mark(q.x,q.y,17,roleCol(h),h===P?.95:.4,1,q.z+1.8);
     const dt_=clamp(t-(h.poseT??t),0,.05);h.poseT=t;h.crv=clamp01((h.crv||0)+(h.duck&&!h.up?dt_:-dt_)/.13);h.gdv=clamp01((h.gdv||0)+(guarding(h)?dt_:-dt_)/.09);
     const W_=wpn(h),armed=floor&&!h.act,m=armed&&h.atk,ry=m?Math.atan2(Math.cos(m.a),Math.sin(m.a)):h.act?Math.atan2(h.act.tx-h.act.fx,h.act.ty-h.act.fy):Math.atan2(h.dx,h.dy||.001),picks=h.act&&h.act.tool==='picks';
     const tip=Act3.person(put,h,B,{x:q.x,y:q.y,z:q.z,ry,dt,t,gear,cr:h.crv,gd:h.gdv,climb:h.act&&h.act.k==='up',fade:h.hurt>0&&(t*20|0)%2?2:1,main:armed?h.wp:picks?'pick':null,off:armed&&W_.shield?'shield':picks?'pick':null,offArg:W_.small?0:h.sh||0,iron:h.iron,
-      atk:m?{kind:W_.kind,t:m.t,rel:W_.rel||REL[W_.kind],dur:W_.dur||DUR[W_.kind]}:null});
+      atk:m?{kind:W_.kind,t:m.t,rel:W_.rel||REL[W_.kind],dur:W_.dur||DUR[W_.kind]}:h.chan>0?{kind:'orb',t:.23,rel:.24,dur:.55}:null});
+    if(h.poison>0)for(let i=0;i<5;i++){const k=(t*.8+i/5)%1;dot(q.x+Math.sin(i*2.4)*11,q.z+12+k*40,q.y+Math.cos(i*2.4)*8,2.4,'#8cff5a',1-k,2)}
+    if(h.chan>0){mark(h.x,h.y,24+Math.sin(t*5)*2,'#ffe14d',.9,1,2);mark(h.x,h.y,24,'#ffe98a',.3,0,1.9);lamp(h.x,40,h.y+10,170,'#ffe98a',.9);const o=party[h.healTo];if(o){mark(o.x,o.y,22,'#ffe98a',.5,0,1.9);for(let i=0;i<16;i++){const k=(t*1.3+i/16)%1;dot(mix(h.x,o.x,k)+Math.sin(i*2+t*5)*4,mix(56,30,k)+Math.sin(k*PI)*22,mix(h.y,o.y,k),3.4,'#ffec7a',.9-.5*k)}for(let i=0;i<6;i++){const k=(t*.9+i/6)%1;dot(o.x+Math.cos(i*1.05)*14,k*52,o.y+Math.sin(i*1.05)*10,2.6,'#fff6b0',1-k)}}}
     if(h.act&&h.act.tool==='hook')for(let i=0;i<14;i++){const k=i/13,up=h.act.k==='up',ax=up?h.act.tx:h.act.fx,ay=up?h.act.ty:h.act.fy,fly=up?clamp01(h.act.t/.35):1;dot(mix(q.x,mix(q.x,ax,fly),k),mix(q.z+34,mix(q.z+34,H,fly),k),mix(q.y,mix(q.y,ay,fly),k),2,'#d9b57a',1,2)}
     if(h.act&&h.act.tool==='boots')for(let i=0;i<5;i++){const k=(t*3+i*.2)%1;dot(q.x-8+i*4,q.z+2-k*12,q.y,3+k*3,'#e1dcb9',.5-k*.5)}
     if(h.soak)for(let i=0;i<Math.min(5,h.soak)+1;i++){const k=(t*1.2+i*.27)%1;dot(q.x+Math.sin(i*2.4)*10,q.z+42-k*40,q.y+Math.cos(i*2.4)*8,1.8,'#7cc4ff',1-k*.6,2)}
     if(m&&!m.done&&W_.kind==='orb')act(o,30,10,15,6,()=>{Rplain('#111b17',Math.round(o.x)-12,Math.round(o.y)-3,24,4);Rplain('#c9a6ff',Math.round(o.x)-11,Math.round(o.y)-2,22*Math.min(1,m.t/W_.rel),2)},{z:q.z+70,feet:0,bias:60,cast:false});
-    lamp(q.x,q.z+46,q.y+22,h===P?210:140,'#ffe6be',(h===P?.55:.35)*N);if(tip){const c='#'+(isMage(h)?MAGE_ELEMS[elemOf(h)].rgb:'111,230,255').split(',').map(v=>(+v|0).toString(16).padStart(2,'0')).join('');dot(tip.x,tip.y,tip.z,m&&!m.done?10+14*Math.min(1,m.t/W_.rel):10,c,.55);lamp(tip.x,tip.y,tip.z+8,120,c,.5)}}
+    lamp(q.x,q.z+46,q.y+22,h===P?210:140,'#ffe6be',(h===P?.55:.35)*N);if(tip){const c='#'+(isPriest(h)?'255,225,90':isMage(h)?MAGE_ELEMS[elemOf(h)].rgb:'111,230,255').split(',').map(v=>(+v|0).toString(16).padStart(2,'0')).join('');dot(tip.x,tip.y,tip.z,m&&!m.done?10+14*Math.min(1,m.t/W_.rel):10,c,.55);lamp(tip.x,tip.y,tip.z+8,120,c,.5)}}
   for(const f of foes){if(!on(f))continue;const k=FOES[f.type],w=seenBy(f.fx||f.face,f.fy||0),face=f.face,vf=Math.abs(w[0])<.15?(f.vf||1):w[0]<0?-1:1;f.vf=vf;
     const fade=f.flash>0?2:f.frozen>0||f.slow>0?3:1,ry=Math.atan2(f.fx||f.face*.01,f.fy??1),o={x:f.x,y:f.y,ry,dt,t,fade};
     if(f.burn>0)burn(f.x,k.wolf?22:12,f.y,.55,t+f.id);if(f.soak)for(let i=0;i<Math.min(5,f.soak)+1;i++){const q=(t*1.2+i*.27)%1;dot(f.x+Math.sin(i*2.4)*9,30-q*28,f.y+Math.cos(i*2.4)*7,1.8,'#7cc4ff',1-q*.6,2)}

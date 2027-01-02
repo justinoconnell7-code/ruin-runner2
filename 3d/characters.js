@@ -27,6 +27,7 @@ var Chars3=(()=>{const V=Kit3.V,G_=Kit3.GLOW;
     hammer:k=>{pole(k,[0,-3.5,0],[0,7,0],.7,'#8b5a2b');k.box(0,-4,0,1.7,1.2,1.7,GOLD);k.box(0,6.4,0,4,4.6,7.6,'#828a95');for(const s of[-1,1])k.box(0,6,s*4,4.6,5.4,1.3,'#aab2bd');k.box(0,6.2,0,4.3,5,1.4,GOLD)},
     staff:k=>{pole(k,[0,-7,0],[0,13,0],.75,'#8b5a2b');k.box(0,0,0,1.9,2.4,1.9,GOLD);for(const s of[-1,1]){pole(k,[0,12.5,0],[s*2.6,15,0],.6,'#8b5a2b');pole(k,[s*2.6,15,0],[s*2,18.5,0],.5,GOLD)}k.tube(0,14,0,.4,2,2.6,'#2aa9c4',{sides:5,skin:G_});k.tube(0,16.6,0,2,.1,3.6,'#8ff0ff',{sides:5,skin:G_})},
     sword:k=>{k.box(0,-2,0,1.2,3,1.2,'#8b5a2b');k.box(0,1,0,1.3,1.1,4.6,GOLD);k.box(0,2,0,.8,9,2.2,'#bcc5d0');k.pile(0,11,0,2,0,2,'#ffffff',0)},
+    stick:k=>{pole(k,[0,-3,0],[0,5,0],.8,'#8b5a2b');pole(k,[0,4,0],[.4,12,0],1.5,'#a3713c');k.tube(.3,8,0,1.7,2.1,4.6,'#a3713c',{sides:6});k.box(1.9,8.6,.4,1.2,1.2,1.2,'#8b5a2b');k.box(-1.4,10.6,-.8,1,1.3,1,'#8b5a2b')},
     dagger:k=>{k.box(0,-1.4,0,1,2.2,1,'#6b431f');k.box(0,.8,0,1.1,.8,2.6,'#c99a5b');k.box(0,1.5,0,.7,4,1.5,'#bcc5d0')},
     shield:(k,r=4.6)=>{k.push(0,1,1.2,0,Math.PI/2);for(const[q,h,c]of[[r,1,'#a7afba'],[r*.8,1.35,'#8b5a2b'],[r*.3,2.2,GOLD]])k.tube(0,0,0,q,q*.96,h,c,{sides:10});k.pop();k.tube(0,1,.7,0,0,0,INK);k.push(0,1,1.1,0,-Math.PI/2);k.tube(0,0,0,r*.86,r*.86,.3,'#6b431f',{sides:10});k.pop();for(const a of[0,1])k.box(0,a?1-r*.72:.3,2.4,a?1.1:r*1.44,a?r*1.44:1.1,.4,'#d23f2e')}};
   // ===== bodies with equipment slots =====
@@ -65,6 +66,7 @@ var Chars3=(()=>{const V=Kit3.V,G_=Kit3.GLOW;
     hat:{cover:2,draw(k){const{b,d}=k.ink,c='#4a3a8c',e='#332865';b(0,3.9,0,13.4,1.2,13,c);k.pile(0,5,0,8.6,5.6,3.6,c,0);k.push(0,8.6,0,0,-.25);k.pile(0,0,0,5.6,2.6,4,c,0);k.push(0,4,0,0,-.5);k.pile(0,0,0,2.6,.3,4,e,0);k.pop().pop();d(0,5,0,8.9,1.3,8.9,GOLD);d(0,4.8,4.5,1.8,1.8,.6,'#b98cff',G_)}}};
   // what the castle bosses wear
   HEAD.crown={cover:3,draw(k){const{b,d}=k.ink;b(0,4.6,-.2,8.8,1.8,8.4,GOLD);for(const [x,z] of[[-3.8,3.6],[0,3.9],[3.8,3.6],[-3.9,-.2],[3.9,-.2],[-3.8,-4],[0,-4.2],[3.8,-4]]){k.push(x,6,z);k.pile(0,0,0,1.9,.3,3.6,GOLD,0);k.pop()}for(const x of[-2.2,0,2.2])d(x,4.9,4.1,1.1,1.2,.5,x?'#55e0ff':'#ff4a3a',G_);for(const s of[-1,1])d(s*1.7,2.5,3.5,1.5,1.3,.5,'#ff5a30',G_)}};
+  HEAD.halo={cover:0,draw(k){for(let i=0;i<14;i++){const a=i*.4488,c=a+.4488;pole(k,[Math.cos(a)*4.6,10.6,Math.sin(a)*4.6-.4],[Math.cos(c)*4.6,10.6,Math.sin(c)*4.6-.4],.5,'#ffe14d',{sides:4,skin:G_})}}};
   HEAD.tiara={cover:1,draw(k){const{b,d}=k.ink;d(0,5.6,3.4,7,1,1.2,'#dfe9f2');for(const x of[-2.2,0,2.2]){k.push(x,6.3,3.5);k.pile(0,0,0,1.3,.2,x?2:3.4,'#dfe9f2',0);k.pop()}d(0,6.2,4.2,1,1,.4,'#8fe6ff',G_);for(const s of[-1,1])d(s*1.6,2.4,3.5,1.3,1.2,.5,'#9fe8ff',G_)}};
   // chest items: torso(w,h) plus what sits on the shoulders, forearms and feet
   const CHEST={
@@ -76,6 +78,7 @@ var Chars3=(()=>{const V=Kit3.V,G_=Kit3.GLOW;
     scout:{arm:'#3f6a34',glove:'#5f8a2c',boot:INK,low:'#5f8a2c',draw(k,w,h){const{b,d}=k.ink;b(0,-.4,0,w+.2,h+.4,4.8,'#3f6a34');b(0,-1.2,0,w+.8,2,5.4,'#2b4a24');d(0,1,0,w+.6,1,5.2,L2)},sh(){}},
     royal:{arm:'#3a1512',glove:S2,boot:S2,low:'#3a1512',draw(k,w,h,leg){const{b,d}=k.ink;b(0,0,0,w+.3,h,5.2,'#571f1c');b(0,h*.4,.2,w+1.1,h*.6,6,S2);d(0,h*.4,.2,w+1.4,.9,6.3,GOLD);d(0,h*.5,3.3,2.4,2.6,.6,GOLD);d(0,h*.55,3.6,1.1,1.3,.5,'#ff5a30',G_);d(0,.6,0,w+.8,1.3,5.8,G2);d(0,-4.4,3,3.6,5.2,.6,'#743737');d(0,-4.6,3.1,3.8,.9,.7,GOLD);
         for(let i=0;i<5;i++)b(0,h-1.2-(i+1)*(h+leg-1.6)/5,-3.5-i*.5,w+2+i*1.1,(h+leg-1.6)/5+1,1.2,i%2?'#4a1a17':'#743737');b(0,h-1.4,-.6,w+3.4,2.2,7.4,'#e8e0cc')},sh(k,s){const{b,d}=k.ink;b(s*.9,-2,0,5.2,3.8,6,S2);d(s*.9,-2.1,0,5.5,.9,6.3,GOLD)}},
+    vestment:{arm:'#f3ecd8',glove:GOLD,boot:'#b07d10',low:'#f3ecd8',wide:1,draw(k,w,h,leg){const{b,d}=k.ink,c='#f3ecd8';b(0,-leg+.5,0,w+2.4,leg*.6+1,7.2,'#e0d6ba');b(0,-leg*.55,0,w+1.1,leg*.55+1.2,6.2,c);b(0,0,0,w+.2,h,5.1,c);d(0,-leg+.6,0,w+2.7,.9,7.5,GOLD);d(0,1,0,w+.8,1.3,5.7,GOLD);for(const s of[-1,1])d(s*w*.2,-leg+1.6,3.5,1.5,leg+h-2.4,.6,GOLD);d(0,h*.55,2.9,1.6,2.8,.5,'#ffec7a',G_)},sh(k,s){const{b,d}=k.ink;b(s*.3,-1.4,0,4.2,2.4,5,'#f3ecd8');d(s*.3,-1.5,0,4.4,.7,5.2,GOLD)}},
     gown:{arm:'#dfe9f2',glove:'#dfe9f2',boot:'#4b6a9a',low:'#4b6a9a',draw(k,w,h,leg){const{b,d}=k.ink,c='#5f86bd';for(let i=0;i<4;i++)b(0,-leg+.4+i*leg*.25,0,w+5.4-i*1.3,leg*.27+.6,9.6-i*1.1,i%2?c:'#4b6a9a');b(0,0,0,w+.1,h,5,c);d(0,.6,0,w+.6,1.1,5.5,'#dfe9f2');d(0,-leg+.4,0,w+5.7,.9,9.9,'#dfe9f2');d(0,h*.45,2.5,w*.5,h*.45,.6,'#dfe9f2');d(0,h*.62,2.9,1.2,1.3,.4,'#8fe6ff',G_)},sh(k,s){const{b}=k.ink;b(s*.3,-1.6,0,4,2.8,4.6,'#5f86bd')}},
     robe:{arm:'#4a3a8c',glove:'#332865',boot:'#332865',low:'#332865',wide:1,draw(k,w,h,leg){const{b,d}=k.ink,c='#4a3a8c';b(0,-leg+.5,0,w+2.4,leg*.6+1,7.2,'#332865');b(0,-leg*.55,0,w+1.1,leg*.55+1.2,6.2,c);b(0,0,0,w+.2,h,5.1,c);d(0,-leg+.6,0,w+2.7,.9,7.5,GOLD);d(0,1,0,w+.8,1.3,5.7,GOLD);d(0,-leg+1.4,3.5,1.7,leg+h-2.6,.5,'#6a56b8');for(let i=0;i<3;i++)d(0,-leg+2.4+i*3,3.85,1,1,.3,'#c9a6ff',G_)},sh(k,s){const{b,d}=k.ink;b(s*.3,-1.4,0,4.2,2.4,5,'#332865');d(s*.3,-1.5,0,4.4,.7,5.2,GOLD)}}};
   const OUT={ // what each race starts in
@@ -93,6 +96,7 @@ var Chars3=(()=>{const V=Kit3.V,G_=Kit3.GLOW;
     crossbow:k=>{k.box(0,-.6,1.5,1.5,1.6,10,L2);k.box(0,1,1.5,.9,.5,9,'#a8743f');for(const s of[-1,1]){pole(k,[0,.4,6],[s*3.6,.4,5],.6,ST);pole(k,[s*3.6,.4,5],[s*5.4,.4,3],.5,S3);pole(k,[s*5.4,.4,3],[0,.9,0],.16,W,{sides:3})}pole(k,[0,1.5,0],[0,1.5,8],.3,'#dfe6ee',{sides:4})},
     handaxe:k=>{pole(k,[0,-3,0],[0,8.5,0],.65,L2);k.box(0,5,2.1,1.1,4.2,2.6,ST);k.box(0,4.3,3.7,.8,5.6,1.1,S3)},
     club:k=>{pole(k,[0,-2.4,0],[0,4,0],.8,'#8b5a2b');pole(k,[0,3,0],[0,10,0],1.1,'#a3713c');k.tube(0,6,0,1.5,2,4,'#a3713c',{sides:6});for(let i=0;i<4;i++)k.box(Math.cos(i*1.57)*1.9,7.4,Math.sin(i*1.57)*1.9,.9,.9,.9,S3)},
+    holy:k=>{pole(k,[0,-7,0],[0,13,0],.75,'#efe6cc');for(const y of[-3,4,10])k.box(0,y,0,1.9,1.1,1.9,GOLD);for(let i=0;i<10;i++){const a=i*.6283,c=a+.6283;pole(k,[Math.cos(a)*3.2,17+Math.sin(a)*3.2,0],[Math.cos(c)*3.2,17+Math.sin(c)*3.2,0],.55,GOLD)}for(let i=0;i<8;i++){const a=i*.785;pole(k,[Math.cos(a)*3.6,17+Math.sin(a)*3.6,0],[Math.cos(a)*5.2,17+Math.sin(a)*5.2,0],.4,'#ffec7a')}k.box(0,15.6,0,2.6,2.6,1.6,'#fff3a8',G_)},
     hexstaff:k=>{pole(k,[0,-6,0],[0,10,0],.7,'#6b431f');k.box(0,10,0,2.4,3.4,2.4,'#7fe0ff',G_);for(const s of[-1,1])pole(k,[0,9,0],[s*2,12,0],.45,'#6b431f')},
     arrow:k=>{pole(k,[0,0,-3],[0,0,8],.28,'#c99a5b',{sides:4});k.push(0,0,8,0,Math.PI/2);k.pile(0,0,0,1.5,0,2.4,'#dfe6ee',0);k.pop();for(const s of[-1,1])k.box(s*.4,-.3,-2.4,.5,.9,2,'#8fe07a')},
     pick:k=>{pole(k,[0,-3,0],[0,5,0],.55,'#8b5a2b');k.box(0,4.4,1,1,1.3,6,ST);k.box(0,4,4,.7,1.2,1.4,S3)}});
@@ -172,14 +176,14 @@ var Act3=(()=>{const M4=THREE.Matrix4,E=new THREE.Euler(),Q=new THREE.Quaternion
     if(B.race==='fox')put(PART.tail(B),waist.clone().multiply(mx(0,.8,-2.2,0,Math.sin(t*2.6+m.ph)*(.22+mv*.2))),fade);
     put(PART.head(B,g),waist.clone().multiply(mx(0,B.h,B.race==='ghoul'?1.4:0,nod,-tw*.8)),fade);
     let tip=null;for(const s of[-1,1]){const a=s<0?R_:L_,arm=waist.clone().multiply(mx(s*B.sx,B.h-.5,0,-a.x,a.y,a.z*-1*s*s));put(PART.arm(B,g,s),arm,fade);
-      const name=s<0?(bow?null:o.main):bow?o.main:K2(o)?o.main==='twinsword'?'sword':'handaxe':o.off;if(!name||o.dead)continue;
-      const it=name==='twinsword'?'sword':name==='twinaxe'?'handaxe':name,hand=Vc.set(0,-B.al+.7,.5).applyMatrix4(arm),hx=hand.x,hy=hand.y,hz=hand.z,long=['spear','staff','hexstaff'].includes(it)?(B.race==='dwarf'||B.race==='fox'?.84:1):B.race==='goblin'?.8:it==='axe'?.88:1;
+      const name=s<0?(bow?null:o.main):bow?o.main:K2(o)?o.main==='twinsword'?'sword':o.main==='daggers'?'dagger':'handaxe':o.off;if(!name||o.dead)continue;
+      const it=name==='twinsword'?'sword':name==='twinaxe'?'handaxe':name==='daggers'?'dagger':name,hand=Vc.set(0,-B.al+.7,.5).applyMatrix4(arm),hx=hand.x,hy=hand.y,hz=hand.z,long=['spear','staff','holy','hexstaff'].includes(it)?(B.race==='dwarf'||B.race==='fox'?.84:1):B.race==='goblin'?.8:it==='axe'?.88:1;
       const item=mx(hx,hy,hz,0,m.ry).multiply(mx(0,0,0,0,iy??(s<0||bow?tw:o.off==='shield'?(o.gd?0:.25):tw))).multiply(mx(0,0,0,s<0?fr:fl,0,0,B.S*long,B.S*long*RAISE));
       put(it==='shield'?PART.item('shield',o.offArg||0,o.iron?1:0):PART.item(it),item,fade);
-      if(it==='staff'||it==='hexstaff')tip=new THREE.Vector3(0,it==='staff'?17:12,0).applyMatrix4(item);
+      if(it==='staff'||it==='holy'||it==='hexstaff')tip=new THREE.Vector3(0,it==='staff'?17:12,0).applyMatrix4(item);
       if(bow&&show)put(PART.item('arrow'),item.clone().multiply(mx(0,0,-1.5)),fade)}
     return tip}
-  const K2=o=>o.main==='twinaxe'||o.main==='twinsword';
+  const K2=o=>o.main==='twinaxe'||o.main==='twinsword'||o.main==='daggers';
   function wolf(put,f,o){const bl=f.type==='blight'?1:0,st=f.st||0,stalk=!bl,m=gait(f,o.x,o.y,o.ry,o.dt),t=o.t,run=stalk&&st===2,ready=st===1,mv=m.mv,ph=m.ph*(run?1.1:1.25),low=ready?(stalk?3.4:2.2):0,S=2,shakeX=bl&&ready?Math.sin(t*60)*.35:0;
     const gal=run?Math.sin(t*16)*.16:0,root=mx(o.x,(run?7:0)+(o.z||0),o.y,0,m.ry,0,S,S*1.16),bodyY=10.6-low+Math.abs(Math.sin(ph))*.5*mv,body=root.clone().multiply(mx(shakeX,bodyY,0,gal+(ready?.14:0)));
     put(WOLF_.body(bl),body,o.fade);put(WOLF_.head(bl),body.clone().multiply(mx(0,2.4,8,(ready?.32:run?.22:bl&&st===2?-.28:.02+Math.sin(t*1.6+f.id)*.05),mv<.2&&!st?Math.sin(t*.7+f.id)*.35:0)),o.fade);
