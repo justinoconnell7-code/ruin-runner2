@@ -136,7 +136,7 @@ Everything lasting is in `G` (see `newGuild`). `G.bench` = members resting in to
 Owner's plans, not built: putting your own character up for hire, essences, more shield stat rules.
 
 ## The round town (changes 102 and 103)
-Everything is written on a small plan (88 x 76, middle 44,38); `plan(x,y)` moves each quarter onto the real town (132 x 114). `HOUSES` lists the fixed houses, more are added along `STREETS` by `buildTown` with its own fixed random numbers, so everyone gets the same town. Townsfolk and animals (`folkTown`, `beasts`) are looks only and differ per player.
+(laid out again in change 105) Everything is in tiles, middle 66,57. `layStreets` holds all streets (`hw` = half width), `SQUARES` the peoples' squares, `PAVED` paved corners, `CANAL` the canal. `HOUSES` are the fixed shops; `buildTown` then lines every street with houses (fixed random numbers, so everyone gets the same town) and gives each a footpath (`PATHS`). `streetNear(x,y)` under 1.25 means paved: nothing solid may stand there. A building has `rot` (which way its front looks) and `kind` for the great ones (`ghall`, `vtower`). To open one of the "opening soon" shops, give it an entry in `SHOPS` or a room in `ROOMS` and `DOORS`. Townsfolk and animals are looks only and differ per player.
 Rooms are real tiles in a strip below the town (`ROOMS`, rows 116 and up); `useDoor` moves you in and out, `roomOf` says where somebody is. The 3D view hides the town while you are inside.
 House models: Kit3 key `hs~people~width~depth~floors~variant`, made in `3d/village.js`.
 The 2D view has simple stand-ins for the new things.

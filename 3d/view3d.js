@@ -184,15 +184,16 @@ function castleWalls(isW){const castle_=castle||{x:0,y:0,w:MW,h:MH},pick_=castle
   const names=['wallA','wallB','wallC','wallK','wallG'],A=canvas(64,256),q=A.getContext('2d');names.forEach((n,i)=>q.drawImage(wallPic(n),0,i*32));q.drawImage(wallPic('floor'),0,160);q.fillStyle='rgba(255,232,180,.16)';q.fillRect(0,160,48,48);q.fillStyle='#c1a14c';q.fillRect(50,0,14,200);q.fillStyle='#e2c063';q.fillRect(50,0,14,20);q.fillStyle='#876f42';q.fillRect(50,40,14,20);
   const S=new Solid(),uv=(x,y,w,h)=>{const a=(x+.02)/64,b=(x+w-.02)/64,c=(y+.02)/256,d=(y+h-.02)/256;return[a,c,b,c,b,d,a,d]},PLAIN=uv(50,70,6,6),LITE=uv(50,4,6,6),DARK=uv(50,44,6,6);
   const block=(x,z,w,d,y,h)=>{const X=x+w,Z=z+d,Y=y+h;S.quad([x,Y,Z,X,Y,Z,X,y,Z,x,y,Z],[0,0,1],PLAIN);S.quad([X,Y,z,x,Y,z,x,y,z,X,y,z],[0,0,-1],PLAIN);S.quad([X,Y,Z,X,Y,z,X,y,z,X,y,Z],[1,0,0],PLAIN);S.quad([x,Y,z,x,Y,Z,x,y,Z,x,y,z],[-1,0,0],PLAIN);S.quad([x,Y,z,X,Y,z,X,Y,Z,x,Y,Z],[0,1,0],LITE);S.quad([x,y,Z,X,y,Z,X,y,z,x,y,z],[0,-1,0],DARK)};
+  const Hw=castle?H:104;if(!castle){const B=canvas(64,256),z=B.getContext('2d');z.drawImage(A,0,0);q.filter='saturate(.18) brightness(.98)';q.clearRect(0,0,64,256);q.drawImage(B,0,0);q.filter='none'}
   const {x:cx,y:cy,w:cw,h:ch}=castle_,V_=(x,y)=>names.indexOf(pick_(x,y))*32;
   for(let y=cy;y<cy+ch;y++)for(let x=cx;x<cx+cw;x++){if(!isW(x,y))continue;const X=x*T,Z=y*T,X1=X+T,Z1=Z+T,u=x%3*16,w=y%3*16;
-    S.quad([X,H,Z,X1,H,Z,X1,H,Z1,X,H,Z1],[0,1,0],uv(u,160+w,16,16));
-    if(!isW(x,y+1))S.quad([X,H,Z1,X1,H,Z1,X1,0,Z1,X,0,Z1],[0,0,1],uv(u,V_(x,y+1),16,27));
-    if(!isW(x,y-1))S.quad([X1,H,Z,X,H,Z,X,0,Z,X1,0,Z],[0,0,-1],uv(32-u,V_(x,y-1),16,27));
-    if(!isW(x+1,y))S.quad([X1,H,Z1,X1,H,Z,X1,0,Z,X1,0,Z1],[1,0,0],uv(w,V_(x+1,y),16,27));
-    if(!isW(x-1,y))S.quad([X,H,Z,X,H,Z1,X,0,Z1,X,0,Z],[-1,0,0],uv(w,V_(x-1,y),16,27));
-    if(!castle){if((x+y)%2===0)block(X+7,Z+7,18,18,H,11);continue}
-    if(y===cy&&x%1===0)block(X+8,Z,16,10,H,12);if(y===cy+ch-1)block(X+8,Z1-10,16,10,H,12);if(x===cx)block(X,Z+8,10,16,H,12);if(x===cx+cw-1)block(X1-10,Z+8,10,16,H,12)}
+    S.quad([X,Hw,Z,X1,Hw,Z,X1,Hw,Z1,X,Hw,Z1],[0,1,0],uv(u,160+w,16,16));
+    if(!isW(x,y+1))S.quad([X,Hw,Z1,X1,Hw,Z1,X1,0,Z1,X,0,Z1],[0,0,1],uv(u,V_(x,y+1),16,27));
+    if(!isW(x,y-1))S.quad([X1,Hw,Z,X,Hw,Z,X,0,Z,X1,0,Z],[0,0,-1],uv(32-u,V_(x,y-1),16,27));
+    if(!isW(x+1,y))S.quad([X1,Hw,Z1,X1,Hw,Z,X1,0,Z,X1,0,Z1],[1,0,0],uv(w,V_(x+1,y),16,27));
+    if(!isW(x-1,y))S.quad([X,Hw,Z,X,Hw,Z1,X,0,Z1,X,0,Z],[-1,0,0],uv(w,V_(x-1,y),16,27));
+    if(!castle){if((x+y)%2===0)block(X+5,Z+5,22,22,Hw,15);continue}
+    if(y===cy&&x%1===0)block(X+8,Z,16,10,Hw,12);if(y===cy+ch-1)block(X+8,Z1-10,16,10,Hw,12);if(x===cx)block(X,Z+8,10,16,Hw,12);if(x===cx+cw-1)block(X1-10,Z+8,10,16,Hw,12)}
   for(const d of decor)if(d.type==='tower'){const w=d.s*T,x=d.x-w/2,z=d.y-w,X=x+w,Z=z+w,t_=d.tall;
     for(let a=0;a<w;a+=T)for(let y=0;y<t_;y+=54){const h=Math.min(54,t_-y),v=(1-h/54)*27,U_=uv((a/T%3)*16,(y?0:64)+v,16,27-v),p=x+a,r=z+a,Y=y+h;
       S.quad([p,Y,Z,p+T,Y,Z,p+T,y,Z,p,y,Z],[0,0,1],U_);S.quad([p+T,Y,z,p,Y,z,p,y,z,p+T,y,z],[0,0,-1],U_);S.quad([X,Y,r+T,X,Y,r,X,y,r,X,y,r+T],[1,0,0],U_);S.quad([x,Y,r,x,Y,r+T,x,y,r+T,x,y,r],[-1,0,0],U_)}
@@ -203,6 +204,7 @@ function castleWalls(isW){const castle_=castle||{x:0,y:0,w:MW,h:MH},pick_=castle
 for(const k in CASTLE_ART)if(!/^(wall|floor|grass|rug)/.test(k))Kit3.add('v~'+k,K=>K.voxels(k));
 Kit3.add('v~pillar',k=>{k.box(0,0,0,30,8,30,'#876f42',1);k.tube(0,8,0,11,10,54,'#c1a14c',{sides:8,skin:1});k.box(0,62,0,28,10,28,'#c1a14c',1,'#e2c063')});
 function buildWorld(){
+  if(!floor){for(const b of buildings)Kit3.get(b.kind||'hs~'+[b.folk,b.mw,b.md,b.f,b.v].join('~'));for(const d of decor)if(d.type==='gate')Kit3.get('gate~'+d.race+'~'+d.hw)}   // make every house now, not when you first walk up to it
   wipe(world3);world3=new THREE.Group();scene.add(world3);built=ground;
   stillS.reset();stillAt=new Map();stillG.clearRect(0,0,2048,2048);stillT.needsUpdate=true;
   const W=MW*T,D=MH*T,inner=(x,y)=>x>=M&&y>=M&&x<MW-M&&y<MH-M,isW=(x,y)=>y>=0&&x>=0&&y<MH&&x<MW&&map[y][x]===1&&inner(x,y);
@@ -249,7 +251,8 @@ function buildWorld(){
     const lc=canvas(64,64),q=lc.getContext('2d');q.fillStyle='#bbb';q.fillRect(0,0,64,64);for(let i=0;i<220;i++){q.fillStyle=i%3?'#fff':'#8a8a8a';q.fillRect(hash(i,1)*62|0,hash(i,2)*62|0,3,2)}
     const lt=tex(lc);lt.wrapS=lt.wrapT=THREE.RepeatWrapping;lt.repeat.set(3,2);
     const I=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,floor?2:1),toon({map:lt}),leaf.length),m4=new THREE.Matrix4(),c=new THREE.Color();leaf.forEach(([x,y,z,r,k],i)=>{I.setMatrixAt(i,m4.makeScale(r,r*.85,r).setPosition(x,y,z));I.setColorAt(i,c.set(k))});I.castShadow=I.receiveShadow=true;I.frustumCulled=false;world3.add(I)}
-  for(const b of buildings)if(b.sign){const w_=Math.max(120,b.sign.length*10);board(b.sign,b.x,62,b.y+12,w_,20,.82,0)}
+  for(const b of buildings)if(b.sign){const w_=Math.max(120,b.sign.length*10);b.kind||(b.rot%2?board(b.sign,b.fx+Math.sin(b.rot*PI/2)*34,76,b.fy,w_*.8,20,.9,0):board(b.sign,b.fx,82,b.fy+24,w_,20,.95,0))}
+  if(!floor){for(const d of decor){if(d.type==='gate')board(d.sign,d.x,Math.abs(Math.sin(d.ry))>.7?92:136,d.y+(Math.abs(Math.sin(d.ry))>.7?74+d.hw*T:20),Math.max(150,d.sign.length*11),22,1.15,0);if(d.type==='mstall'&&d.sign)board(d.sign,d.x,74,d.y-4,Math.max(56,d.sign.length*10),16,.9,0)}}
   if(!floor)buildRooms(floorC,F_);else rooms3={};
   for(const d of decor)if(d.type==='guild')board('GUILD HALL',d.x,62,d.y+10,110,20,1,0);
   for(const d of decor)if(d.type==='shop')board(d.shop.sign,d.x,80,d.y-39,72,18,1,0);
@@ -329,9 +332,17 @@ const LIFT0=18;   // the camera turns around the middle of your hero
 let fancy=true,fancyWas=true,slow=0,fixed_=false;
 const mem3_=new WeakMap(),mem3=f=>{let v=mem3_.get(f);if(!v)mem3_.set(f,v={});return v};
 // the things that fill the town and its rooms. Returns true when it has dealt with one
+let curbs_=null,curbsOf=null;
+function curbs(){if(curbsOf===ground)return curbs_;curbsOf=ground;curbs_=[];for(const o of[-9,CANAL.w*T+9]){const a=CANAL.rx*T+o,b=CANAL.ry*T+o;let last=null;for(let q=0;q<6.2832;q+=.002){const x=(66+M)*T+Math.cos(q)*a,y=(57+M)*T+Math.sin(q)*b;if(last&&Math.hypot(x-last[0],y-last[1])<50)continue;if(last){const mx=(x+last[0])/2,my=(y+last[1])/2;if(streetNear(mx/T-M,my/T-M)>1.9)curbs_.push({x:mx,y:my,ry:-Math.atan2(y-last[1],x-last[0])})}last=[x,y]}}return curbs_}
 const PLAIN3=new Set(['vbarrel','vbarrel2','vcrate','vhay','vhaycart','vcart','vwell','vboat','ipew','ialtar','iglass','ibar','ishelf','ibooks','itable','icarpet','iboard']);
 function townProp(d,t,N,lamp,V,view,ease_){const X=d.x,Z=d.y,Y=d.z||0;if(d.type==='pond')return true;if(d.type==='field'){if(view(d,150))prop('crop~'+(d.k||0),X,0,Z);return true}
-  if(d.type==='bed'||d.type==='flower'||d.type==='mstall'||d.type==='bench'){if(view(d,50)){prop(d.type==='bench'?'bench':d.type+'~'+(d.k||0),X,0,Z,d.type==='flower'?hash(X|0,Z|0)*6:0);if(d.type==='mstall')lamp(X,40,Z+16,120,'#ffc46a',.1+.6*N)}return true}
+  if(d.type==='bed'||d.type==='flower'||d.type==='mstall'||d.type==='bench'){if(view(d,50)){prop(d.type==='bench'?'bench':d.type+'~'+(d.k||0),X,0,Z,d.type==='flower'?hash(X|0,Z|0)*6:d.ry||0);if(d.type==='mstall'){const a=d.ry||0;if(d.race)person(d.race==='human'?'elf':'fox',d.race,d.sex,X-Math.sin(a)*24,8,Z-Math.cos(a)*24,t)}if(d.type==='mstall')lamp(X,40,Z+16,120,'#ffc46a',.1+.6*N)}return true}
+  if(d.type==='canal'){if(!inside)for(const q of curbs())if(view(q,40))prop('curb',q.x,0,q.y,q.ry);return true}
+  if(d.type==='bridge'){if(view(d,200)){prop('bridge~'+Math.min(10,d.l)+'~'+d.hw,X,0,Z,d.ry);for(const a of[-1,1])for(const b of[-1,1]){const u=a*(d.hw*T+5),v=b*d.l*16,x=X+Math.cos(d.ry)*u+Math.sin(d.ry)*v,z=Z-Math.sin(d.ry)*u+Math.cos(d.ry)*v;dot(x,66,z,20,'#ffd66e',.25+.4*N)}lamp(X,60,Z,210,'#ffc864',.1+.3*N)}return true}
+  if(d.type==='gate'){if(view(d,260)){const [dx,dy]=seenBy(V.x-X,V.y-Z);d.fade3=mix(d.fade3??1,talkK<.1&&Math.abs(dx)<d.hw*T+70&&dy<-4&&dy>-230*cp/sp?.35:1,ease_);prop('gate~'+d.race+'~'+d.hw,X,0,Z,d.ry,1,d.fade3>.97?1:d.fade3);lamp(X,70,Z+20,210,'#ffc864',.1+.3*N)}return true}
+  if(d.type==='wtower'){if(view(d,220)){const [dx,dy]=seenBy(V.x-X,V.y-Z);d.fade3=mix(d.fade3??1,talkK<.1&&Math.abs(dx)<60&&dy<-20&&dy>-250*cp/sp?.35:1,ease_);prop('wtower',X,0,Z,0,1,d.fade3>.97?1:d.fade3);if(N>.2)lamp(X,120,Z+40,160,'#ffc864',.6*N)}return true}
+  if(d.type==='statue'){if(view(d,90))prop('statue',X,0,Z,d.ry,1.15);return true}
+  if(d.type==='garland'){if(view(d,150)){prop('garland~'+d.l,X,0,Z,d.ry);if(N>.2)dot(X,84,Z,46,'#ffd66e',.22*N)}return true}
   if(PLAIN3.has(d.type)){if(view(d,90)){prop(d.type,X,Y,Z,d.type[0]==='v'&&d.type!=='vwell'?hash(X|0,Z|0)*1.2-.6:0);
       if(d.type==='iglass'){lamp(X,50,Z+30,130,'#ffe2a0',.2);dot(X,Y+32,Z+6,40,'#ffe2a0',.25)}if(d.type==='ialtar'){for(const s of[-30,30])dot(X+s,62,Z-28,9+Math.sin(t*8+s),'#ffe17a',.8);lamp(X,70,Z+10,240,'#ffe08a',.35)}
       if(d.type==='itable'){dot(X+4,31,Z+9,8+Math.sin(t*9+X),'#ffcf6a',.8);lamp(X,44,Z+12,110,'#ffb45a',.45)}if(d.type==='ibar')lamp(X,70,Z+30,190,'#ffc070',.7)}return true}
@@ -396,10 +407,12 @@ function frame(t){
   const lights=[],lamp=(x,y,z,r,col,a=1)=>lights.push([x,y,z,r,col,a]),blob=(o,r,a=.3)=>mark(o.x,o.y,r*.92,'#020a08',Math.min(1,a*1.5),0,1.2);
   const vw=VW/zoom/2+70,vt=VH/zoom/2/sp+40,vb=VH/zoom/2/sp+90/sp,view=(o,m=0)=>{const [a_,b_]=seenBy(o.x-V.x,o.y-V.y);return Math.abs(a_)<vw+m&&b_>-vt-m&&b_<vb+m},on=o=>view(o);
   for(const c of critters)if(on(c)){const w=seenBy(c.vx,c.vy),k=c.vx;c.vx=w[0];act(c,40,24,20,16,()=>drawCritter(c),{feet:4,cast:false});c.vx=k}
-  if(!floor&&!inside)for(const b of buildings){if(!view(b,b.w*16+150))continue;const [dx,dy]=seenBy(V.x-b.x,V.y-(b.y-b.d*16)),hide=talkK<.1&&Math.abs(dx)<b.w*18&&dy<-b.d*8&&dy>-b.d*16-(b.f*64+70)*cp/sp;b.fade3=mix(b.fade3??1,hide?.35:1,ease_);
-    prop('hs~'+[b.folk,b.w,b.d,b.f,b.v].join('~'),b.x,0,b.y,0,1,b.fade3>.97?1:b.fade3);lamp(b.x+Kit3.door(b.w)*T+26,38,b.y+22,130,'#ffc46a',.15+.75*N);if(N>.25)dot(b.x+Kit3.door(b.w)*T+26,38,b.y+16,15,'#ffd28a',.4*N)}
+  if(!floor&&!inside)for(const b of buildings){if(!view(b,b.w*16+150))continue;const [dx,dy]=seenBy(V.x-b.x,V.y-(b.y-b.d*16)),hide=talkK<.1&&Math.abs(dx)<b.w*18&&dy<-b.d*8&&dy>-b.d*16-(b.f*64+70)*cp/sp;b.fade3=mix(b.fade3??1,hide?.3:1,ease_);const fd=b.fade3>.97?1:b.fade3;
+    if(b.kind==='ghall'){prop('ghall',b.x,0,b.y,0,1,fd);for(const z of[30,-286])for(const x of[-50,50])lamp(b.x+x,84,b.y+z,190,'#ffc864',.15+.22*N);continue}
+    if(b.kind==='vtower'){prop('vtower',b.x,0,b.y,0,1,fd);for(let i=0;i<6;i++){const a=t*.35+i*1.0472,y=470+Math.sin(t*1.1+i)*14;prop('ball',b.x+Math.cos(a)*150,y,b.y-128+Math.sin(a)*150,a,.8);dot(b.x+Math.cos(a)*150,y,b.y-128+Math.sin(a)*150,20,'#8fe8ff',.35)}dot(b.x,694,b.y-128,80+Math.sin(t*2)*8,'#8fe8ff',.55);for(const x of[-34,34]){dot(b.x+x,113,b.y+4,22,'#8fe8ff',.5);lamp(b.x+x,100,b.y+20,240,'#8fe8ff',.4+.7*N)}for(let i=0;i<12;i++){const k=(t*.1+i/12)%1;dot(b.x+Math.sin(i*3+t*.3)*130,20+k*420,b.y-128+Math.cos(i*3+t*.3)*130,2.2,'#a8f0ff',Math.sin(k*3.14)*.8)}continue}
+    prop('hs~'+[b.folk,b.mw,b.md,b.f,b.v].join('~'),b.fx,0,b.fy,b.rot*PI/2,1,fd);{const a=b.rot*PI/2,X=b.dx+Math.cos(a)*26+Math.sin(a)*20,Z=b.dy-Math.sin(a)*26+Math.cos(a)*20;lamp(X,38,Z,130,'#ffc46a',.15+.75*N);if(N>.25)dot(X,38,Z,15,'#ffd28a',.4*N)}}
   for(const I of grass3)I.visible=Math.hypot(I.mid[0]-V.x,I.mid[1]-V.y)<720+Math.hypot(vw,vb);
-  for(const d of decor){if(!floor&&(d.room||null)!==inside)continue;if(!floor&&townProp(d,t,N,lamp,V,view,ease_))continue;if(d.type==='tower')continue;if(d.type==='guild'){if(view(d,200)){prop('guild',d.x,0,d.y);for(const x of[-34,34]){dot(d.x+x,40,d.y+10,22,'#ffc864',.35);lamp(d.x+x,44,d.y+26,190,'#ffc864',.25+.7*N)}for(let i=0;i<4;i++){const k=(t*.16+i/4)%1;dot(d.x+62+Math.sin(k*6+i)*8,190+k*50,d.y-84,6+k*12,'#9aa09c',(1-k)*.2)}}continue}if(d.type==='temple'){if(view(d,420)){const [dx,dy]=seenBy(d.x-V.x,d.y-128-V.y);prop('temple',d.x,0,d.y);for(const x of[-60,0,60])lamp(d.x+x*2,60,d.y+10,230,'#ffe08a',.12+.7*N);dot(d.x,298,d.y-127,90+Math.sin(t*1.5)*8,'#ffe98a',.35);dot(d.x,50,d.y-36,80,'#ffe98a',.3);for(let i=0;i<10;i++){const k=(t*.12+i/10)%1;dot(d.x+Math.sin(i*4)*190,20+k*150,d.y+20+Math.cos(i*3)*14,2,'#fff0a0',1-k)}}continue}if(d.type==='vox'){if(view(d,130))castleProp(d,t,N,lamp,V);continue}if(!(on(d)||d.type==='tree'&&view(d,170)))continue;
+  for(const d of decor){if(!floor&&(d.room||null)!==inside)continue;if(!floor&&townProp(d,t,N,lamp,V,view,ease_))continue;if(d.type==='tower')continue;if(d.type==='guild'){if(view(d,200)){prop('guild',d.x,0,d.y);for(const x of[-34,34]){dot(d.x+x,40,d.y+10,22,'#ffc864',.35);lamp(d.x+x,44,d.y+26,190,'#ffc864',.25+.7*N)}for(let i=0;i<4;i++){const k=(t*.16+i/4)%1;dot(d.x+62+Math.sin(k*6+i)*8,190+k*50,d.y-84,6+k*12,'#9aa09c',(1-k)*.2)}}continue}if(d.type==='temple'){if(view(d,420)){const [dx,dy]=seenBy(d.x-V.x,d.y-128-V.y);const S_=1.32;d.fade3=mix(d.fade3??1,talkK<.1&&Math.abs(dx)<300&&dy>150?.3:1,ease_);prop('temple',d.x,0,d.y,0,S_,d.fade3>.97?1:d.fade3);for(const x of[-60,0,60])lamp(d.x+x*2,60,d.y+10,230,'#ffe08a',.12+.7*N);dot(d.x,394,d.y-168,120+Math.sin(t*1.5)*8,'#ffe98a',.35);dot(d.x,50,d.y-36,80,'#ffe98a',.3);for(let i=0;i<10;i++){const k=(t*.12+i/10)%1;dot(d.x+Math.sin(i*4)*190,20+k*150,d.y+20+Math.cos(i*3)*14,2,'#fff0a0',1-k)}}continue}if(d.type==='vox'){if(view(d,130))castleProp(d,t,N,lamp,V);continue}if(!(on(d)||d.type==='tree'&&view(d,170)))continue;
     const spin=hash(d.x|0,d.y|0)*6.283;
     if(d.type==='tree'){const [dx,dy]=seenBy(d.x-V.x,d.y-V.y),hides=dy>4&&dy<(d.img.height-60)/sp&&Math.abs(dx)<d.img.width*.3;d.fade3=mix(d.fade3??1,hides?.3:1,ease_);const dd=treeArt.dead.indexOf(d.img);
       prop(dd>=0?'dead'+dd:'oak'+pal2(d.img,treeArt.oak),d.x,0,d.y,spin,1,d.fade3>.97?1:d.fade3,1.12,Math.sin(t*.8+d.x*.01)*.008,Math.sin(t*.6+d.y*.01)*.008);continue}
@@ -530,7 +543,7 @@ try{setFilter(clamp(+localStorage.getItem('ruin-runner-filter')||0,0,FILTERS.len
 const hint=()=>tag('look')+' next look    '+tag('turnL')+' '+tag('turnR')+' turn camera    '+tag('view')+' 2D or 3D    '+tag('filter')+' filters';
 V3={on:true,
   key(a){if(!bagBox.hidden)return;if(a==='view')power(!V3.on);else if(a==='look')setLook(look+1);else if(a==='filter')setFilter((filt+1)%FILTERS.length);else if(V3.on)yawTo+=a==='turnL'?-PI/4:PI/4},
-  fancy:v=>{fancy=v;fixed_=true},filter:n=>setFilter(n,true),FILTERS,get filt(){return filt},get strength(){return power_[filt]},set strength(v){power_[filt]=clamp(v,.1,1);setFilter(filt,true);try{localStorage.setItem('ruin-runner-filter-power',JSON.stringify(power_))}catch(e){}},LOOKS,setLook,toWorld,info:()=>renderer.info.render,
+  tris:()=>{let n=0,d=0;for(const b of props.values())if(b.mesh.count){n+=b.mesh.count*b.mesh.geometry.attributes.position.count/3;d++}return[Math.round(n),d]},fancy:v=>{fancy=v;fixed_=true},filter:n=>setFilter(n,true),FILTERS,get filt(){return filt},get strength(){return power_[filt]},set strength(v){power_[filt]=clamp(v,.1,1);setFilter(filt,true);try{localStorage.setItem('ruin-runner-filter-power',JSON.stringify(power_))}catch(e){}},LOOKS,setLook,toWorld,info:()=>renderer.info.render,
   turn:d=>{yawTo=yaw=d*PI/180},jump:()=>{yaw=yawTo;pitch=LOOKS[look].pitch*PI/180;zoom=LOOKS[look].zoom},
   // screen position (in game pixels) of a floor spot, and the floor spot under the mouse
   screen(x,y,z){const [vx,vy]=seenBy(x-anchor().x,y-anchor().y);return[VW/2+vx*zoom,VH/2+(vy*sp-(z-LIFT)*cp)*zoom]},

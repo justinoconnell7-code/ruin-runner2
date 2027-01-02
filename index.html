@@ -1016,9 +1016,12 @@ function build(){
 function say(s){msg=s;msgT=2.5}
 
 // ---- Town, portals, quests and finds (floor 0 is the town) ----
-const SHOPS=[{v:'armour',sign:'ARMOUR',at:[41,55],col:'#3f6fa8',race:'dwarf',cls:'dwarf',sex:'m'},
-  {v:'potion',sign:'POTIONS',at:[55,55],col:'#7a4f96',race:'elf',cls:'fox',sex:'f'},
-  {v:'gear',sign:'GEAR',at:[48,53],col:'#4f7d3a',race:'human',cls:'elf',sex:'m'}];
+const SHOPS=[{v:'armour',sign:'ARMOUR',at:[61,46],col:'#3f6fa8',race:'dwarf',cls:'dwarf',sex:'m'},
+  {v:'gear',sign:'GEAR',at:[71,46],col:'#4f7d3a',race:'human',cls:'elf',sex:'m'},
+  {v:'potion',sign:'POTIONS',at:[75,47],col:'#7a4f96',race:'elf',cls:'fox',sex:'f'},
+  // the same wares again on the guild's side of the square
+  {v:'armour',sign:'ARMOUR',at:[60,68],col:'#3f6fa8',race:'human',cls:'dwarf',sex:'f'},
+  {v:'gear',sign:'GEAR',at:[72,68],col:'#4f7d3a',race:'fox',cls:'elf',sex:'m'}];
 let shops=[];
 const shopNear=h=>shops.find(o=>dst(o,h)<52);
 let portal=null,floorLeft=0,buildings=[],npcs=[],npcOpen=null,shopVendor='merchant',loot=[0,0,0],quests=[],cnt=[0,0,0,0,0,0,0,0];
@@ -1035,15 +1038,15 @@ const questOf=i=>i<5?NPCS[i].quest:CALL_QUESTS[i-5],jobsOf=i=>NPCS[i].jobs||[i],
 const npcMark=i=>{if(NPCS[i].guild)return G.on&&G.proved?G.taken.some(q=>gotOf(q)>=q.n)||everyone().some(h=>h.who.kind==='carry'&&h.who.done>=h.who.runs)?'?':G.taken.length?'':'!':'';if(!P||!called(NPCS[i],P))return'';const open=jobsOf(i).filter(j=>quests[j][0]!==2);return!open.length?'':open.some(questDone)?'?':open.some(j=>!quests[j][0])?'!':'…'};
 // one special person and one quest per race; district positions are in tiles inside the town wall
 const NPCS=[
-  {race:'elf',sex:'f',cls:'elf',name:'Spirit Keeper Ilyra',district:'ELF QUARTER',at:[70,52],vendor:'keeper',col:'#3f7436',roof:'#7fae4a',
+  {race:'elf',sex:'f',cls:'elf',name:'Spirit Keeper Ilyra',district:'ELF QUARTER',at:[109,75],vendor:'keeper',col:'#3f7436',roof:'#7fae4a',
     say:'A spirit answers only those under contract. Bring souls for the stone.',quest:['Thin the goblins','Defeat 15 goblins','goblins',15,1500]},
-  {race:'human',sex:'m',cls:'elf',name:'Merchant Tolan',district:'HUMAN QUARTER',at:[56,19],vendor:'merchant',col:'#7a5230',roof:'#b8433a',
+  {race:'human',sex:'m',cls:'elf',name:'Merchant Tolan',district:'HUMAN QUARTER',at:[91,22],vendor:'merchant',col:'#7a5230',roof:'#b8433a',
     say:'Gear for sale, and I buy anything rare you drag out of there.',quest:['Lost goods','Open 2 chests','chests',2,2000]},
-  {race:'barbarian',sex:'f',cls:'barbarian',name:'Tower Shaman Ursha',district:'BARBARIAN QUARTER',at:[19,26],vendor:'shaman',col:'#5b5f66',roof:'#8f2a20',tower:true,
+  {race:'barbarian',sex:'f',cls:'barbarian',name:'Tower Shaman Ursha',district:'BARBARIAN QUARTER',at:[21,36],vendor:'shaman',col:'#5b5f66',roof:'#8f2a20',tower:true,
     say:'You were born to carry ink. Choose your mark.',quest:['Prove your arm','Break 1 goblin camp','camps',1,2000]},
-  {race:'dwarf',sex:'m',cls:'dwarf',name:'Forgemaster Brunn',district:'DWARF QUARTER',at:[18,48],vendor:'smith',col:'#6c747e',roof:'#4a4f56',
+  {race:'dwarf',sex:'m',cls:'dwarf',name:'Forgemaster Brunn',district:'DWARF QUARTER',at:[18,66],vendor:'smith',col:'#6c747e',roof:'#4a4f56',
     say:'Numbered pieces, every one stamped. Do not ask how.',quest:['Deeper seams','Take a portal down to the next floor','portals',1,1500]},
-  {race:'fox',sex:'f',cls:'elf',name:'Elder Kaya',district:'BEASTMAN QUARTER',at:[71,31],vendor:null,col:'#8a5a34',roof:'#d9a441',
+  {race:'fox',sex:'f',cls:'elf',name:'Elder Kaya',district:'BEASTMAN QUARTER',at:[114,43],vendor:null,col:'#8a5a34',roof:'#d9a441',
     say:'The beast in you chose its gift. Hunt, and it will grow restless in a good way.',quest:['The hunt','Defeat 30 goblins','goblins',30,3000]},
   // the holy quarter: the temple tests for divinity; the archmage looks after mages
   {race:'human',sex:'f',cls:'fox',name:'High Priestess Seraphel',calling:'priest',jobs:[5,6],room:'church',at:[12,118],col:'#e8e0cc',roof:'#f2c21a',
@@ -1056,39 +1059,34 @@ const GUILD=NPCS.length-1;
 // ---- The round town. The portal stands in the middle; walls split the ring into quarters, as the owner drew it ----
 // TOWN is in tiles. Rooms you can walk into lie in a strip below the town (rows 76 and up) and are only ever seen from inside.
 const TOWN={w:132,h:114,cx:66,cy:57,rx:63,ry:54,all:134,walls:[237,323,7,53,140.5,188],gap:.3};
-// houses: [folk, tile of the front door side: centre x, front y, width, depth, floors, variant]. Kinds: see FOLK in 3d/village.js
-// Everything below is written on a small plan (88 x 76, middle at 44,38). plan() moves each quarter outwards as one piece onto the real, bigger town.
-const HUBS=[[56,19],[37,18],[71,31],[70,52],[48,57],[25,62],[18,48],[19,26]];
-const plan=(x,y)=>{if(Math.hypot(x-44,(y-38)*1.15)<12)return[x+22,y+19];let b=HUBS[0],bd=1e9;for(const h of HUBS){const d=Math.hypot(h[0]-x,h[1]-y);if(d<bd){bd=d;b=h}}return[x+22+(b[0]-44)*.5,y+19+(b[1]-38)*.5]};
-for(const o of NPCS.filter(n=>!n.room).concat(SHOPS))o.at=plan(...o.at).map(Math.round);
-const HOUSES=[['human',56,16,6,4,2,0,'HUMAN QUARTER'],['human',48.5,13,4,4,1,1],['human',64,15,5,4,2,1],['human',51,8,5,4,2,0],['human',59,9,4,4,1,0],['human',66,22,4,4,1,1],['human',49,21,4,4,1,0],
-  ['fox',71,28,6,4,1,0,'BEASTMAN QUARTER'],['fox',79,31,4,4,1,1],['fox',63.5,29,4,4,1,1],['fox',76,23,4,4,1,0],['fox',80,38,4,4,1,0],['fox',66,36,4,4,1,0],
-  ['elf',70,49,6,4,2,0,'ELF QUARTER'],['elf',78,49,4,4,1,1],['elf',62.5,48,4,4,1,0],['elf',76,57,4,4,1,1],['elf',68,59,4,4,1,1],['elf',80.5,44.5,4,4,1,0],
-  ['dwarf',18,45,6,4,1,0,'DWARF QUARTER'],['dwarf',9.5,46,5,4,1,1],['dwarf',26,45,4,4,1,1],['dwarf',13,54,5,4,1,0],['dwarf',22.5,53,4,4,1,1],
-  ['barbarian',19,23,7,4,1,0,'BARBARIAN QUARTER'],['barbarian',10,27,5,4,1,1],['barbarian',27,26,4,4,1,1],['barbarian',19,15.5,5,4,1,1],['barbarian',9,34,5,4,1,0],['barbarian',24,33,5,4,1,0],
-  ['pub',56,65,8,5,2,0,'GUILD HALL AND TAVERN'],['shop',38,65,5,4,2,1],['shop',45,67,5,4,2,0],['shop',34.5,56,4,4,1,1],['shop',61,56.5,4,4,1,0]];
+// The plan (changes 102 to 105). Everything is in tiles. In the middle the portal square with a market on each side; the guild hall closes its south side.
+// A canal runs round this trade ward, crossed by eight bridges. Beyond it each people has a ward along the ring road, with its own square.
+const CANAL={rx:36,ry:27,w:2.7};   // inner edge, and how wide the water is
+// fixed buildings: [people, middle x, middle y, width of the front, depth, which way the front looks (0 south, 1 east, 2 north, 3 west), floors, shade, sign]
+const HOUSES=[['shop',48,40.5,5,5,0,3,0,'BAKERY'],['shop',53,40.5,5,5,0,2,3,'TAILOR'],['shop',58,40.5,5,5,0,3,2,'BOOKS'],['shop',74,40.5,5,5,0,3,1,'JEWELLER'],['shop',79,40.5,5,5,0,2,0,'CHEESE'],['shop',84,40.5,5,5,0,3,3,'TOYS'],
+  ['shop',42.5,55.5,6,5,1,3,2,'SMITHY'],['shop',88.5,59.5,6,5,3,3,1,'BUTCHER'],['shop',50.5,72,5,5,1,3,3,'CLOTHES'],['shop',50.5,77,5,5,1,2,0,'BOOTS'],['shop',81.5,72,5,5,3,3,1,'FISH'],['shop',81.5,77,5,5,3,2,2,'GROCER']];
 const ROOMS={church:{x:4,y:116,w:16,h:15,name:'The temple'},pub:{x:54,y:116,w:18,h:14,name:'The guild hall'},tower:{x:108,y:116,w:13,h:13,name:"The archmage's study"}};
 // doors: where you step in from the street (tile), and which room it is
-const DOORS=[{room:'church',at:[37,18],hint:'enter the temple'},{room:'pub',at:[56.5,65.7],hint:'enter the guild hall'},{room:'tower',at:[25,62.7],hint:"enter the archmage's tower"}];
+const DOORS=[{room:'church',at:[66,24.7],hint:'enter the temple'},{room:'pub',at:[66,70.3],hint:'enter the guild hall',out:-1},{room:'pub',at:[66,79.8],hint:'enter the guild hall'},{room:'tower',at:[36,90.8],hint:"enter the archmage's tower"}];
 const roomOf=o=>{if(floor||!o)return null;const x=o.x/T-M,y=o.y/T-M;if(y<TOWN.h)return null;for(const k in ROOMS){const q=ROOMS[k];if(x>=q.x-1&&x<=q.x+q.w+1&&y>=q.y-1&&y<=q.y+q.h+2)return k}return null};
 const tpx=([x,y])=>({x:(x+M)*T,y:(y+M)*T}),exitOf=k=>({x:(ROOMS[k].x+ROOMS[k].w/2+M)*T,y:(ROOMS[k].y+ROOMS[k].h-.35+M)*T});
 // the door next to somebody: {to:'church'} going in, {out:'church'} coming out
-const doorNear=h=>{if(floor||!h)return null;const k=roomOf(h);if(k)return dst(exitOf(k),h)<40?{out:k,hint:'go outside'}:null;const d=DOORS.find(d=>dst(tpx(plan(...d.at)),h)<36);return d?{to:d.room,hint:d.hint}:null};
-function useDoor(h,k){const inn=k[0]==='>',room=k.slice(1),q=ROOMS[room];if(!q)return;const d=DOORS.find(d=>d.room===room),at=inn?{x:exitOf(room).x,y:exitOf(room).y-34}:{x:tpx(plan(...d.at)).x,y:tpx(plan(...d.at)).y+22};
-  const who=net.on?[h]:party;who.forEach((o,i)=>{if(o.hp<=0)return;const a=o===h?0:(i+1)*1.3,rr=o===h?0:24;o.x=at.x+Math.cos(a)*rr;o.y=at.y-Math.abs(Math.sin(a))*rr*(inn?1:-1);if(hits(o.x,o.y,9)){o.x=at.x;o.y=at.y}o.ai=null;if(net.on)o.kn=(o.kn+1)%1000});
+const doorNear=h=>{if(floor||!h)return null;const k=roomOf(h);if(k)return dst(exitOf(k),h)<40?{out:k,hint:'go outside'}:null;const d=DOORS.find(d=>dst(tpx(d.at),h)<46);return d?{to:d.room,hint:d.hint}:null};
+function useDoor(h,k){const inn=k[0]==='>',room=k.slice(1),q=ROOMS[room];if(!q)return;const d=DOORS.find(d=>d.room===room),way=inn?1:-(d.out||1),at=inn?{x:exitOf(room).x,y:exitOf(room).y-34}:{x:tpx(d.at).x,y:tpx(d.at).y+22*(d.out||1)};
+  const who=net.on?[h]:party;who.forEach((o,i)=>{if(o.hp<=0)return;const a=o===h?0:(i+1)*1.3,rr=o===h?0:24;o.x=at.x+Math.cos(a)*rr;o.y=at.y-Math.abs(Math.sin(a))*rr*way;if(hits(o.x,o.y,9)){o.x=at.x;o.y=at.y}o.ai=null;if(net.on)o.kn=(o.kn+1)%1000});
   doorFade=performance.now();if(!net.on||h===P)say(inn?q.name:'Back outside')}
 let doorFade=-1e9;
 // ---- townsfolk and animals. Looks only: every player's town has its own, nothing here can be talked to or bumped into ----
 let folkTown=[],beasts=[];
 function peopleTown(quarter){streetNear(0,0);folkTown=[];beasts=[];const sexes=['m','f'];
-  for(let i=0;i<58;i++){const w=STREETS[i<12?0:Math.random()*STREETS.length|0],j=1+(Math.random()*(w.length-1)|0),q=quarter(w[j][0],w[j][1]),race=Math.random()<.7&&q!=='shop'?q:pick1(RACES),sex=pick1(sexes),c=hero(race==='barbarian'?'barbarian':pick1(['elf','elf','dwarf','fox']),race,sex,Math.random()*3|0);
+  for(let i=0;i<84;i++){const w=STREETS[i<20?0:Math.random()*STREETS.length|0],j=1+(Math.random()*(w.length-1)|0),q=quarter(w[j][0],w[j][1]),race=Math.random()<.7&&q!=='shop'?q:pick1(RACES),sex=pick1(sexes),c=hero(race==='barbarian'?'barbarian':pick1(['elf','elf','dwarf','fox']),race,sex,Math.random()*3|0);
     folkTown.push({c,w,i:j,dir:Math.random()<.5?1:-1,side:(Math.random()-.5)*1.7,v:30+Math.random()*26,wait:0,x:0,y:0,dx:0,dy:1,k:Math.random(),anim:0,first:true})}
   for(let i=0;i<40&&buildings.length;i++){const b=buildings[Math.random()*buildings.length|0];beasts.push({kind:b.folk==='fox'||b.folk==='barbarian'||Math.random()<.4?'hen':Math.random()<.5?'cat':'dog',x:b.x+(Math.random()-.5)*110,y:b.y+26+Math.random()*40,hx:b.x,hy:b.y+44,t:Math.random()*4,dx:1,dy:0,go:0})}}
 function strollTown(dt){for(const f of folkTown){if((f.wait-=dt)>0)continue;const n=f.i+f.dir;if(!f.w[f.i]||!f.w[n]){   // the end of this street: take another one that starts here, or turn round
       const p=f.w[f.i]||f.w[0],o=STREETS.filter(w=>w!==f.w).map(w=>{let b=0,d=1e9;w.forEach((q,i)=>{const e=Math.hypot(q[0]-p[0],q[1]-p[1]);if(e<d){d=e;b=i}});return[w,b,d]}).filter(a=>a[2]<4.5);
       if(o.length&&Math.random()<.85){const [w,b]=pick1(o);f.w=w;f.i=b;f.dir=b===0?1:b===w.length-1?-1:Math.random()<.5?1:-1}else f.dir*=-1;f.k=0;if(Math.random()<.4)f.wait=1+Math.random()*5;if(!f.w[f.i+f.dir])f.dir*=-1;continue}
     const a=f.w[f.i],b=f.w[n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;f.k+=f.v*dt/T/l;if(f.k>=1){f.k-=1;f.i=n;if(Math.random()<.08)f.wait=2+Math.random()*6;if(!f.w[f.i+f.dir]){f.k=0}continue}
-    let x=(a[0]+(b[0]-a[0])*f.k-(b[1]-a[1])/l*f.side*f.dir+M)*T,y=(a[1]+(b[1]-a[1])*f.k+(b[0]-a[0])/l*f.side*f.dir+M)*T;const pd=Math.hypot(x-portal.x,y-portal.y);if(pd<70){x=portal.x+(x-portal.x)/(pd||1)*70;y=portal.y+(y-portal.y)/(pd||1)*70}
+    let x=(a[0]+(b[0]-a[0])*f.k-(b[1]-a[1])/l*f.side*(f.w.walk||.9)*f.dir+M)*T,y=(a[1]+(b[1]-a[1])*f.k+(b[0]-a[0])/l*f.side*(f.w.walk||.9)*f.dir+M)*T;const pd=Math.hypot(x-portal.x,y-portal.y);if(pd<70){x=portal.x+(x-portal.x)/(pd||1)*70;y=portal.y+(y-portal.y)/(pd||1)*70}
     if(f.first){f.x=x;f.y=y;f.first=false}const ux=x-f.x,uy=y-f.y,d=Math.hypot(ux,uy),s=Math.min(d,f.v*1.3*dt);if(d>.2){f.x+=ux/d*s;f.y+=uy/d*s;f.dx=ux/d;f.dy=uy/d;f.anim+=dt*5}}
   for(const b of beasts){b.t-=dt;if(b.t<=0){b.go=b.go?0:1;b.t=b.go?.5+Math.random()*1.6:1+Math.random()*4;const a=Math.hypot(b.x-b.hx,b.y-b.hy)>70?Math.atan2(b.hy-b.y,b.hx-b.x):Math.random()*6.283;b.dx=Math.cos(a);b.dy=Math.sin(a)}
     if(b.go){const v=b.kind==='hen'?34:46,x=b.x+b.dx*v*dt,y=b.y+b.dy*v*dt;if(!hits(x,y,6)){b.x=x;b.y=y}else b.t=0}}}
@@ -1096,63 +1094,74 @@ function buildTown(){
   const {w:W,h:H_,cx,cy,rx,ry}=TOWN;MW=W+2*M;MH=TOWN.all+2*M;
   const ring=(x,y)=>Math.hypot((x+.5-cx)/rx,(y+.5-cy)/ry);
   map=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>{const q=ring(x-M,y-M);return q<1?0:q<1.045&&y-M<H_?1:4}));
-  const at=(tx,ty)=>({x:(tx+M)*T+16,y:(ty+M)*T+16}),fill=(tx,ty,w,h,v=4)=>{for(let y=ty;y<ty+h;y++)for(let x=tx;x<tx+w;x++)if(map[y+M]&&map[y+M][x+M]!==undefined)map[y+M][x+M]=v},put=(type,tx,ty,o={})=>decor.push({...tpx(plan(tx,ty)),type,...o}),pfill=(x,y,w,h,v)=>{const a=plan(x+w/2,y+h/2);fill(Math.round(a[0]-w/2),Math.round(a[1]-h/2),w,h,v)};
+  const at=(tx,ty)=>({x:(tx+M)*T+16,y:(ty+M)*T+16}),fill=(tx,ty,w,h,v=4)=>{for(let y=ty;y<ty+h;y++)for(let x=tx;x<tx+w;x++)if(map[y+M]&&map[y+M][x+M]!==undefined)map[y+M][x+M]=v};
   dens=[];route=[];routeFrom=-1;
   pits=new Set();pitSeen=new Set();bats=[];batT=1e9;gate=[];chests=[];
   fallen=[];items=[];nests=[];allNests=[];foes=[];shots=[];bits=[];decor=[];rings=[];sparks=[];decals=[];soulList=[];bolts=[];critters=[];
   buildings=[];npcs=[];shops=[];
-  // the walls between the quarters stop well short of the middle
-  for(const a of TOWN.walls){const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);for(let k=TOWN.gap;k<1.03;k+=.006){const x=Math.floor(cx+rx*c*k),y=Math.floor(cy+ry*q*k);if(map[y+M]&&map[y+M][x+M]===0)map[y+M][x+M]=1}}
   let sd=77;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;   // the same town every time
-  const house=(folk,x,y,w,d,f,v,sign)=>{const n=NPCS.find(n=>n.district===sign)||NPCS.find(n=>n.race===folk)||{col:'#7a5230',roof:'#47699c'};fill(Math.round(x-w/2),Math.round(y)-d,w,d);x=Math.round(x-w/2)+w/2;y=Math.round(y);
-    buildings.push({...tpx([x,y]),folk,w,d,f,v,col:n.col,roof:folk==='pub'?'#9a3b2c':n.roof,tower:false,sign:sign||''})};
-  for(const [folk,x,y,...o] of HOUSES)house(folk,...plan(x,y),...o);
-  NPCS.forEach((n,i)=>{const [tx,ty]=n.at;npcs.push({...at(tx,ty),i,room:n.room||null});if(!n.room){decor.push({...tpx([tx+2.4,ty+1.9]),type:'fire'},{...tpx([tx-1.9,ty+.9]),type:'banner',col:n.roof})}});
-  // the temple fills the head of the human quarter; the archmage's tower stands at the edge of the market
-  pfill(30,8,14,9);put('temple',37,17);pfill(23,58,4,4);put('vtower',25,62);
+  const quarter=(x,y)=>{let a=Math.atan2((y-cy)/ry,(x-cx)/rx)*180/Math.PI;if(a<0)a+=360;return a<7||a>=323?'fox':a<53?'elf':a<140.5?'shop':a<188?'dwarf':a<237?'barbarian':'human'};
+  const inl=(x,y)=>map[y+M]&&map[y+M][x+M]!==undefined,free=(x,y)=>inl(Math.floor(x),Math.floor(y))&&map[Math.floor(y)+M][Math.floor(x)+M]===0,sn=new Map(),off=(x,y)=>{const k=x*4096+y;let v=sn.get(k);if(v===undefined)sn.set(k,v=streetNear(x,y));return v},kept=new Set();   // kept: footpaths nobody may build on
+  PATHS=[];
+  // the canal, open only where a street crosses it
+  const water=(x,y)=>canalK(x,y)>=0&&canalK(x,y)<=1;
+  for(let y=0;y<H_;y++)for(let x=0;x<W;x++)if(water(x+.5,y+.5)&&streetNear(x+.5,y+.5,true)>1.35)fill(x,y,1,1);
+  decor.push({x:(cx+M)*T,y:(cy+M)*T,type:'canal'});
+  for(const w of STREETS){let a=null;for(let i=1;i<w.length;i++)for(let k=0;k<1;k+=.02){const x=w[i-1][0]+(w[i][0]-w[i-1][0])*k,y=w[i-1][1]+(w[i][1]-w[i-1][1])*k,wet=water(x,y);if(wet&&!a)a=[x,y];if(!wet&&a){const l=Math.hypot(x-a[0],y-a[1]);if(l<8)decor.push({...tpx([(x+a[0])/2,(y+a[1])/2]),type:'bridge',ry:Math.atan2(x-a[0],y-a[1]),l:Math.round(l*2)/2+1,hw:w.hw});a=null}}}
+  const house=(folk,mx,my,w,d,rot,f,v,sign,kind)=>{const fw=rot%2?d:w,fd=rot%2?w:d,x0=Math.round(mx-fw/2),y0=Math.round(my-fd/2),th=rot*Math.PI/2,c=[x0+fw/2,y0+fd/2],front=[c[0]+Math.sin(th)*d/2,c[1]+Math.cos(th)*d/2];fill(x0,y0,fw,fd);
+    const n=NPCS.find(n=>n.race===folk)||{col:'#7a5230',roof:'#47699c'},dl=(w>>1)-w/2+.5,door=[front[0]+Math.cos(th)*dl,front[1]-Math.sin(th)*dl];
+    const b={...tpx([c[0],y0+fd]),folk,w:fw,d:fd,mw:w,md:d,rot,f,v,col:n.col,roof:n.roof,tower:false,sign:sign||'',kind:kind||'',fx:(front[0]+M)*T,fy:(front[1]+M)*T,dx:(door[0]+M)*T,dy:(door[1]+M)*T};buildings.push(b);return b};
+  // the great buildings
+  house('pub',66,75,18,8,0,5,0,'','ghall');house('shop',36,86,8,8,0,13,0,'','vtower');fill(56,11,20,13);decor.push({...tpx([66,24]),type:'temple'});
+  for(const o of HOUSES)house(...o);
+  NPCS.forEach((n,i)=>{const [tx,ty]=n.at;npcs.push({...at(tx,ty),i,room:n.room||null});if(!n.room){decor.push({...tpx([tx+2.4,ty+1.4]),type:'fire'},{...tpx([tx-2,ty+.9]),type:'banner',col:n.roof},{...tpx([tx+3.6,ty+.9]),type:'banner',col:n.roof})}});
   for(const o of SHOPS){const [tx,ty]=o.at,q=at(tx,ty);decor.push({...q,type:'shop',shop:o});fill(tx-1,ty,3,1);shops.push({x:q.x,y:q.y+26,v:o.v,sign:o.sign})}
-  // what makes each quarter itself
-  const solid1=(type,tx,ty,o)=>{const [a,b]=plan(tx,ty);fill(Math.floor(a),Math.floor(b-.5),1,1);put(type,tx,ty,o)};
-  for(const [t_,x,y] of[['vwell',51.5,18],['vbarrel',60.4,16.6],['vcrate',45.5,13.8],['vcart',62,20],['vbarrel2',54.4,9.2],
-    ['vhaycart',66.5,26.5],['vhay',75.5,33.5],['vhay',76.6,34.2],['vcrate',68.5,36.8],['vbarrel',61.2,30],['vwell',73.5,36.5],
-    ['vwell',65.5,53.5],['vbarrel',73.8,49.6],['vcrate',60,49],
-    ['vcart',29.5,48.5],['vbarrel',21.6,46],['vbarrel2',22.4,46.3],['vcrate',13.5,47.3],['vcrate',14.4,47.6],['vbarrel',16.5,55],
-    ['vbarrel',23.2,24],['vcrate',14.2,28.5],['vhay',28,30.5],['vbarrel2',13,35.5],['vwell',16.5,31.5],
-    ['vbarrel',51,66.4],['vbarrel',51.8,66.8],['vbarrel2',61,66.2],['vcart',66,60.5],['vcrate',42,66.2],['vcrate',33,57.6],['vwell',48.5,60.5]])solid1(t_,x,y);
-  // the beastmen's mill, the dwarves' wheel over their pond, the elves' pond with a boat
-  pfill(81,24,3,3);put('vmill',82.5,27);pfill(6,50,5,4);put('vwheel',10.6,51.5);put('pond',8.5,52.3,{a:2.6,b:1.9});pfill(72,60,5,3);put('pond',74.5,61.6,{a:2.9,b:1.7});put('vboat',74.6,61.9);
-  put('fountain',44,31.5);pfill(43,30,2,2);
-  const trees={human:['green',[[46,5],[55,4],[62,5],[69,10],[72,16],[46,17],[60,23],[43,22],[29,12],[28,18],[33,21],[40,20]]],fox:['gold',[[74,18],[80,22],[84,33],[72,24],[68,40],[76,41],[61,33],[84,40]]],
-    elf:['pink',[[66,45],[74,45],[82,50],[72,55],[64,56],[79,61],[70,65],[62,59],[58,50],[84,46]]],dwarf:['pine',[[6,42],[14,41],[23,40],[5,48],[10,58],[18,58],[27,51],[30,42]]],
-    barbarian:['pine',[[13,18],[25,19],[6,30],[15,22],[25,13],[4,36],[30,24],[18,36],[13,31]]],shop:['green',[[30,60],[40,70],[50,70],[64,66],[29,68],[35,69],[68,62],[18,62]]]};
-  for(const k in trees)for(const [x,y] of trees[k][1]){const [a,b]=plan(x,y).map(Math.round);if(map[b+M][a+M]===0){fill(a,b,1,1);decor.push({...tpx([a+.5,b+.8]),type:'ttree',k:trees[k][0]})}}
-  for(const a of[22,68,113,158,202,247,292,337]){const c=a*Math.PI/180;decor.push({...tpx([cx+Math.cos(c)*9.2,cy+Math.sin(c)*8]),type:'lamp'})}
-  for(const [x,y] of[[41,24],[47,24],[53,25],[61,33],[62,44],[55,50],[52,58],[43,59],[33,52],[27,42],[27,35],[33,24],[20,39],[69,38],[36,61]]){const [a,b]=plan(x,y).map(Math.round);if(map[b+M][a+M]===0)put('lamp',x,y)}
-  // fill the quarters up: more houses of each people wherever there is room off the streets, then trees, fields and bushes
-  const quarter=(x,y)=>{let a=Math.atan2((y-cy)/ry,(x-cx)/rx)*180/Math.PI;if(a<0)a+=360;return a<7||a>=323?'fox':a<53?'elf':a<140.5?'shop':a<188?'dwarf':a<237?'barbarian':'human'},off=(x,y)=>streetNear(x,y);
-  for(let t=0,n=0;t<9000&&n<118;t++){const x=6+rr()*(W-12)|0,y=8+rr()*(H_-14)|0,q=ring(x,y);if(q<.34||q>.93)continue;const folk=quarter(x,y),w=4+(rr()*2|0),d=4,f=folk==='human'||folk==='shop'||folk==='elf'?1+(rr()<.5?1:0):1;
-    let ok=true;for(let j=y-d-1;j<y+3&&ok;j++)for(let i=x-(w>>1)-1;i<x+(w>>1)+2;i++)if(!map[j+M]||map[j+M][i+M]!==0||off(i+.5,j+.5)<1.5&&j<y+1||ring(i,j)>.97){ok=false;break}
-    if(ok&&t<6000&&off(x,y+2)>6)ok=false;   // fill the street fronts first, then the back lots
-    if(ok&&npcs.every(n=>n.room||Math.hypot(n.x/T-M-x,n.y/T-M-y)>6)&&shops.every(n=>Math.hypot(n.x/T-M-x,n.y/T-M-y)>5)&&DOORS.every(d_=>{const e=plan(...d_.at);return Math.hypot(e[0]-x,e[1]-y)>6})){house(folk,x,y,w,d,f,rr()*8|0);n++}}
-  for(let t=0,n=0;t<1500&&n<14;t++){const x=6+rr()*(W-12)|0,y=8+rr()*(H_-14)|0;if(ring(x,y)>.9||!['fox','barbarian','human'].includes(quarter(x,y)))continue;let ok=true;for(let j=y-4;j<y+1&&ok;j++)for(let i=x-3;i<x+4;i++)if(!map[j+M]||map[j+M][i+M]!==0||off(i+.5,j+.5)<1.8){ok=false;break}if(!ok||ring(x,y)<.4)continue;
-    decor.push({...tpx([x+.5,y]),type:'field',w:6,d:4,k:rr()*3|0});n++;for(let j=y-4;j<y;j++)for(let i=x-2;i<x+4;i++)if(map[j+M][i+M]===0)map[j+M][i+M]=5;if(rr()<.7)decor.push({...tpx([x+4.2,y-.6]),type:'vhay'})}
-  for(let t=0,n=0;t<4000&&n<130;t++){const x=3+rr()*(W-6)|0,y=3+rr()*(H_-6)|0,q=ring(x,y);if(q>.95||q<.32||map[y+M][x+M]!==0||off(x+.5,y+.5)<1.9)continue;let ok=true;for(let j=-1;j<2&&ok;j++)for(let i=-1;i<2;i++)if(map[y+j+M][x+i+M]!==0)ok=false;if(!ok)continue;n++;
-    fill(x,y,1,1);decor.push({...tpx([x+.5,y+.8]),type:'ttree',k:{human:'green',fox:'gold',elf:'pink',dwarf:'pine',barbarian:'pine',shop:'green'}[quarter(x,y)]})}
-  // gardens: beds either side of every door, a fence or a woodpile here and there
-  const free=(x,y)=>map[Math.floor(y)+M]&&map[Math.floor(y)+M][Math.floor(x)+M]===0;
-  for(const b of buildings){const x=b.x/T-M,y=b.y/T-M,dx=(b.w>>1)-b.w/2+.5;for(const s of[-1,1]){const gx=x+dx+s*1.25;if(Math.abs(gx-x)<b.w/2-.2)decor.push({...tpx([gx,y+.32]),type:'bed',k:rr()*5|0})}
-    if(rr()<.45)decor.push({...tpx([x+(rr()<.5?-1:1)*(b.w/2+.45),y-.4-rr()*2]),type:['vbarrel','vcrate','bed','vhay'][rr()*4|0],k:rr()*5|0})}
-  // lamps and benches along the streets
-  for(const w_ of STREETS)for(let i=1;i<w_.length;i++){const [ax,ay]=w_[i-1],[bx,by]=w_[i],l=Math.hypot(bx-ax,by-ay);for(let k=3;k<l;k+=7.5){const s=(k/7.5|0)%2?1:-1,x=ax+(bx-ax)*k/l-(by-ay)/l*1.75*s,y=ay+(by-ay)*k/l+(bx-ax)/l*1.75*s;if(free(x,y)&&Math.hypot(x-cx,y-cy)>10&&off(x,y)>1.3)decor.push({...tpx([x,y]),type:rr()<.72?'lamp':'bench'})}}
-  // the market: striped stalls round the square
-  for(const [x,y,k] of[[43.4,58.6,0],[46.2,59.2,1],[50.6,59.2,2],[53.4,58.6,3],[43,61.6,4],[53.6,61.6,0],[45.2,54.9,2],[51.2,54.9,4]]){const [a,b]=plan(x,y);fill(Math.round(a-1),Math.round(b)-1,2,1);decor.push({x:(Math.round(a-1)+1+M)*T,y:(Math.round(b)+M)*T,type:'mstall',k})}
+  // market stalls on all four sides of the square
+  for(const [x,y,k,r,sign] of[[57.2,47.4,0,0,'BREAD'],[78.4,48.6,7,0,'SWEETS'],[49.6,54.4,1,1,'CLOTH'],[49.6,57.2,5,1,'FLOWERS'],[52.6,48.6,9,0,'BOOKS'],[82.4,57,2,3,'FISH'],[82.4,60,3,3,'FRUIT'],[79,65.6,8,0,'MEAT'],[53,65.6,6,0,'POTS'],[56.8,67.4,4,0,'CHEESE']]){const v=r%2,a=Math.round(x-(v?.5:1)),b=Math.round(y-(v?1:.5));fill(a,b,v?1:2,v?2:1);decor.push({x:(a+(v?.5:1)+M)*T,y:(b+(v?1:.9)+M)*T,type:'mstall',k,ry:r*Math.PI/2,sign,race:['human','dwarf','elf','fox','human'][k%5],sex:k%2?'f':'m'})}
+  for(const [x,y] of[[59.5,57],[72.5,57]]){fill(Math.round(x-1),Math.round(y-1),2,2);decor.push({...tpx([Math.round(x),Math.round(y)]),type:'fountain'})}
+  for(const [x,y,r] of[[62,44,0],[70,44,0],[62,27.8,0],[70,27.8,0],[61,82,0],[71,82,0]])decor.push({...tpx([x,y]),type:'statue',ry:r});
+  // gates at the far side of the bridges name each ward
+  for(const [x,y,ry_,hw,race,sign] of[[...EL(.68,.60,-15),Math.PI/2-.2,2.2,'fox','BEASTMAN WARD'],[...EL(.68,.62,30),1.1,2.2,'elf','ELF WARD'],[...EL(.68,.62,164),-1.35,2.2,'dwarf','DWARF WARD'],[...EL(.68,.60,205),-Math.PI/2-.36,2.2,'barbarian','BARBARIAN WARD'],[66,91,0,2.6,'shop','SHOP WARD'],[66,108.4,0,2.6,'human','CITY GATE']]){decor.push({...tpx([x,y]),type:'gate',ry:ry_,hw,race,sign});
+    for(const q of[-1,1])fill(Math.floor(x+Math.cos(ry_)*(hw+1.1)*q),Math.floor(y-Math.sin(ry_)*(hw+1.1)*q),1,1)}
+  // walls between the wards, open where the ring road passes, and towers on the city wall
+  for(const a of TOWN.walls){const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);for(let k=.64;k<1.03;k+=.006){const x=Math.floor(cx+rx*c*k),y=Math.floor(cy+ry*q*k);if(free(x,y)&&off(x+.5,y+.5)>2.6)map[y+M][x+M]=1}}
+  for(let a=0;a<360;a+=12){const c=a*Math.PI/180,x=cx+Math.cos(c)*rx*1.015,y=cy+Math.sin(c)*ry*1.015;if(Math.abs(x-66)<5&&y>90)continue;decor.push({...tpx([x,y]),type:'wtower'})}
+  // what makes each ward itself
+  const big=(type,x,y,w,d,o={})=>{fill(Math.round(x-w/2),Math.round(y)-d,w,d);decor.push({...tpx([x,y]),type,...o})};
+  big('vmill',121.5,56,3,3);big('vwheel',12,57,2,2);decor.push({...tpx([9.6,58.2]),type:'pond',a:2.4,b:1.6});fill(7,57,5,3);decor.push({...tpx([101,95.4]),type:'pond',a:3.2,b:1.8},{...tpx([101,95.8]),type:'vboat'});fill(98,94,6,3);
+  for(const [x,y] of[[95.5,21],[118.3,42.6],[112.6,72.6],[14.2,65],[25,34.6]]){fill(Math.round(x),Math.round(y)-1,1,1);decor.push({...tpx([Math.round(x)+.5,Math.round(y)]),type:'vwell'})}
+  // a footpath from a door to the nearest street
+  const walk=(b,test)=>{const th=b.rot*Math.PI/2,x0=b.dx/T-M,y0=b.dy/T-M,x1=x0+Math.sin(th)*1.1,y1=y0+Math.cos(th)*1.1,n=streetFoot(x1,y1),l=Math.hypot(n[0]-x1,n[1]-y1),way=[[x0,y0],[x1,y1],n],cells=[];
+    for(let i=1;i<3;i++){const [ax,ay]=way[i-1],[bx,by]=way[i],m=Math.hypot(bx-ax,by-ay);for(let k=.35;k<m;k+=.3)for(const e of[-.35,.35]){const x=ax+(bx-ax)*k/m-(by-ay)/(m||1)*e,y=ay+(by-ay)*k/m+(bx-ax)/(m||1)*e;if(!free(x,y)){if(test)return null;continue}cells.push(Math.floor(x)*4096+Math.floor(y))}}
+    if(test&&l>test)return null;return{way,cells}};
+  const pave=b=>{const q=walk(b);PATHS.push(q.way);q.cells.forEach(c=>kept.add(c))};
+  for(const b of buildings)if(!b.kind)pave(b);
+  // rows of tall houses, shoulder to shoulder, down both sides of every street
+  const WIDE=[5,6,4,5,4],tryHouse=(x,y,w,d,rot,reach)=>{const fw=rot%2?d:w,fd=rot%2?w:d,x0=Math.round(x-fw/2),y0=Math.round(y-fd/2),th=rot*Math.PI/2;
+    for(let j=y0;j<y0+fd;j++)for(let i=x0;i<x0+fw;i++)if(!free(i,j)||kept.has(i*4096+j)||off(i+.5,j+.5)<1.9||ring(i,j)>.955)return false;
+    const c=[x0+fw/2,y0+fd/2],folk=quarter(...c);if(npcs.some(n=>!n.room&&Math.hypot(n.x/T-M-c[0],n.y/T-M-c[1])<4.4))return false;
+    const dl=(w>>1)-w/2+.5,fx=c[0]+Math.sin(th)*d/2+Math.cos(th)*dl,fy=c[1]+Math.cos(th)*d/2-Math.sin(th)*dl,probe={rot,dx:(fx+M)*T,dy:(fy+M)*T};if(!walk(probe,reach))return false;
+    const low=folk==='barbarian'||folk==='dwarf'||folk==='fox',b=house(folk,...c,w,d,rot,low?(rr()<.55?2:1):(rr()<.5?3:2),rr()*8|0);pave(b);return true};
+  for(const w of STREETS.slice(1)){for(let i=1;i<w.length;i++){const [ax,ay]=w[i-1],[bx,by]=w[i],l=Math.hypot(bx-ax,by-ay);if(!l)continue;const tx=(bx-ax)/l,ty=(by-ay)/l;
+    for(const s of[-1,1]){const nx=-ty*s,ny=tx*s,rot=Math.abs(nx)>Math.abs(ny)?(nx>0?3:1):(ny>0?2:0);for(let k=0;k<l;k+=.5){const ww=WIDE[rr()*5|0],d=rr()<.3?5:4,big_=Math.max(Math.abs(nx),Math.abs(ny)),sm=Math.min(Math.abs(nx),Math.abs(ny)),o=w.hw+.75+d/2*big_+ww/2*sm;for(const g of[0,.8])if(tryHouse(ax+tx*k+nx*(o+g),ay+ty*k+ny*(o+g),ww,d,rot,5))break}}}}
+  // second row houses behind, each with its own path out to the street
+  for(let t=0,n=0;t<5000&&n<70;t++){const x=5+rr()*(W-10),y=7+rr()*(H_-12);if(ring(x,y)>.95||canalK(x,y)<-2&&Math.hypot((x-cx)/20,(y-cy)/17)<1)continue;const f=streetFoot(x,y),nx=x-f[0],ny=y-f[1],rot=Math.abs(nx)>Math.abs(ny)?(nx>0?3:1):(ny>0?2:0);if(tryHouse(x,y,WIDE[rr()*5|0],4,rot,13))n++}
+  // greenery only where nobody walks: behind the houses and along the city wall
+  const clear=(x,y)=>free(x,y)&&!kept.has(Math.floor(x)*4096+Math.floor(y))&&off(Math.floor(x)+.5,Math.floor(y)+.5)>2.1;
+  for(let t=0,n=0;t<6000&&n<170;t++){const x=3+rr()*(W-6)|0,y=3+rr()*(H_-6)|0;if(ring(x,y)>.97||!clear(x,y))continue;let by=false;for(const[a,b] of[[0,1],[1,0],[-1,0],[0,-1]])if(kept.has((x+a)*4096+y+b))by=true;if(by)continue;n++;fill(x,y,1,1);decor.push({...tpx([x+.5,y+.8]),type:'ttree',k:{human:'green',fox:'gold',elf:'pink',dwarf:'pine',barbarian:'pine',shop:'green'}[quarter(x,y)]})}
+  // beds under the windows, barrels and crates against the side walls. None of it stands in the way
+  for(const b of buildings){if(b.kind)continue;const th=b.rot*Math.PI/2,fx=b.fx/T-M,fy=b.fy/T-M,dl=(b.mw>>1)-b.mw/2+.5,P_=(a,z)=>[fx+Math.cos(th)*a+Math.sin(th)*z,fy-Math.sin(th)*a+Math.cos(th)*z];
+    for(const a of[dl-1.3,dl+1.3])if(Math.abs(a)<b.mw/2-.3)decor.push({...tpx(P_(a,.34)),type:b.folk==='shop'?['vcrate','vbarrel','bed','vbarrel2'][rr()*4|0]:'bed',k:rr()*5|0,ry:th});
+    if(rr()<.5){const s=rr()<.5?-1:1,q=P_(s*(b.mw/2+.4),-.8-rr()*(b.md-2));if(clear(...q))decor.push({...tpx(q),type:['vbarrel','vcrate','vhay','vbarrel2'][rr()*4|0]})}}
+  // lanterns in pairs down the streets, garlands over them
+  for(const w of STREETS){if(w===STREETS[0])continue;let run=2;for(let i=1;i<w.length;i++){const [ax,ay]=w[i-1],[bx,by]=w[i],l=Math.hypot(bx-ax,by-ay);for(;run<l;run+=6){const x=ax+(bx-ax)*run/l,y=ay+(by-ay)*run/l,nx=-(by-ay)/l,ny=(bx-ax)/l,o=w.hw-.05;if(Math.hypot((x-cx)/18,(y-cy)/13.5)<1.05||canalK(x,y)>-.4&&canalK(x,y)<1.4||Math.abs(y-91)<1.6&&Math.abs(x-66)<3)continue;
+      for(const s of[-1,1])if(streetNear(x+nx*o*s,y+ny*o*s)>.6)decor.push({...tpx([x+nx*o*s,y+ny*o*s]),type:'lamp'});if((run/6|0)%2)decor.push({...tpx([x,y]),type:'garland',ry:Math.atan2(-ny,nx),l:w.hw*2})}run-=l}}
+  for(let a=15;a<360;a+=30){const c=a*Math.PI/180;decor.push({...tpx([cx+Math.cos(c)*9.4,cy+Math.sin(c)*7.4]),type:'lamp'})}
   // flowers in the grass
-  for(let t=0,n=0;t<6000&&n<620;t++){const x=3+rr()*(W-6),y=3+rr()*(H_-6);if(!free(x,y)||ring(x,y)>.96||off(x,y)<1.5)continue;const k=rr()*5|0;for(let j=0;j<3;j++){const a=x+rr()*1.6-.8,b=y+rr()*1.2-.6;if(free(a,b)&&off(a,b)>1.3){decor.push({...tpx([a,b]),type:'flower',k});n++}}}
+  for(let t=0,n=0;t<6000&&n<520;t++){const x=3+rr()*(W-6),y=3+rr()*(H_-6);if(ring(x,y)>.96||!clear(x,y))continue;const k=rr()*5|0;for(let j=0;j<3;j++){const a=x+rr()*1.6-.8,b=y+rr()*1.2-.6;if(clear(a,b)){decor.push({...tpx([a,b]),type:'flower',k});n++}}}
   peopleTown(quarter);
-  for(let y=M;y<MH-M;y++)for(let x=M;x<MW-M;x++)if(map[y][x]===5)map[y][x]=0;   // fields can be walked through
-  for(let i=0,t=0;i<90&&t<1500;t++){const x=2+rr()*(W-4)|0,y=2+rr()*(H_-4)|0;if(ring(x,y)<.94&&ring(x,y)>.33&&map[y+M][x+M]===0){decor.push({...tpx([x+.5,y+.6]),type:'bush'});i++}}
   for(const k in ROOMS)buildRoom(k);
-  portal={x:(cx+M)*T,y:(cy+M)*T};court={x:M+cx-5,y:M+cy-4,w:10,h:8};
+  portal={x:(cx+M)*T,y:(cy+M)*T};court={x:M+cx-5,y:M+cy-4,w:10,h:8};townPic=null;
 }
 // a room: bare floor, walls all round but the front left open so you can see in, furniture, and the way out
 function buildRoom(k){const {x,y,w,h}=ROOMS[k],put=(type,tx,ty,o={})=>decor.push({...tpx([x+tx,y+ty]),type,room:k,...o}),block=(tx,ty,a,b)=>{for(let j=ty;j<ty+b;j++)for(let i=tx;i<tx+a;i++)map[y+j+M][x+i+M]=4};
@@ -1236,9 +1245,9 @@ function handInCarry(h){const w=h.who;if(w.kind!=='carry'||w.done<w.runs)return;
 function restock(){G.offers=[];while(G.offers.length<6)G.offers.push(recruit());seatOffers();while(G.board.length<5)G.board.push(newQuest());if(G.board.length>=5)G.board=G.board.slice(-4).concat(newQuest())}
 
 // ---- who comes along and who stays ----
-const SPOTS=()=>({home:null,tavern:[63,122],plaza:[66,61],temple:plan(37,20),roam:null});
+const SPOTS=()=>({home:null,tavern:[63,122],plaza:[66,61],temple:[66,26],roam:null});
 const SPOT_NAME={home:'Home quarter',tavern:'The tavern',plaza:'Portal square',temple:'Temple square',roam:'Roam the town'};
-const spotOf=h=>{const s=h.rest||'home';if(s==='roam'){const all=NPCS.filter(n=>!n.room).map(n=>n.at).concat([plan(56,67),[66,61],plan(48,58),plan(37,20)]);return pick1(all)}return SPOTS()[s]||NPCS.find(n=>n.race===h.c.race&&!n.calling).at};
+const spotOf=h=>{const s=h.rest||'home';if(s==='roam'){const all=NPCS.filter(n=>!n.room).map(n=>n.at).concat([[66,82],[60,57],[72,62],[66,27],[40,92]]);return pick1(all)}return SPOTS()[s]||NPCS.find(n=>n.race===h.c.race&&!n.calling).at};
 function settle(h){const [x,y]=spotOf(h);for(let i=0;i<60;i++){const X=(x+M)*T+16+(Math.random()-.5)*150,Y=(y+M+1.6)*T+(Math.random()-.5)*90;if(!hits(X,Y,10)){h.x=X;h.y=Y;break}h.x=(x+M)*T+16;h.y=(y+M+1)*T+20}h.way=null;h.wait=Math.random()*5;return h}
 function outOfParty(h){const i=party.indexOf(h);if(i<0||party.length<2)return false;party.splice(i,1);roster.splice(i,1);if(i<lead)lead--;else if(lead>=party.length)lead=0;P=party[lead];sheetHero=lead;distT=0;swings=[];return true}
 function restMember(h){if(party.length<2){say('Somebody has to carry on');return false}if(!outOfParty(h))return false;h.ai=null;h.pet=null;h.act=null;h.up=false;h.atk=null;if(!floor){h.hp=maxHp(h);h.way=null;h.wait=0}G.bench.push(h);saveGuild();return true}
@@ -1506,14 +1515,24 @@ function weatherFloor(){
     else if(r>.992&&R_>120){F('#ded3b0',x,y,11,3);F('#ded3b0',x-1,y-1,3,5);F('#ded3b0',x+10,y-1,3,5)}}
 }
 // town ground: grass, cobbled streets from the plaza to each quarter, and a yard in each quarter's own style
-let STREETS=null;
-function streetNear(x,y){if(!STREETS){const ring_=[];for(let a=0;a<=360;a+=15)ring_.push([44+Math.cos(a*Math.PI/180)*11,38+Math.sin(a*Math.PI/180)*9.2]);
-  const ways=[ring_,[[44,38],[40,26],[37,18.5]],[[46,30],[52,23],[56,20],[64,18.5]],[[56,20],[56,12],[52,10]],[[54,36],[63,33],[71,32],[79,34]],[[53,43],[62,50],[70,53],[77,55]],[[70,53],[68,61]],
-    [[46,47],[48,56],[48,62],[56,67]],[[40,56.5],[56,56.5]],[[48,62],[38,67],[45,69]],[[40,46],[32,57],[25,63.5]],[[34,42],[26,48],[18,49.5],[10,48]],[[18,49.5],[20,55]],[[34,35],[26,30],[19,27.5],[10,29]],[[19,27.5],[12,32],[10,35.5]],[[26,30],[24,35]]];
-  STREETS=ways.map(w=>w.map(([x,y])=>plan(x,y)))}
-  let best=99;for(const w of STREETS)for(let i=1;i<w.length;i++){const [ax,ay]=w[i-1],[bx,by]=w[i],dx=bx-ax,dy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(x-ax-dx*k,y-ay-dy*k))}return best}
-// beyond the wall the forest floor, ponds in the quarters, and the floors of the rooms
-const PLAZAS=()=>[[...plan(37,18.6),8.5,2.2],[...plan(48,57.5),11,4.5],[...plan(25,63.6),4,1.6]];
+let STREETS=null,PATHS=[];
+const EL=(a,b,d)=>[66+63*a*Math.cos(d*Math.PI/180),57+54*b*Math.sin(d*Math.PI/180)],SQUARES=[[91,24.5,5.2],[114,46,5.2],[109,78,5.2],[18,68.8,5.2],[21,39,5.2]],PAVED=[[66,26.6,10,2.3],[66,81.4,10.5,2],[36,91.5,5,2],[53,44.6,8,1.5],[79,44.6,8,1.5]];
+// how far across the canal a spot lies: 0 is the inner bank, 1 the outer one
+const canalK=(x,y)=>{const u=(x-66)/CANAL.rx,v=(y-57)/CANAL.ry,q=Math.hypot(u,v)||.001;return(q-1)*Math.hypot(x-66,y-57)/q/CANAL.w};
+function layStreets(){const ring_=[],loop=[],at=d=>[66+18*Math.cos(d*Math.PI/180),57+13.5*Math.sin(d*Math.PI/180)],rd=d=>EL(.79,.79,d),S=(hw,...w)=>{w.hw=hw;return w};
+  for(let a=0;a<=360;a+=15)loop.push([66+12.4*Math.cos(a*Math.PI/180),57+9*Math.sin(a*Math.PI/180)]);for(let a=0;a<=360;a+=10){const q=rd(a);ring_.push([q[0],Math.max(25.7,q[1])])}loop.hw=1.5;ring_.hw=1.9;
+  STREETS=[loop,ring_,S(2.6,[66,46],[66,26]),S(2.6,[66,80],[66,108]),S(2.2,at(-15),rd(-15)),S(2.2,at(30),rd(30)),S(2.2,at(164),rd(164)),S(2.2,at(205),rd(205)),S(1.9,[55.2,64],[55.2,80.5],[43,92.4]),S(1.9,[76.8,64],[76.8,80.5],[89,92.4])]}
+function streetFoot(x,y){if(!STREETS)layStreets();let best=1e9,f=[x,y];for(const w of STREETS)for(let i=1;i<w.length;i++){const [ax,ay]=w[i-1],[bx,by]=w[i],dx=bx-ax,dy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-ax-dx*k,y-ay-dy*k)-w.hw;if(d<best){best=d;f=[ax+dx*k,ay+dy*k]}}return f}
+// less than 1.25 means paved. roads=true leaves out the peoples' own squares
+function streetNear(x,y,roads){if(!STREETS)layStreets();let best=99;for(const w of STREETS)for(let i=1;i<w.length;i++){const [ax,ay]=w[i-1],[bx,by]=w[i],dx=bx-ax,dy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(x-ax-dx*k,y-ay-dy*k)-w.hw)}
+  best=Math.min(best,(Math.hypot((x-66)/18,(y-57)/13.5)-1)*13.5);if(!roads){for(const [a,b,r] of SQUARES)best=Math.min(best,Math.hypot(x-a,y-b)-r);for(const [a,b,w,h] of PAVED)best=Math.min(best,Math.max(Math.abs(x-a)-w,Math.abs(y-b)-h))}return best+1.25}
+// the canal and its stone banks
+function paintCanal(){const X=(66+M)*T,Y=(57+M)*T,a=CANAL.rx*T,b=CANAL.ry*T,w=CANAL.w*T,ring=(c,i,o)=>{p.fillStyle=c;p.beginPath();p.ellipse(X,Y,a+o,b+o,0,0,2*Math.PI);p.closePath();p.moveTo(X+a+i,Y);p.ellipse(X,Y,a+i,b+i,0,0,2*Math.PI);p.closePath();p.fill('evenodd')};ring('#8f8a78',-20,w+20);ring('#bdb6a0',-17,-11);ring('#bdb6a0',w+11,w+17);ring('#4b483e',-5,w+5);ring('#2f7fb0',0,w);ring('#3a94c6',w*.3,w*.7)}
+let townPic=null;
+function drawTownMap(ox,oy,s){const z=6,h_=TOWN.h+2*M;if(!townPic){townPic=canvas(MW*z,h_*z);const q=townPic.getContext('2d'),B=(c,x,y,w,h)=>{q.fillStyle=c;q.fillRect(x*z,y*z,w*z,h*z)};for(let y=0;y<h_*3;y++)for(let x=0;x<MW*3;x++){const X=x/3+.16,Y=y/3+.16,v=map[Y|0][X|0],tx=X-M,ty=Y-M,k=canalK(tx,ty),inn=Math.hypot((tx-66)/63,(ty-57)/54)<1.04;B(!inn?'#14251b':v===1?'#a9a08a':streetNear(tx,ty)<1.25?'#d8c79a':k>=0&&k<=1?'#3a94c6':'#4d8a3c',x/3,y/3,.34,.34)}
+    for(const b of buildings){const x=b.x/T-b.w/2,y=b.y/T-b.d;B('#1c1a17',x,y,b.w,b.d);B(b.kind==='ghall'?'#d8432f':b.kind?'#4a6fd0':({human:'#b04a36',elf:'#6ea34a',dwarf:'#7f858e',barbarian:'#8f5a3c',fox:'#d08a2c',shop:'#47699c'})[b.folk],x+.15,y+.15,b.w-.3,b.d-.3)}for(const o of shops)B('#00e0ff',o.x/T-1,o.y/T-1.6,2,1);B('#1c1a17',56+M,11+M,20,13);B('#f2c21a',56.2+M,11.2+M,19.6,12.6)}
+  g.imageSmoothingEnabled=true;g.drawImage(townPic,ox,oy,MW*s,h_*s);g.imageSmoothingEnabled=false;
+  for(const [n,x,y] of[['TEMPLE',66,18],['GUILD HALL',66,76],['MAGE TOWER',36,86],['HUMANS',95,16],['BEASTMEN',116,40],['ELVES',112,84],['DWARVES',16,75],['BARBARIANS',18,33],['MARKET',66,49]]){const X=ox+(x+M)*s,Y=oy+(y+M)*s;for(const[a,b] of[[-1,0],[1,0],[0,-1],[0,1]])text(n,X+a,Y+b,7,'#14110d','center');text(n,X,Y,7,'#fff3c4','center')}}
 function paintTown2(){for(const d of decor)if(d.type==='field')for(let j=0;j<d.d*4;j++){F(j%2?'#8a6a34':'#6f5428',d.x-d.w*16,d.y-d.d*32+j*8,d.w*32,8)}
   for(let y=M;y<MH-M;y++)for(let x=M;x<MW-M;x++){const tx=x-M+.5-TOWN.cx,ty=y-M+.5-TOWN.cy;if(Math.hypot(tx/TOWN.rx,ty/TOWN.ry)>=1.045||y-M>=TOWN.h){F('#14301f',x*T,y*T,T,T);if(hash(x,y)>.6)F('#1b3d27',x*T+6,y*T+8,14,10)}}
   for(const d of decor)if(d.type==='pond')for(const [q,c] of[[1.14,'#8f8a78'],[1.05,'#6f6b5c'],[.95,'#2f7fb0'],[.7,'#3a94c6']]){p.fillStyle=c;for(let j=-d.b*T*q;j<d.b*T*q;j+=4){const w=Math.round(Math.sqrt(Math.max(0,1-(j/(d.b*T*q))**2))*d.a*T*q/4)*4;p.fillRect(d.x-w,d.y+j,w*2,4)}}
@@ -1525,7 +1544,7 @@ function paintTown(){
   const near=streetNear;
   const YARD={elf:['#4f7d3a','#578742','#487334'],human:['#9a8a70','#a59579','#8f8068'],barbarian:['#7a5a41','#85634a','#6e503a'],dwarf:['#7d838c','#888e97','#727881'],fox:['#a88a4e','#b39657','#9b7f46']};
   for(let y=M;y<MH-M;y++)for(let x=M;x<MW-M;x++){const X=x*T,Y=y*T,tx=x-M,ty=y-M,r=hash(x*3,y*7);
-    const yard=NPCS.find(n=>!n.calling&&Math.hypot(tx-n.at[0],(ty-n.at[1]+.4)*1.3)<5.4+r*.8),plaza=Math.hypot(tx-66,(ty-57)*1.15)<8.4||PLAZAS().some(([x,y,a,b])=>Math.abs(tx-x)<a&&Math.abs(ty-y)<b);
+    const sq=SQUARES.findIndex(([a,b,c])=>Math.hypot(tx+.5-a,ty+.5-b)<c+.3+r*.5),yard=sq<0?null:{race:['human','fox','elf','dwarf','barbarian'][sq]};
     // grass
     F(pick(['#5b8a3c','#629242','#548237'],hash(x,y)),X,Y,T,T);
     for(let i=0;i<4;i++){const q=hash(x*5+i,y*9+i);F('#74a64b',X+q*97%28,Y+q*53%28,2,5)}
@@ -1534,12 +1553,19 @@ function paintTown(){
       if(yard.race==='dwarf'){F(pick(c,r),X+1,Y+1,30,30);F('#a6acb4',X+1,Y+1,30,2);F('#5f646c',X+1,Y+29,30,2)}
       else if(yard.race==='human'){for(let j=0;j<4;j++)for(let i=-(j%2);i<2;i++)F(pick(c,hash(x*2+i,y*4+j)),X+i*16+(j%2)*8+1,Y+j*8+1,14,6)}
       else for(let i=0;i<7;i++){const q=hash(x*11+i,y+i*3);F(pick(c,q),X+q*83%26,Y+q*47%28,yard.race==='fox'?10:5,yard.race==='fox'?2:4)}}
-    // streets
-    if(plaza||near(tx,ty)<1.25){F('#6f6557',X,Y,T,T);
-      for(let j=0;j<3;j++){const o=(j+x)%2*5;for(let i=-o;i<T;i+=11){const a=Math.max(0,i),w=Math.min(T,i+10)-a;if(w<3)continue;const q=hash(x*13+i,y*3+j);
-        F(pick(['#b7a98c','#a99b80','#c2b598','#9d9078'],q),X+a+1,Y+j*11+1,w-1,9);F('rgba(255,245,210,.25)',X+a+2,Y+j*11+1,w-3,2)}}}}
+  }
+  // footpaths from every door
+  for(const w of PATHS)for(let i=1;i<w.length;i++){const [ax,ay]=w[i-1],[bx,by]=w[i],l=Math.hypot(bx-ax,by-ay);for(let k=0;k<l;k+=.3)for(const e of[-.42,0,.42]){const x=ax+(bx-ax)*k/l-(by-ay)/(l||1)*e+(hash(k*50|0,e*9+5)-.5)*.16,y=ay+(by-ay)*k/l+(bx-ax)/(l||1)*e,X=(x+M)*T|0,Y=(y+M)*T|0;F('#7d705a',X-8,Y-6,17,13);F(pick(['#b9aa8a','#a99b80','#c6b898'],hash(X,Y)),X-7,Y-5,14,10);F('rgba(255,245,210,.25)',X-6,Y-5,12,2)}}
+  paintTown2();paintCanal();
+  // streets, stone by stone, so that slanting streets have clean edges
+  for(let y=M;y<M+TOWN.h;y++)for(let x=M;x<MW-M;x++){const tx=x-M,ty=y-M;if(near(tx+.5,ty+.5,true)>2.3&&near(tx+.5,ty+.5)>2.3)continue;const X=x*T,Y=y*T;
+    for(let j=0;j<4;j++)for(let i=0;i<3;i++){const gx=X+i*11-(j+y*4)%2*5,gy=Y+j*8,ux=(gx+5)/T-M,uy=(gy+4)/T-M,d=near(ux,uy,true),pv=d<1.25?d:PAVED.some(([a,b,w,h])=>Math.abs(ux-a)<w&&Math.abs(uy-b)<h)?.5:9;if(pv>1.25)continue;
+      const e=Math.hypot((ux-66)/18,(uy-57)/13.5),q=hash(gx,gy);F('#6f6557',gx-1,gy-1,12,10);
+      let c=d>1&&pv<1.25&&d<1.25?['#8b8272','#958b7a','#81786a','#8b8272']:['#b7a98c','#a99b80','#c2b598','#9d9078'];
+      if(e<1){const a=Math.atan2((uy-57)/13.5,(ux-66)/18),star=Math.abs(((a/Math.PI*4)%1+1)%1-.5)*2;c=e>.93?['#7d7264','#877b6b']:e>.87?['#d9c27a','#c9b06a']:e>.56&&e<.6||e<.28?['#7a6a96','#8a7aa6']:star>.5+e*.45?['#d8cdb2','#cfc3a6']:['#b0a288','#a79980','#b9ab90']}
+      F(pick(c,q),gx,gy,10,7);F('rgba(255,245,210,.25)',gx+1,gy,8,2)}}
   // ring around the portal
-  paintTown2();const cx=portal.x,cy=portal.y+6;
+  const cx=portal.x,cy=portal.y+6;
   for(const [rx,col] of[[76,'#55496e'],[68,'#8d7fae'],[52,'#453a5e']]){p.fillStyle=col;p.beginPath();p.ellipse(cx,cy,rx,rx*.55,0,0,7);p.fill()}
   for(let i=0;i<8;i++){const a=i*Math.PI/4;F('#c9a6ff',cx+Math.cos(a)*60-3,cy+Math.sin(a)*33-2,6,4)}
 }
@@ -1650,9 +1676,9 @@ function drawTemple(d){const x=Math.round(d.x),y=Math.round(d.y),B=(c,a,b,w,h)=>
   for(let i=0;i<8;i++){const a=-196+i*52+(i>3?4:0);B('#c9bfa2',a,150,24,126);B('#f3ecd8',a,150,9,126);B('#9c927a',a+18,150,6,126);B('#f3ecd8',a-4,154,32,8);B('#f3ecd8',a-4,32,32,8)}
   B('#f3ecd8',-212,172,424,20);B('#f2c21a',-212,156,424,4);tri('#b07d10',x-222,y-172,x,y-246,x+222,y-172);tri('#e8e0cc',x-196,y-175,x,y-238,x+196,y-175);g.fillStyle='#f2c21a';g.beginPath();g.arc(x,y-196,15,0,7);g.fill();
   g.fillStyle='#b07d10';g.beginPath();g.arc(x,y-244,66,Math.PI,0);g.fill();g.fillStyle='#f2c21a';g.beginPath();g.arc(x-5,y-244,58,Math.PI,0);g.fill();g.fillStyle='#ffec7a';g.beginPath();g.arc(x-20,y-256,26,Math.PI,0);g.fill();B('#f3ecd8',-70,248,140,10);B('#f2c21a',-3,338,6,34);B('#ffec7a',-12,328,24,6)}
-const FLAT={bed:['#4f8a3c',26,10],bench:['#8a5f38',40,16],mstall:['#c94b3d',66,54],flower:['#f0a6c8',6,6],vbarrel:['#8b5a2b',22,26],vbarrel2:['#8b5a2b',22,28],vcrate:['#a8743f',26,26],vhay:['#e1c886',30,18],vhaycart:['#a8743f',50,34],vcart:['#a8743f',50,34],vwell:['#8f8d82',40,40],vboat:['#7a5230',36,16],vwheel:['#6b452a',16,80],ipew:['#734c2b',84,24],ialtar:['#f3ecd8',150,60],isun:['#f2c21a',48,48],iglass:['#8fd0ff',28,60],ibar:['#7a5230',170,36],ishelf:['#5f3d22',96,78],ibooks:['#4a3a5e',96,90],itable:['#9a6b3c',50,28],ihearth:['#7b776c',104,80],iorb:['#6fd6ff',26,46],iboard:['#8a5f38',60,44],icandle:['#ffe17a',8,40],vmill:['#e9c48c',92,150],vtower:['#6f7a9c',100,260]};
+const FLAT={statue:['#a5a397',22,70],gate:['#8f8a78',60,110],wtower:['#8f8a78',60,130],bed:['#4f8a3c',26,10],bench:['#8a5f38',40,16],mstall:['#c94b3d',66,54],flower:['#f0a6c8',6,6],vbarrel:['#8b5a2b',22,26],vbarrel2:['#8b5a2b',22,28],vcrate:['#a8743f',26,26],vhay:['#e1c886',30,18],vhaycart:['#a8743f',50,34],vcart:['#a8743f',50,34],vwell:['#8f8d82',40,40],vboat:['#7a5230',36,16],vwheel:['#6b452a',16,80],ipew:['#734c2b',84,24],ialtar:['#f3ecd8',150,60],isun:['#f2c21a',48,48],iglass:['#8fd0ff',28,60],ibar:['#7a5230',170,36],ishelf:['#5f3d22',96,78],ibooks:['#4a3a5e',96,90],itable:['#9a6b3c',50,28],ihearth:['#7b776c',104,80],iorb:['#6fd6ff',26,46],iboard:['#8a5f38',60,44],icandle:['#ffe17a',8,40],vmill:['#e9c48c',92,150],vtower:['#6f7a9c',100,260]};
 function drawFlat(d){const q=FLAT[d.type],x=Math.round(d.x),y=Math.round(d.y)-(d.z||0);if(d.type==='ttree'){const c={green:'#47803a',pink:'#eb9cc2',gold:'#e6ac3e',pine:'#2b6049'}[d.k];R('#6b4a30',x-6,y-44,12,44);for(const [a,b,w] of[[-34,-84,68],[-26,-104,52],[-14,-118,28]])R(c,x+a,y+b,w,40);return}if(!q)return;const [c,w,h]=q;R('rgba(0,0,0,.3)',x-w/2,y-4,w+6,8);R('#1c1a17',x-w/2-2,y-h-2,w+4,h+4);R(c,x-w/2,y-h,w,h);R('rgba(255,255,255,.2)',x-w/2,y-h,w,3);if(d.type==='vtower')tri('#2f4f9c',x-62,y-h,x,y-h-92,x+62,y-h);if(d.type==='vmill')tri('#a8661c',x-54,y-h,x,y-h-44,x+54,y-h)}
-function drawDecor(d,t){if(FLAT[d.type]||d.type==='ttree')return drawFlat(d);if(['pond','icarpet','irune','ichandelier'].includes(d.type))return;if(d.type==='temple')return drawTemple(d);if(d.type==='guild')return drawGuild(d,t);if(d.type==='vox'||d.type==='tower')return drawVox(d,t);if(d.type==='tree')return drawTree(d);if(d.type==='bush2'){const j=d.shake>0?Math.round(Math.sin(d.shake*55)*d.shake*7):0;g.drawImage(d.img,Math.round(d.x)-44+j,Math.round(d.y)-64);return}
+function drawDecor(d,t){if(FLAT[d.type]||d.type==='ttree')return drawFlat(d);if(['canal','bridge','garland','pond','icarpet','irune','ichandelier'].includes(d.type))return;if(d.type==='temple')return drawTemple(d);if(d.type==='guild')return drawGuild(d,t);if(d.type==='vox'||d.type==='tower')return drawVox(d,t);if(d.type==='tree')return drawTree(d);if(d.type==='bush2'){const j=d.shake>0?Math.round(Math.sin(d.shake*55)*d.shake*7):0;g.drawImage(d.img,Math.round(d.x)-44+j,Math.round(d.y)-64);return}
   if(d.type==='shroom'){const X=Math.round(d.x),Y=Math.round(d.y),q=g.createRadialGradient(X,Y-12,0,X,Y-12,46);q.addColorStop(0,'rgba('+d.col+','+(.36+.07*Math.sin(t*2+X))+')');q.addColorStop(1,'rgba('+d.col+',0)');R(q,X-46,Y-58,92,92);g.drawImage(d.img,X-28,Y-36);return}
   if(d.type==='prop'){const i=PROP[d.k],X=Math.round(d.x),Y=Math.round(d.y);R('rgba(4,14,12,.4)',X-i.width/2+3,Y-4,i.width+3,8);g.drawImage(i,X-(i.width>>1),Y-i.height+3);
     if(d.k==='P0'||d.k==='P3'){const fy=Y-i.height*.5,q=g.createRadialGradient(X,fy,0,X,fy,40);q.addColorStop(0,'rgba(255,150,60,'+(.4+.08*Math.sin(t*9+X))+')');q.addColorStop(1,'rgba(255,150,60,0)');g.globalCompositeOperation='lighter';R(q,X-40,fy-40,80,80);g.globalCompositeOperation='source-over'}return}
@@ -3300,7 +3326,7 @@ function draw(t){
   drawPings(t);
   const W=VW/2,Hv=VH/2;g.save();g.scale(2,2);
   text(floor?'FLOOR '+floor+'  TIME '+clock_(Math.max(0,floorLeft)):'TOWN',W/2,13,9,floor&&floorLeft<60?'#e0503f':'#f4f1de','center');
-  if(!floor){const n=npcNear(P),o=shopNear(P),m=idlerNear(P),dn=doorNear(P),say_to=dn&&!n?dn.hint:m?'talk to '+nick(m)+(G.offers.includes(m)?' (for hire)':' (resting)'):n?'talk to '+NPCS[n.i].name:o?'open the '+o.sign.toLowerCase()+' shop':'';if(say_to&&!sheetOpen)text(say_to[0].toUpperCase()+say_to.slice(1),W/2,Hv-46,9,'#d8fbf6','center')}g.drawImage(CRYSTAL,W-16-(''+souls).length*6,6,10,10);text(''+souls,W-6,15,10,'#ff8a92','right');if(touch){text('SHOP',W-6,40,8,'#cfd6c4','right');text('MENU',W-6,52,8,'#cfd6c4','right')}
+  if(!floor){const n=npcNear(P),o=shopNear(P),m=idlerNear(P),dn=doorNear(P),say_to=dn&&!n?dn.hint:m?'talk to '+nick(m)+(G.offers.includes(m)?' (for hire)':' (resting)'):n?'talk to '+NPCS[n.i].name:o?'open the '+o.sign.toLowerCase()+' shop':'';{const b=!say_to&&!sheetOpen&&!roomOf(P)&&buildings.find(b=>b.sign&&Math.hypot(b.dx-P.x,b.dy-P.y)<56);if(b)text(b.sign[0]+b.sign.slice(1).toLowerCase()+': opening soon',W/2,Hv-34,8,'#f6c945','center')}if(say_to&&!sheetOpen)text(say_to[0].toUpperCase()+say_to.slice(1),W/2,Hv-46,9,'#d8fbf6','center')}g.drawImage(CRYSTAL,W-16-(''+souls).length*6,6,10,10);text(''+souls,W-6,15,10,'#ff8a92','right');if(touch){text('SHOP',W-6,40,8,'#cfd6c4','right');text('MENU',W-6,52,8,'#cfd6c4','right')}
   {const o=dropNear(P),i=o&&itemInfo(o.it);if(i)text(tag('climb')+': pick up '+i.name,W/2,Hv-58,9,'#f6e7b4','center')}
   if(castle)bossBar(W);
   // party icons: carved stone medallions with a segmented health ring (numbers are a setting)
@@ -3323,10 +3349,10 @@ function draw(t){
       if(poor)R('rgba(0,0,0,.65)',x,y,18,18);text(''+price,x+21,y+7,6,poor?'#e0503f':holy?'#ffec7a':'#9ec0ff')}
     if(!touch){const k=tag(id),w=Math.max(14,k.length*5+6);R('rgba(5,12,9,.85)',x+9-w/2,y+21,w,10);text(k,x+9,y+29,7,'#f4f1de','center')}}
   g.restore();
-  if(showMap){const s=Math.max(1,Math.min((W-16)/MW,(Hv-56)/MH)),ox=(W-MW*s)/2|0,oy=(Hv-MH*s)/2|0,z=Math.ceil(s),all=CFG.fullMap;
+  if(showMap){g.save();if(!floor)g.scale(2,2);const MH=floor?map.length:TOWN.h+2*M,s=Math.max(floor?1:.5,Math.min((W-16)/MW,(Hv-56)/MH)),ox=(W-MW*s)/2|0,oy=(Hv-MH*s)/2|0,z=Math.ceil(s),all=CFG.fullMap;
     const cell=(col,x,y,grow=0)=>R(col,Math.floor(ox+x*s)-grow,Math.floor(oy+y*s)-grow,z+grow*2,z+grow*2);
     R('rgba(0,0,0,.9)',ox-6,oy-16,MW*s+12,MH*s+32);
-    for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(all||seen[y][x]){const v=map[y][x];cell(v===1?'#a9b07a':v===2&&!hasKey?'#8b5a2b':v===3?'#5ad1e0':v===4&&forest?'#3f7f86':'#38463c',x,y)}
+    if(!floor){drawTownMap(ox,oy,s);}else for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(all||seen[y][x]){const v=map[y][x];cell(v===1?'#a9b07a':v===2&&!hasKey?'#8b5a2b':v===3?'#5ad1e0':v===4&&forest?'#3f7f86':'#38463c',x,y)}
     if(floor&&all){const V=anchor(),here=(V.y/T|0)*MW+(V.x/T|0);if(here!==routeFrom){routeFrom=here;route=path(V,portal)}
       for(const c of route)cell('#f6c945',c%MW,c/MW|0);
       if(castle&&t*2%1<.6)for(const [b,q] of[[1,castle.throne],[2,castle.chamber]])if(!(castle.dead&b))cell('#ff4a3a',(q.x+q.w/2)/T|0,(q.y+q.h/2)/T|0,4);
@@ -3335,7 +3361,7 @@ function draw(t){
     for(const p of pings)if(t-p.t<4&&t*4%1<.7)cell(p.c.col,p.x/T|0,p.y/T|0,4);
     for(const h of alive())cell(h===anchor()?'#fff':roleCol(h),h.x/T|0,h.y/T|0,2);
     text(floor?'FLOOR '+floor+' MAP':'TOWN MAP',W/2,oy-6,8,'#f4f1de','center');
-    text('WHITE you   BLUE portal   YELLOW path'+(dens.length?'   PURPLE bat dens':'')+(castle?'   RED castle bosses':''),W/2,oy+MH*s+11,7,'#cfd6c4','center')}
+    text(!floor?'WHITE you   BLUE portal   '+tag('map')+' close':'WHITE you   BLUE portal   YELLOW path'+(dens.length?'   PURPLE bat dens':'')+(castle?'   RED castle bosses':''),W/2,oy+MH*s+11,7,'#cfd6c4','center');g.restore()}
   if(msgT>0&&mode==='play')text(msg,W/2,54,8,'#f6c945','center');
   g.restore();
 
