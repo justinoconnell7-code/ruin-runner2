@@ -5,6 +5,9 @@ To undo, tell Claude the change number (for example "undo 7").
 
 | # | Date | Change | Undo file |
 |---|------|--------|-----------|
+| 120 | Jan 2 | Essence Collector (8,000 souls) sold by Archmage Orren in the mage tower, to everyone. Without one an essence can only be absorbed where it lies. Holds one, breaks when the essence comes out. No stacking. Slots: none at level 1, two at level 2, then one per level | `openSoul`, `essenceSlots`, `bagAct`, `SHOP` |
+| 119 | Jan 2 | Essences are in the game: 10 kinds, each tied to its own monster, from floor 2 on (very rare, bosses always). Stats plus one passive, absorbed for good, kept online and in the guild save, orbiting the hero. Console: !essence name, !level | `ESSENCES`, `essDrop`, `takeEss`, `paintEss`, `soul3` |
+| 118 | Jan 2 | The coloured stone ring portraits with the drawn faces are back as the standard, all the same size. The other designs stay in Settings | `stoneIcon`, `LOOKS2` |
 | 117 | Jan 2 | Essence art: 12 animated designs in any colour, in essences/ (not in the game yet, rules still open) | `essences/` |
 | 116 | Jan 2 | Every screen piece can be dragged, resized or hidden (Settings: Move and resize pieces), plus one size slider for everything. Saved in the browser. Messages are now centred and full size | `piece`, `PIECES`, `startUiEdit` |
 | 115 | Jan 2 | Six new portrait designs (Crest, Banner, Plate, Gem, Potion, Ring) next to the old medal, picked from pictures in Settings. Your own portrait is big, the others smaller, in a row or a column | `LOOKS2`, `portrait`, `drawParty` |

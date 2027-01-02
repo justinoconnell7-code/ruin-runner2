@@ -133,7 +133,7 @@ Bosses: `FOES.king`, `FOES.princess`, `FOES.echo`; numbers in `BOSS`; fighting i
 
 ## Guild (change 101, single player only)
 Everything lasting is in `G` (see `newGuild`). `G.bench` = members resting in town, full hero objects. `h.who` = name and deal (`founder`, `hour`, `clear`, `party`, `carry`). `goDeeper` / `goHome` / `carryOn` are the only ways a trip moves on or ends. `recruit()` makes a hireling, `newQuest()` a quest. Save: `saveGuild`, browser storage key `ruin-runner-guild`, only written in town.
-Owner's plans, not built: putting your own character up for hire, essences, more shield stat rules.
+Owner's plans, not built: putting your own character up for hire, more shield stat rules.
 
 ## The round town (changes 102 and 103)
 (laid out again in change 105) Everything is in tiles, middle 66,57. `layStreets` holds all streets (`hw` = half width), `SQUARES` the peoples' squares, `PAVED` paved corners, `CANAL` the canal. `HOUSES` are the fixed shops; `buildTown` then lines every street with houses (fixed random numbers, so everyone gets the same town) and gives each a footpath (`PATHS`). `streetNear(x,y)` under 1.25 means paved: nothing solid may stand there. A building has `rot` (which way its front looks) and `kind` for the great ones (`ghall`, `vtower`). To open one of the "opening soon" shops, give it an entry in `SHOPS` or a room in `ROOMS` and `DOORS`. Townsfolk and animals are looks only and differ per player.
